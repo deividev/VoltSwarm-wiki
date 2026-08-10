@@ -1,0 +1,19 @@
+{
+  "name": "voltswarm-content-wiki",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "sync": "node tools/sync-content.mjs --variant all",
+    "validate:content": "node tools/validate-content.mjs --variant all",
+    "validate:site": "node tools/validate-site.mjs",
+    "validate": "npm run validate:content && npm run typecheck && npm run build && npm run validate:site"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  }
+}

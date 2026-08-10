@@ -1,0 +1,361 @@
+import './style.css';
+import {
+  categoryIds,
+  type CategoryId,
+  type Locale,
+  type TranslationCatalog,
+  variantIds,
+  type VariantId,
+  type WikiEntry,
+  type WikiManifest,
+} from './types';
+
+const mount = document.querySelector<HTMLDivElement>('#app');
+
+if (!mount) throw new Error('The wiki app mount point is unavailable.');
+
+const app: HTMLDivElement = mount;
+
+const labels: Record<Locale, Record<string, string>> = {
+  en: {
+    'site.kicker': 'Official design-state reference',
+    'site.title': 'VOLTSWARM // CONTENT WIKI',
+    'nav.home': 'Home',
+    'nav.weapons': 'Weapons',
+    'nav.cores': 'Cores',
+    'nav.mods': 'Mods',
+    'nav.characters': 'Characters',
+    'nav.enemies': 'Enemies',
+    'nav.bosses': 'Bosses',
+    'nav.maps': 'Maps',
+    'nav.contracts': 'Contracts',
+    'variant.label': 'Active content',
+    'variant.demo': 'Steam Demo',
+    'variant.full': 'Full game',
+    'variant.switch': 'Choose content build',
+    'language.switch': 'Language',
+    'search.label': 'Search this active build',
+    'search.placeholder': 'Search active content',
+    'search.empty': 'No active entries match this search.',
+    'home.eyebrow': 'Verified public catalogue',
+    'home.title': 'The active swarm, exactly as sourced.',
+    'home.copy': 'Browse the selected build without combining data, visuals, or versions from another variant.',
+    'home.categories': 'Explore active content',
+    'home.entries': 'active entries',
+    'catalogue.card': 'Cards',
+    'catalogue.table': 'Comparison table',
+    'catalogue.view': 'Catalogue view',
+    'catalogue.back': 'Back to',
+    'detail.facts': 'Source-projected facts',
+    'detail.provenance': 'Source projection',
+    'badge.provisional': 'Provisional',
+    'error.title': 'Selected content is unavailable',
+    'error.copy': 'This variant could not be loaded or did not pass its static manifest checks. No content from another variant is shown.',
+    'error.retry': 'Retry selected build',
+    'empty.category': 'No active entries are available in this category.',
+    'chrome.build': 'Source build',
+    'chrome.static': 'Static snapshot',
+    'table.entry': 'Entry',
+    'table.facts': 'Facts',
+    'footer': 'Official Voltswarm reference. Public content is sourced from the selected immutable snapshot.',
+  },
+  es: {
+    'site.kicker': 'Referencia oficial del estado de diseño',
+    'site.title': 'VOLTSWARM // WIKI DE CONTENIDO',
+    'nav.home': 'Inicio',
+    'nav.weapons': 'Armas',
+    'nav.cores': 'Núcleos',
+    'nav.mods': 'Mods',
+    'nav.characters': 'Personajes',
+    'nav.enemies': 'Enemigos',
+    'nav.bosses': 'Jefes',
+    'nav.maps': 'Mapas',
+    'nav.contracts': 'Contratos',
+    'variant.label': 'Contenido activo',
+    'variant.demo': 'Demo de Steam',
+    'variant.full': 'Juego completo',
+    'variant.switch': 'Elegir build de contenido',
+    'language.switch': 'Idioma',
+    'search.label': 'Buscar en esta build activa',
+    'search.placeholder': 'Buscar contenido activo',
+    'search.empty': 'No hay entradas activas que coincidan con la búsqueda.',
+    'home.eyebrow': 'Catálogo público verificado',
+    'home.title': 'El enjambre activo, exactamente como se extrae.',
+    'home.copy': 'Explora la build seleccionada sin combinar datos, visuales ni versiones de otra variante.',
+    'home.categories': 'Explorar contenido activo',
+    'home.entries': 'entradas activas',
+    'catalogue.card': 'Tarjetas',
+    'catalogue.table': 'Tabla comparativa',
+    'catalogue.view': 'Vista del catálogo',
+    'catalogue.back': 'Volver a',
+    'detail.facts': 'Datos proyectados desde la fuente',
+    'detail.provenance': 'Proyección de fuente',
+    'badge.provisional': 'Provisional',
+    'error.title': 'El contenido seleccionado no está disponible',
+    'error.copy': 'Esta variante no se pudo cargar o no superó las comprobaciones de su manifiesto estático. No se muestra contenido de otra variante.',
+    'error.retry': 'Reintentar la build seleccionada',
+    'empty.category': 'No hay entradas activas en esta categoría.',
+    'chrome.build': 'Build de origen',
+    'chrome.static': 'Instantánea estática',
+    'table.entry': 'Entrada',
+    'table.facts': 'Datos',
+    'footer': 'Referencia oficial de Voltswarm. El contenido público se extrae de la instantánea inmutable seleccionada.',
+  },
+};
+
+interface Route {
+  variant: VariantId;
+  locale: Locale;
+  category?: CategoryId;
+  entryId?: string;
+  view: 'cards' | 'table';
+}
+
+interface LoadedContent {
+  manifest: WikiManifest;
+  spanish: TranslationCatalog;
+}
+
+let requestVersion = 0;
+
+function text(locale: Locale, key: string): string {
+  return labels[locale][key] ?? key;
+}
+
+function parseRoute(): Route {
+  const segments = window.location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const requestedVariant = segments[0];
+  const variant = variantIds.includes(requestedVariant as VariantId) ? requestedVariant as VariantId : 'steam-demo';
+  const requestedCategory = segments[1];
+  const category = categoryIds.includes(requestedCategory as CategoryId) ? requestedCategory as CategoryId : undefined;
+  const requestedLocale = new URLSearchParams(window.location.search).get('lang');
+  const locale: Locale = requestedLocale === 'es' ? 'es' : 'en';
+  const requestedView = new URLSearchParams(window.location.search).get('view');
+  return {
+    variant,
+    locale,
+    category,
+    entryId: category && segments[2] ? segments[2] : undefined,
+    view: requestedView === 'table' ? 'table' : 'cards',
+  };
+}
+
+function href(route: Route): string {
+  const segments: string[] = [route.variant];
+  if (route.category) segments.push(route.category);
+  if (route.entryId) segments.push(route.entryId);
+  const path = segments.map(encodeURIComponent).join('/');
+  const parameters = new URLSearchParams();
+  if (route.locale === 'es') parameters.set('lang', 'es');
+  if (route.category && !route.entryId && route.view === 'table') parameters.set('view', 'table');
+  const query = parameters.toString();
+  return `/${path}${query ? `?${query}` : ''}`;
+}
+
+function escapeHtml(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+}
+
+function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
+  if (!value || typeof value !== 'object') return false;
+  const manifest = value as Partial<WikiManifest>;
+  return manifest.schemaVersion === 1
+    && manifest.variant === variant
+    && typeof manifest.sourceBuildVersion === 'string'
+    && /^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)
+    && Array.isArray(manifest.entries)
+    && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category));
+}
+
+function isTranslationCatalog(value: unknown, variant: VariantId): value is TranslationCatalog {
+  if (!value || typeof value !== 'object') return false;
+  const catalog = value as Partial<TranslationCatalog>;
+  return catalog.schemaVersion === 1 && catalog.variant === variant && catalog.locale === 'es' && !!catalog.copy;
+}
+
+async function loadSelectedVariant(variant: VariantId): Promise<LoadedContent> {
+  const [manifestResponse, spanishResponse] = await Promise.all([
+    fetch(`/content/${variant}.json`, { cache: 'no-store' }),
+    fetch(`/content/${variant}.es.json`, { cache: 'no-store' }),
+  ]);
+  if (!manifestResponse.ok || !spanishResponse.ok) throw new Error('Selected snapshot files are unavailable.');
+  const [manifestValue, spanishValue]: unknown[] = await Promise.all([manifestResponse.json(), spanishResponse.json()]);
+  if (!isManifest(manifestValue, variant) || !isTranslationCatalog(spanishValue, variant)) {
+    throw new Error('Selected snapshot failed static validation.');
+  }
+  const requiredCopyIds = manifestValue.entries.flatMap((entry) => [entry.copy.nameId, entry.copy.descriptionId].filter((id): id is string => Boolean(id)));
+  if (requiredCopyIds.some((id) => !manifestValue.copy.en[id] || !spanishValue.copy[id])) {
+    throw new Error('Selected snapshot contains unresolved public copy.');
+  }
+  return { manifest: manifestValue, spanish: spanishValue };
+}
+
+function contentCopy(content: LoadedContent, locale: Locale, copyId: string): string {
+  return locale === 'es' ? content.spanish.copy[copyId] : content.manifest.copy.en[copyId];
+}
+
+function categoryLabel(locale: Locale, category: CategoryId): string {
+  return text(locale, `nav.${category}`);
+}
+
+function formatValue(value: unknown, locale: Locale): string {
+  if (typeof value === 'number') return new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', { maximumFractionDigits: 3 }).format(value);
+  if (typeof value === 'string') return value;
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (Array.isArray(value)) return value.map((item) => formatValue(item, locale)).join(' · ');
+  return JSON.stringify(value);
+}
+
+function humanize(key: string): string {
+  return key.replaceAll(/([a-z])([A-Z])/g, '$1 $2').replaceAll('-', ' ');
+}
+
+function entryName(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  return contentCopy(content, locale, entry.copy.nameId);
+}
+
+function assetMarkup(content: LoadedContent, locale: Locale, entry: WikiEntry, compact = false): string {
+  const name = escapeHtml(entryName(content, locale, entry));
+  if (entry.visual.treatment === 'approved-asset') {
+    const asset = entry.visual.assetRefs[0];
+    return `<div class="asset-frame ${compact ? 'asset-frame--compact' : ''}"><img src="/${encodeURI(asset)}" alt="${name}" /></div>`;
+  }
+  return `<div class="voxel-mark ${compact ? 'voxel-mark--compact' : ''}" aria-label="${name}" role="img"><span></span><span></span><span></span></div>`;
+}
+
+function entryLink(route: Route, entry: WikiEntry): string {
+  return href({ ...route, category: entry.category, entryId: entry.id });
+}
+
+function badge(entry: WikiEntry, locale: Locale): string {
+  return entry.provisional ? `<span class="badge badge--provisional">${escapeHtml(text(locale, 'badge.provisional'))}</span>` : '';
+}
+
+function chrome(route: Route, content: LoadedContent): string {
+  const { manifest } = content;
+  const categoryLinks = categoryIds.map((category) => {
+    const active = route.category === category ? 'is-active' : '';
+    return `<a class="category-link ${active}" href="${href({ ...route, category, entryId: undefined })}">${escapeHtml(categoryLabel(route.locale, category))}</a>`;
+  }).join('');
+  const variantLinks = variantIds.map((variant) => {
+    const labelKey = variant === 'steam-demo' ? 'variant.demo' : 'variant.full';
+    return `<a class="variant-button ${route.variant === variant ? 'is-active' : ''}" href="${href({ ...route, variant, category: undefined, entryId: undefined })}">${escapeHtml(text(route.locale, labelKey))}</a>`;
+  }).join('');
+  const alternateLocale: Locale = route.locale === 'en' ? 'es' : 'en';
+  return `
+    <header class="site-header">
+      <div class="topline"><span>${escapeHtml(text(route.locale, 'site.kicker'))}</span><span>${escapeHtml(text(route.locale, 'chrome.static'))}</span></div>
+      <div class="brand-row">
+        <a class="brand" href="${href({ ...route, category: undefined, entryId: undefined })}"><span class="brand-spark">◈</span><span>${escapeHtml(text(route.locale, 'site.title'))}</span></a>
+        <div class="build-readout"><span>${escapeHtml(text(route.locale, 'variant.label'))}: <strong>${escapeHtml(manifest.variantLabel)}</strong></span><span>${escapeHtml(text(route.locale, 'chrome.build'))}: <code>${escapeHtml(manifest.sourceBuildVersion)}</code></span></div>
+      </div>
+      <div class="control-row">
+        <div class="variant-switch" aria-label="${escapeHtml(text(route.locale, 'variant.switch'))}">${variantLinks}</div>
+        <a class="language-button" href="${href({ ...route, locale: alternateLocale })}" lang="${alternateLocale}">${alternateLocale === 'es' ? 'ES' : 'EN'}</a>
+      </div>
+      <nav class="category-nav" aria-label="Wiki categories"><a class="category-link ${!route.category ? 'is-active' : ''}" href="${href({ ...route, category: undefined, entryId: undefined })}">${escapeHtml(text(route.locale, 'nav.home'))}</a>${categoryLinks}</nav>
+    </header>`;
+}
+
+function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): string {
+  const name = entryName(content, route.locale, entry);
+  const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
+  return `<a class="entry-card" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key))}: ${escapeHtml(formatValue(item.value, route.locale))}`).join(' · ')}</span></div></a>`;
+}
+
+function searchMarkup(route: Route): string {
+  return `<section class="search-panel"><label for="wiki-search">${escapeHtml(text(route.locale, 'search.label'))}</label><input id="wiki-search" type="search" autocomplete="off" placeholder="${escapeHtml(text(route.locale, 'search.placeholder'))}" data-search-input /><div class="search-results" data-search-results></div></section>`;
+}
+
+function homePage(route: Route, content: LoadedContent): string {
+  const groups = categoryIds.map((category) => {
+    const entries = content.manifest.entries.filter((entry) => entry.category === category);
+    return `<a class="category-panel" href="${href({ ...route, category, entryId: undefined })}"><span class="category-panel__index">${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</span><h2>${escapeHtml(categoryLabel(route.locale, category))}</h2><span>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</span><span class="category-panel__arrow">↗</span></a>`;
+  }).join('');
+  return `<main id="main-content" tabindex="-1"><section class="hero"><div><p class="eyebrow">${escapeHtml(text(route.locale, 'home.eyebrow'))}</p><h1>${escapeHtml(text(route.locale, 'home.title'))}</h1><p class="hero-copy">${escapeHtml(text(route.locale, 'home.copy'))}</p></div><div class="hero-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>${searchMarkup(route)}<section class="category-grid-section"><div class="section-heading"><p class="eyebrow">// 01</p><h2>${escapeHtml(text(route.locale, 'home.categories'))}</h2></div><div class="category-grid">${groups}</div></section></main>`;
+}
+
+function cataloguePage(route: Route, content: LoadedContent, category: CategoryId): string {
+  const entries = content.manifest.entries.filter((entry) => entry.category === category);
+  const cards = entries.map((entry) => entryCard(route, content, entry)).join('');
+  const rows = entries.map((entry) => `<tr><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key))}</strong><span>${escapeHtml(formatValue(item.value, route.locale))}</span></div>`).join('')}</td></tr>`).join('');
+  const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
+  const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
+  const body = route.view === 'table'
+    ? `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<div class="entry-grid">${cards || `<p class="empty-state">${escapeHtml(text(route.locale, 'empty.category'))}</p>`}</div>`;
+  return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${body}</main>`;
+}
+
+function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): string {
+  const name = entryName(content, route.locale, entry);
+  const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
+  const back = href({ ...route, category: entry.category, entryId: undefined });
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key))}</dt><dd>${escapeHtml(formatValue(item.value, route.locale))}</dd></div>`).join('')}</dl></section><p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+}
+
+function bindSearch(route: Route, content: LoadedContent): void {
+  const input = app.querySelector<HTMLInputElement>('[data-search-input]');
+  const results = app.querySelector<HTMLDivElement>('[data-search-results]');
+  if (!input || !results) return;
+  const update = (): void => {
+    const query = input.value.trim().toLocaleLowerCase(route.locale);
+    if (!query) {
+      results.innerHTML = '';
+      return;
+    }
+    const matches = content.manifest.entries.filter((entry) => {
+      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category)].join(' ').toLocaleLowerCase(route.locale);
+      return haystack.includes(query);
+    });
+    results.innerHTML = matches.length
+      ? matches.map((entry) => `<a href="${entryLink(route, entry)}"><span>${escapeHtml(categoryLabel(route.locale, entry.category))}</span><strong>${escapeHtml(entryName(content, route.locale, entry))}</strong></a>`).join('')
+      : `<p>${escapeHtml(text(route.locale, 'search.empty'))}</p>`;
+  };
+  input.addEventListener('input', update);
+}
+
+function footer(route: Route): string {
+  return `<footer class="site-footer"><span>◈</span><p>${escapeHtml(text(route.locale, 'footer'))}</p></footer>`;
+}
+
+function renderError(route: Route): void {
+  document.documentElement.lang = route.locale;
+  app.innerHTML = `<div class="error-shell"><section class="error-card"><p class="eyebrow">${escapeHtml(text(route.locale, 'variant.label'))}: ${escapeHtml(route.variant)}</p><h1>${escapeHtml(text(route.locale, 'error.title'))}</h1><p>${escapeHtml(text(route.locale, 'error.copy'))}</p><button type="button" data-retry>${escapeHtml(text(route.locale, 'error.retry'))}</button></section></div>`;
+  app.querySelector<HTMLButtonElement>('[data-retry]')?.addEventListener('click', () => void render());
+}
+
+async function render(): Promise<void> {
+  const route = parseRoute();
+  const thisRequest = ++requestVersion;
+  app.innerHTML = '<div class="loading-shell" aria-live="polite"><span></span><span></span><span></span></div>';
+  try {
+    const content = await loadSelectedVariant(route.variant);
+    if (thisRequest !== requestVersion) return;
+    document.documentElement.lang = route.locale;
+    let page = homePage(route, content);
+    if (route.category && route.entryId) {
+      const entry = content.manifest.entries.find((candidate) => candidate.id === route.entryId && candidate.category === route.category);
+      page = entry ? detailPage(route, content, entry) : cataloguePage(route, content, route.category);
+    } else if (route.category) {
+      page = cataloguePage(route, content, route.category);
+    }
+    app.innerHTML = `${chrome(route, content)}${page}${footer(route)}`;
+    bindSearch(route, content);
+  } catch {
+    if (thisRequest === requestVersion) renderError(route);
+  }
+}
+
+window.addEventListener('popstate', () => void render());
+window.addEventListener('click', (event) => {
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/"]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
+  const url = new URL(link.href);
+  if (url.origin !== window.location.origin) return;
+  event.preventDefault();
+  window.history.pushState({}, '', `${url.pathname}${url.search}`);
+  void render();
+});
+
+void render();

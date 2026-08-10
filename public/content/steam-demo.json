@@ -1,0 +1,4552 @@
+{
+  "schemaVersion": 1,
+  "variant": "steam-demo",
+  "variantLabel": "Steam Demo",
+  "sourceBuildVersion": "git:9aac39147c7812cac501551f3e6481c00d63825c",
+  "sourceRef": "codex/demo-map1",
+  "entries": [
+    {
+      "id": "boss.crusher-king",
+      "category": "bosses",
+      "availability": "active",
+      "copy": {
+        "nameId": "bosses.boss.crusher-king.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Crusher King",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 2600,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 4.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 2.9,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 120,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16729139,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": null,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 0,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].weight"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[6]"
+      }
+    },
+    {
+      "id": "boss.tesla-titan",
+      "category": "bosses",
+      "availability": "active",
+      "copy": {
+        "nameId": "bosses.boss.tesla-titan.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Tesla Titan",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 2200,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 2.4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 4.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 2.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 120,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 3073758,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": null,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 0,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].weight"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[7]"
+      }
+    },
+    {
+      "id": "character.field-engineer",
+      "category": "characters",
+      "availability": "active",
+      "copy": {
+        "nameId": "characters.character.field-engineer.name",
+        "descriptionId": "characters.character.field-engineer.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-field-engineer-front-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "maxHp",
+          "value": 110,
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.maxHp"
+          }
+        },
+        {
+          "key": "moveSpeed",
+          "value": 11,
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
+          }
+        },
+        {
+          "key": "signature",
+          "value": "Field Repair",
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.name"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/characters.ts",
+        "symbol": "CHARACTER_REGISTRY.field-engineer"
+      }
+    },
+    {
+      "id": "contract.arsenal-1",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.arsenal-1.name",
+        "descriptionId": "contracts.contract.arsenal-1.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "weapons-mastered",
+            "n": 1
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-1.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-1.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.arsenal-1"
+      }
+    },
+    {
+      "id": "contract.arsenal-2",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.arsenal-2.name",
+        "descriptionId": "contracts.contract.arsenal-2.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "weapons-mastered",
+            "n": 2
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-2.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-2.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.arsenal-2"
+      }
+    },
+    {
+      "id": "contract.arsenal-3",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.arsenal-3.name",
+        "descriptionId": "contracts.contract.arsenal-3.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "weapons-mastered",
+            "n": 3
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-3.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-3.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.arsenal-3"
+      }
+    },
+    {
+      "id": "contract.arsenal-4",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.arsenal-4.name",
+        "descriptionId": "contracts.contract.arsenal-4.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "weapons-mastered",
+            "n": 4
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-4.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-4.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.arsenal-4"
+      }
+    },
+    {
+      "id": "contract.arsenal-5",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.arsenal-5.name",
+        "descriptionId": "contracts.contract.arsenal-5.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "weapons-mastered",
+            "n": 5
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-5.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.arsenal-5.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.arsenal-5"
+      }
+    },
+    {
+      "id": "contract.ascension-1",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.ascension-1.name",
+        "descriptionId": "contracts.contract.ascension-1.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "reach-level",
+            "n": 10
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-1.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-1.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.ascension-1"
+      }
+    },
+    {
+      "id": "contract.ascension-2",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.ascension-2.name",
+        "descriptionId": "contracts.contract.ascension-2.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "reach-level",
+            "n": 15
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-2.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-2.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.ascension-2"
+      }
+    },
+    {
+      "id": "contract.ascension-3",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.ascension-3.name",
+        "descriptionId": "contracts.contract.ascension-3.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "reach-level",
+            "n": 20
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-3.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.ascension-3.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.ascension-3"
+      }
+    },
+    {
+      "id": "contract.boss-hunter",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.boss-hunter.name",
+        "descriptionId": "contracts.contract.boss-hunter.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "defeat-boss-types",
+            "requiredTypes": [
+              "Crusher King",
+              "Tesla Titan"
+            ]
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.boss-hunter.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "socket",
+            "slot": "weapon"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.boss-hunter.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.boss-hunter"
+      }
+    },
+    {
+      "id": "contract.endurance-1",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.endurance-1.name",
+        "descriptionId": "contracts.contract.endurance-1.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "survive",
+            "seconds": 120
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-1.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-mod"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-1.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.endurance-1"
+      }
+    },
+    {
+      "id": "contract.endurance-2",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.endurance-2.name",
+        "descriptionId": "contracts.contract.endurance-2.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "survive",
+            "seconds": 240
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-2.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-mod"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-2.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.endurance-2"
+      }
+    },
+    {
+      "id": "contract.endurance-3",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.endurance-3.name",
+        "descriptionId": "contracts.contract.endurance-3.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "survive",
+            "seconds": 360
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-3.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-mod"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.endurance-3.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.endurance-3"
+      }
+    },
+    {
+      "id": "contract.first-blood",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.first-blood.name",
+        "descriptionId": "contracts.contract.first-blood.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "defeat-bosses",
+            "n": 1
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.first-blood.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "weapon",
+            "id": "ricochet"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.first-blood.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.first-blood"
+      }
+    },
+    {
+      "id": "contract.foreman",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.foreman.name",
+        "descriptionId": "contracts.contract.foreman.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "boss-kinds",
+            "n": 2
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.foreman.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "mod",
+            "id": "magnetron-heart"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.foreman.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.foreman"
+      }
+    },
+    {
+      "id": "contract.full-loadout",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.full-loadout.name",
+        "descriptionId": "contracts.contract.full-loadout.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "reach-level",
+            "n": 25
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.full-loadout.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "socket",
+            "slot": "core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.full-loadout.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.full-loadout"
+      }
+    },
+    {
+      "id": "contract.overkill",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.overkill.name",
+        "descriptionId": "contracts.contract.overkill.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "kills-in-run",
+            "n": 800
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.overkill.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "mod",
+            "id": "overload-trigger"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.overkill.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.overkill"
+      }
+    },
+    {
+      "id": "contract.purist",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.purist.name",
+        "descriptionId": "contracts.contract.purist.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "minimal-run",
+            "seconds": 595
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.purist.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "mod",
+            "id": "phase-chassis"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.purist.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.purist"
+      }
+    },
+    {
+      "id": "contract.scrap-quota-1",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.scrap-quota-1.name",
+        "descriptionId": "contracts.contract.scrap-quota-1.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "lifetime-kills",
+            "n": 300
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-1.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-1.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.scrap-quota-1"
+      }
+    },
+    {
+      "id": "contract.scrap-quota-2",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.scrap-quota-2.name",
+        "descriptionId": "contracts.contract.scrap-quota-2.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "lifetime-kills",
+            "n": 1500
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-2.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-2.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.scrap-quota-2"
+      }
+    },
+    {
+      "id": "contract.scrap-quota-3",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.scrap-quota-3.name",
+        "descriptionId": "contracts.contract.scrap-quota-3.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "lifetime-kills",
+            "n": 5000
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-3.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-3.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.scrap-quota-3"
+      }
+    },
+    {
+      "id": "contract.scrap-quota-4",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.scrap-quota-4.name",
+        "descriptionId": "contracts.contract.scrap-quota-4.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "lifetime-kills",
+            "n": 12000
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-4.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.scrap-quota-4.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.scrap-quota-4"
+      }
+    },
+    {
+      "id": "contract.second-wind",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.second-wind.name",
+        "descriptionId": "contracts.contract.second-wind.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "survive",
+            "seconds": 595
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.second-wind.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "socket",
+            "slot": "core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.second-wind.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.second-wind"
+      }
+    },
+    {
+      "id": "contract.untouchable",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.untouchable.name",
+        "descriptionId": "contracts.contract.untouchable.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "flawless-run",
+            "seconds": 300
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.untouchable.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "discards",
+            "n": 1
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.untouchable.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.untouchable"
+      }
+    },
+    {
+      "id": "contract.veteran-1",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.veteran-1.name",
+        "descriptionId": "contracts.contract.veteran-1.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "finish-runs",
+            "n": 3
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-1.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-1.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.veteran-1"
+      }
+    },
+    {
+      "id": "contract.veteran-2",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.veteran-2.name",
+        "descriptionId": "contracts.contract.veteran-2.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "finish-runs",
+            "n": 8
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-2.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-2.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.veteran-2"
+      }
+    },
+    {
+      "id": "contract.veteran-3",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.veteran-3.name",
+        "descriptionId": "contracts.contract.veteran-3.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "finish-runs",
+            "n": 15
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-3.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-3.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.veteran-3"
+      }
+    },
+    {
+      "id": "contract.veteran-4",
+      "category": "contracts",
+      "availability": "active",
+      "copy": {
+        "nameId": "contracts.contract.veteran-4.name",
+        "descriptionId": "contracts.contract.veteran-4.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "objective",
+          "value": {
+            "type": "finish-runs",
+            "n": 25
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-4.objective"
+          }
+        },
+        {
+          "key": "reward",
+          "value": {
+            "kind": "next-core"
+          },
+          "source": {
+            "file": "src/contracts.ts",
+            "symbol": "ACTIVE_CONTRACTS.veteran-4.reward"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/contracts.ts",
+        "symbol": "ACTIVE_CONTRACTS.veteran-4"
+      }
+    },
+    {
+      "id": "core.area",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.area.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.08,
+            0.11,
+            0.14,
+            0.22,
+            0.3
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.area.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.area"
+      }
+    },
+    {
+      "id": "core.armor",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.armor.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.08,
+            0.11,
+            0.15,
+            0.25,
+            0.35
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.armor.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.armor"
+      }
+    },
+    {
+      "id": "core.attack-range",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.attack-range.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.08,
+            0.11,
+            0.14,
+            0.22,
+            0.3
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.attack-range.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.attack-range"
+      }
+    },
+    {
+      "id": "core.attack-speed",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.attack-speed.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.1,
+            0.13,
+            0.16,
+            0.25,
+            0.35
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.attack-speed.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.attack-speed"
+      }
+    },
+    {
+      "id": "core.crit-chance",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.crit-chance.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.04,
+            0.05,
+            0.07,
+            0.12,
+            0.17
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.crit-chance.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.crit-chance"
+      }
+    },
+    {
+      "id": "core.crit-damage",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.crit-damage.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.15,
+            0.2,
+            0.25,
+            0.4,
+            0.55
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.crit-damage.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.crit-damage"
+      }
+    },
+    {
+      "id": "core.cursed",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.cursed.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.06,
+            0.08,
+            0.1,
+            0.14,
+            0.2
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.cursed.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.cursed"
+      }
+    },
+    {
+      "id": "core.damage",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.damage.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.1,
+            0.14,
+            0.18,
+            0.3,
+            0.42
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.damage.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.damage"
+      }
+    },
+    {
+      "id": "core.duration",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.duration.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.1,
+            0.13,
+            0.16,
+            0.25,
+            0.35
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.duration.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.duration"
+      }
+    },
+    {
+      "id": "core.evasion",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.evasion.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            8,
+            11,
+            14,
+            22,
+            30
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.evasion.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.evasion"
+      }
+    },
+    {
+      "id": "core.lifesteal",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.lifesteal.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            3,
+            4,
+            6,
+            10,
+            14
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.lifesteal.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.lifesteal"
+      }
+    },
+    {
+      "id": "core.luck",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.luck.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.04,
+            0.08,
+            0.1,
+            0.14,
+            0.2
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.luck.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.luck"
+      }
+    },
+    {
+      "id": "core.max-hp",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.max-hp.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            15,
+            20,
+            25,
+            45,
+            65
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.max-hp.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.max-hp"
+      }
+    },
+    {
+      "id": "core.move-speed",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.move-speed.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.06,
+            0.08,
+            0.1,
+            0.16,
+            0.22
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.move-speed.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.move-speed"
+      }
+    },
+    {
+      "id": "core.pickup-range",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.pickup-range.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.2,
+            0.28,
+            0.35,
+            0.6,
+            0.85
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.pickup-range.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.pickup-range"
+      }
+    },
+    {
+      "id": "core.projectile-speed",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.projectile-speed.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            0.1,
+            0.14,
+            0.18,
+            0.3,
+            0.42
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.projectile-speed"
+      }
+    },
+    {
+      "id": "core.regen",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.regen.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.regen.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.regen"
+      }
+    },
+    {
+      "id": "core.thorns",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.thorns.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierMagnitudes",
+          "value": [
+            6,
+            9,
+            12,
+            20,
+            28
+          ],
+          "source": {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.thorns.magnitudes"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "STAT_CARDS.thorns"
+      }
+    },
+    {
+      "id": "enemy.drone",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.drone.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "flyer",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 21,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 5.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16752098,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 75,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 56,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[5]"
+      }
+    },
+    {
+      "id": "enemy.gunner",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.gunner.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.65,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 8247626,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 315,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[4]"
+      }
+    },
+    {
+      "id": "enemy.roller",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.roller.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 27,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 7.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 11561471,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 150,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 40,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[3]"
+      }
+    },
+    {
+      "id": "enemy.rustbrute",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.rustbrute.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Rustbrute",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "charger",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 68,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 2.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 1.15,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16729139,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 420,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].gold"
+          }
+        },
+        {
+          "key": "blocksOthers",
+          "value": true,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].blocksOthers"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 56,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[2]"
+      }
+    },
+    {
+      "id": "enemy.sparkrunner",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.sparkrunner.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 8.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 3073758,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 225,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 112,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[1]"
+      }
+    },
+    {
+      "id": "enemy.voltling",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.voltling.name"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].name"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 15,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 5.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 0.9,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.55,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16757760,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 0,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 288,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].capacity"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[0]"
+      }
+    },
+    {
+      "id": "map.scrapyard",
+      "category": "maps",
+      "availability": "active",
+      "copy": {
+        "nameId": "maps.map.scrapyard.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ground-factory-floor.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "number",
+          "value": 1,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "scrapyard.number"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/game.ts",
+        "symbol": "scrapyard"
+      }
+    },
+    {
+      "id": "mod.barrier-cell",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.barrier-cell.name",
+        "descriptionId": "mods.mod.barrier-cell.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-stat-shield-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "blue",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.barrier-cell.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.barrier-cell.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.barrier-cell"
+      }
+    },
+    {
+      "id": "mod.chain-relay",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.chain-relay.name",
+        "descriptionId": "mods.mod.chain-relay.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-chain-relay-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "blue",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.chain-relay.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.chain-relay.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.chain-relay"
+      }
+    },
+    {
+      "id": "mod.coolant-burst",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.coolant-burst.name",
+        "descriptionId": "mods.mod.coolant-burst.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-coolant-burst.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "green",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.coolant-burst.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.coolant-burst.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.coolant-burst"
+      }
+    },
+    {
+      "id": "mod.detonator-rig",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.detonator-rig.name",
+        "descriptionId": "mods.mod.detonator-rig.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-detonator-rig.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "green",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.detonator-rig.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.detonator-rig.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.detonator-rig"
+      }
+    },
+    {
+      "id": "mod.foremans-whistle",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.foremans-whistle.name",
+        "descriptionId": "mods.mod.foremans-whistle.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-foremans-whistle.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "purple",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.foremans-whistle.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.foremans-whistle.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.foremans-whistle"
+      }
+    },
+    {
+      "id": "mod.frenzy",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.frenzy.name",
+        "descriptionId": "mods.mod.frenzy.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-item-frenzy.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "green",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.frenzy.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "consumable",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.frenzy.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.frenzy"
+      }
+    },
+    {
+      "id": "mod.haste",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.haste.name",
+        "descriptionId": "mods.mod.haste.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-item-overdrive.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gray",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.haste.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "consumable",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.haste.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.haste"
+      }
+    },
+    {
+      "id": "mod.kick-plate",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.kick-plate.name",
+        "descriptionId": "mods.mod.kick-plate.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-kick-plate.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gray",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.kick-plate.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.kick-plate.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.kick-plate"
+      }
+    },
+    {
+      "id": "mod.loose-bolts",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.loose-bolts.name",
+        "descriptionId": "mods.mod.loose-bolts.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-loose-bolts.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gray",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.loose-bolts.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.loose-bolts.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.loose-bolts"
+      }
+    },
+    {
+      "id": "mod.magnetron-heart",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.magnetron-heart.name",
+        "descriptionId": "mods.mod.magnetron-heart.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-magnetron-heart.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gold",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.magnetron-heart.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.magnetron-heart.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.magnetron-heart"
+      }
+    },
+    {
+      "id": "mod.orb-siphon",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.orb-siphon.name",
+        "descriptionId": "mods.mod.orb-siphon.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-orb-siphon.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "purple",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.orb-siphon.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.orb-siphon.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.orb-siphon"
+      }
+    },
+    {
+      "id": "mod.overload-trigger",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.overload-trigger.name",
+        "descriptionId": "mods.mod.overload-trigger.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-overload-trigger.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "purple",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.overload-trigger.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.overload-trigger.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.overload-trigger"
+      }
+    },
+    {
+      "id": "mod.phase-chassis",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.phase-chassis.name",
+        "descriptionId": "mods.mod.phase-chassis.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-phase-chassis-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "purple",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.phase-chassis.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.phase-chassis.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.phase-chassis"
+      }
+    },
+    {
+      "id": "mod.piston-stompers",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.piston-stompers.name",
+        "descriptionId": "mods.mod.piston-stompers.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-piston-stompers.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "blue",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.piston-stompers.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.piston-stompers.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.piston-stompers"
+      }
+    },
+    {
+      "id": "mod.repair",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.repair.name",
+        "descriptionId": "mods.mod.repair.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-item-repair.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gray",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.repair.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "consumable",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.repair.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.repair"
+      }
+    },
+    {
+      "id": "mod.scrap-cache",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.scrap-cache.name",
+        "descriptionId": "mods.mod.scrap-cache.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-item-volt-cache.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "green",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.scrap-cache.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "consumable",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.scrap-cache.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.scrap-cache"
+      }
+    },
+    {
+      "id": "mod.stun-bumper",
+      "category": "mods",
+      "availability": "active",
+      "copy": {
+        "nameId": "mods.mod.stun-bumper.name",
+        "descriptionId": "mods.mod.stun-bumper.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-mod-stun-bumper-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tier",
+          "value": "gray",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.stun-bumper.tier"
+          }
+        },
+        {
+          "key": "kind",
+          "value": "permanent",
+          "source": {
+            "file": "src/mods.ts",
+            "symbol": "MOD_REGISTRY.stun-bumper.kind"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.stun-bumper"
+      }
+    },
+    {
+      "id": "weapon.acid",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.acid.name",
+        "descriptionId": "weapons.weapon.acid.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 3.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.cooldownS"
+          }
+        },
+        {
+          "key": "zoneRadius",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.zoneRadius"
+          }
+        },
+        {
+          "key": "radiusPctPerLevel",
+          "value": 0.05,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.radiusPctPerLevel"
+          }
+        },
+        {
+          "key": "zoneLifeS",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.zoneLifeS"
+          }
+        },
+        {
+          "key": "dotDps",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.dotDps"
+          }
+        },
+        {
+          "key": "dotDurationS",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.dotDurationS"
+          }
+        },
+        {
+          "key": "dpsPctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.dpsPctPerLevel"
+          }
+        },
+        {
+          "key": "maxZones",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.maxZones"
+          }
+        },
+        {
+          "key": "targetRange",
+          "value": 20,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.acid.targetRange"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.acid"
+      }
+    },
+    {
+      "id": "weapon.blades",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.blades.name",
+        "descriptionId": "weapons.weapon.blades.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "orbitRadius",
+          "value": 3.4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.orbitRadius"
+          }
+        },
+        {
+          "key": "rotationSpeed",
+          "value": 2.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.rotationSpeed"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.damage"
+          }
+        },
+        {
+          "key": "bladeRadius",
+          "value": 0.7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.bladeRadius"
+          }
+        },
+        {
+          "key": "hitCooldownS",
+          "value": 0.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.hitCooldownS"
+          }
+        },
+        {
+          "key": "maxBlades",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.maxBlades"
+          }
+        },
+        {
+          "key": "baseBlades",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.baseBlades"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.blades.damagePctPerLevel"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.blades"
+      }
+    },
+    {
+      "id": "weapon.bolt",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.bolt.name",
+        "descriptionId": "weapons.weapon.bolt.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 0.75,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.damage"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 34,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.speed"
+          }
+        },
+        {
+          "key": "range",
+          "value": 26,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.range"
+          }
+        },
+        {
+          "key": "projectileRadius",
+          "value": 0.25,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.projectileRadius"
+          }
+        },
+        {
+          "key": "maxProjectiles",
+          "value": 128,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.maxProjectiles"
+          }
+        },
+        {
+          "key": "lifetimeS",
+          "value": 1.4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.lifetimeS"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.damagePctPerLevel"
+          }
+        },
+        {
+          "key": "hitRadius",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.bolt.hitRadius"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.bolt"
+      }
+    },
+    {
+      "id": "weapon.dismantler",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.dismantler.name",
+        "descriptionId": "weapons.weapon.dismantler.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 1.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 30,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.damage"
+          }
+        },
+        {
+          "key": "range",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.range"
+          }
+        },
+        {
+          "key": "executeThreshold",
+          "value": 0.15,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.executeThreshold"
+          }
+        },
+        {
+          "key": "thresholdPerLevel",
+          "value": 0.005,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.thresholdPerLevel"
+          }
+        },
+        {
+          "key": "thresholdCap",
+          "value": 0.3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.thresholdCap"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.dismantler.damagePctPerLevel"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.dismantler"
+      }
+    },
+    {
+      "id": "weapon.press",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.press.name",
+        "descriptionId": "weapons.weapon.press.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 1.8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 24,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.damage"
+          }
+        },
+        {
+          "key": "length",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.length"
+          }
+        },
+        {
+          "key": "width",
+          "value": 3.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.width"
+          }
+        },
+        {
+          "key": "widthPctPerLevel",
+          "value": 0.05,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.widthPctPerLevel"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.press.damagePctPerLevel"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.press"
+      }
+    },
+    {
+      "id": "weapon.pulse",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.pulse.name",
+        "descriptionId": "weapons.weapon.pulse.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 1.4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.pulse.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.pulse.damage"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.pulse.radius"
+          }
+        },
+        {
+          "key": "radiusPctPerLevel",
+          "value": 0.06,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.pulse.radiusPctPerLevel"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.pulse.damagePctPerLevel"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.pulse"
+      }
+    },
+    {
+      "id": "weapon.ricochet",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.ricochet.name",
+        "descriptionId": "weapons.weapon.ricochet.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 14,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.damage"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 26,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.speed"
+          }
+        },
+        {
+          "key": "bounces",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.bounces"
+          }
+        },
+        {
+          "key": "bounceRange",
+          "value": 9,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.bounceRange"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.damagePctPerLevel"
+          }
+        },
+        {
+          "key": "maxProjectiles",
+          "value": 32,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.maxProjectiles"
+          }
+        },
+        {
+          "key": "hitRadius",
+          "value": 0.9,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.hitRadius"
+          }
+        },
+        {
+          "key": "targetRange",
+          "value": 22,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.targetRange"
+          }
+        },
+        {
+          "key": "despawnDist",
+          "value": 60,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.ricochet.despawnDist"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.ricochet"
+      }
+    },
+    {
+      "id": "weapon.tire",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.tire.name",
+        "descriptionId": "weapons.weapon.tire.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 3.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 18,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.damage"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 18,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.speed"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.radius"
+          }
+        },
+        {
+          "key": "lifetimeS",
+          "value": 2.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.lifetimeS"
+          }
+        },
+        {
+          "key": "maxTires",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.maxTires"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.damagePctPerLevel"
+          }
+        },
+        {
+          "key": "targetRange",
+          "value": 40,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.tire.targetRange"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.tire"
+      }
+    },
+    {
+      "id": "weapon.turbine",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.turbine.name",
+        "descriptionId": "weapons.weapon.turbine.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "cooldownS",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.cooldownS"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.damage"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.speed"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 2.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.radius"
+          }
+        },
+        {
+          "key": "lifetimeS",
+          "value": 2.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.lifetimeS"
+          }
+        },
+        {
+          "key": "knockbackForce",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.knockbackForce"
+          }
+        },
+        {
+          "key": "maxTornadoes",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.maxTornadoes"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.damagePctPerLevel"
+          }
+        },
+        {
+          "key": "targetRange",
+          "value": 30,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.turbine.targetRange"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.turbine"
+      }
+    },
+    {
+      "id": "weapon.welder",
+      "category": "weapons",
+      "availability": "active",
+      "copy": {
+        "nameId": "weapons.weapon.welder.name",
+        "descriptionId": "weapons.weapon.welder.description"
+      },
+      "visual": {
+        "treatment": "industrial-voxel-ui",
+        "assetRefs": []
+      },
+      "facts": [
+        {
+          "key": "range",
+          "value": 14,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.range"
+          }
+        },
+        {
+          "key": "damage",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.damage"
+          }
+        },
+        {
+          "key": "tickS",
+          "value": 0.25,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.tickS"
+          }
+        },
+        {
+          "key": "rampPerSecond",
+          "value": 0.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.rampPerSecond"
+          }
+        },
+        {
+          "key": "rampCap",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.rampCap"
+          }
+        },
+        {
+          "key": "rampPctPerLevel",
+          "value": 0.08,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.rampPctPerLevel"
+          }
+        },
+        {
+          "key": "damagePctPerLevel",
+          "value": 0.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "WEAPONS.welder.damagePctPerLevel"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "WEAPON_INFO.welder"
+      }
+    }
+  ],
+  "copy": {
+    "en": {
+      "weapons.weapon.bolt.name": "Bolt Cannon",
+      "weapons.weapon.bolt.description": "Fires bolts at the nearest enemy.",
+      "weapons.weapon.pulse.name": "Volt Pulse",
+      "weapons.weapon.pulse.description": "Periodic shockwave around you.",
+      "weapons.weapon.blades.name": "Orbital Blades",
+      "weapons.weapon.blades.description": "Blades orbit you, damaging on contact.",
+      "weapons.weapon.welder.name": "Arc Welder",
+      "weapons.weapon.welder.description": "Continuous beam. Damage ramps up while locked on the same target.",
+      "weapons.weapon.press.name": "Hydraulic Press",
+      "weapons.weapon.press.description": "Crushes a lane toward the nearest enemy.",
+      "weapons.weapon.tire.name": "Tire Fire",
+      "weapons.weapon.tire.description": "Burning tires roll in a line through everything.",
+      "weapons.weapon.acid.name": "Acid Drum",
+      "weapons.weapon.acid.description": "Lobs drums that burst into a corrosive zone, melting enemies over time.",
+      "weapons.weapon.turbine.name": "Turbine Fan",
+      "weapons.weapon.turbine.description": "Launches vortices that shove the swarm away.",
+      "weapons.weapon.ricochet.name": "Junk Ricochet",
+      "weapons.weapon.ricochet.description": "Charged scrap chunks that bounce between enemies.",
+      "weapons.weapon.dismantler.name": "Dismantler",
+      "weapons.weapon.dismantler.description": "Heavy claw strike. Instantly executes enemies below 15% HP.",
+      "cores.core.damage.name": "Power Coupling",
+      "cores.core.attack-speed.name": "Overclock",
+      "cores.core.crit-chance.name": "Targeting Chip",
+      "cores.core.crit-damage.name": "Piercing Rounds",
+      "cores.core.move-speed.name": "Servo Tune-Up",
+      "cores.core.attack-range.name": "Long Barrel",
+      "cores.core.pickup-range.name": "Magnet Coil",
+      "cores.core.projectile-speed.name": "Ballistics Kit",
+      "cores.core.area.name": "Expansion Module",
+      "cores.core.armor.name": "Deflector Plates",
+      "cores.core.regen.name": "Nanobot Swarm",
+      "cores.core.max-hp.name": "Hull Plates",
+      "cores.core.evasion.name": "Ghost Plating",
+      "cores.core.thorns.name": "Rusty Spikes",
+      "cores.core.lifesteal.name": "Leech Coil",
+      "cores.core.duration.name": "Capacitor Bank",
+      "cores.core.luck.name": "Lucky Gear",
+      "cores.core.cursed.name": "Cursed Core",
+      "mods.mod.repair.name": "Repair Kit",
+      "mods.mod.repair.description": "Restores 40% of max HP.",
+      "mods.mod.haste.name": "Overdrive",
+      "mods.mod.haste.description": "x1.5 move speed for 8s.",
+      "mods.mod.scrap-cache.name": "Volt Cache",
+      "mods.mod.scrap-cache.description": "Instantly grants 50% of the XP needed for the next level.",
+      "mods.mod.frenzy.name": "Frenzy",
+      "mods.mod.frenzy.description": "x2 damage for 10s.",
+      "mods.mod.stun-bumper.name": "Stun Bumper",
+      "mods.mod.stun-bumper.description": "Every 8s, the next enemy that touches you is zapped and stunned 1.5s.",
+      "mods.mod.kick-plate.name": "Kick Plate",
+      "mods.mod.kick-plate.description": "Enemies that hit you are knocked back.",
+      "mods.mod.loose-bolts.name": "Loose Bolts",
+      "mods.mod.loose-bolts.description": "Taking a hit scatters 3 damaging bolts around you.",
+      "mods.mod.detonator-rig.name": "Detonator Rig",
+      "mods.mod.detonator-rig.description": "Every 25 kills, the next kill explodes in an AoE.",
+      "mods.mod.barrier-cell.name": "Barrier Cell",
+      "mods.mod.barrier-cell.description": "Blocks full hits and expands your rechargeable shield.",
+      "mods.mod.coolant-burst.name": "Coolant Burst",
+      "mods.mod.coolant-burst.description": "When a shield charge breaks, coolant freezes nearby enemies for 2s.",
+      "mods.mod.orb-siphon.name": "Orb Siphon",
+      "mods.mod.orb-siphon.description": "Opening a chest pulls every XP orb on the map to you.",
+      "mods.mod.chain-relay.name": "Chain Relay",
+      "mods.mod.chain-relay.description": "Critical hits arc lightning to up to 3 nearby enemies.",
+      "mods.mod.piston-stompers.name": "Piston Stompers",
+      "mods.mod.piston-stompers.description": "Every 12 steps, stomp the ground: AoE damage scaling with Move Speed.",
+      "mods.mod.overload-trigger.name": "Overload Trigger",
+      "mods.mod.overload-trigger.description": "Elite and boss kills overcharge you: x2 attack speed for 5s.",
+      "mods.mod.phase-chassis.name": "Phase Chassis",
+      "mods.mod.phase-chassis.description": "After taking damage, phase for 1s: enemies pass through you.",
+      "mods.mod.foremans-whistle.name": "Foreman's Whistle",
+      "mods.mod.foremans-whistle.description": "The scrapper visits twice as often and stocks one extra mod.",
+      "mods.mod.magnetron-heart.name": "Magnetron Heart",
+      "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
+      "characters.character.field-engineer.name": "Field Engineer",
+      "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into repairs.",
+      "enemies.enemy.voltling.name": "Voltling",
+      "enemies.enemy.sparkrunner.name": "Sparkrunner",
+      "enemies.enemy.rustbrute.name": "Rustbrute",
+      "enemies.enemy.roller.name": "Roller",
+      "enemies.enemy.gunner.name": "Gunner",
+      "enemies.enemy.drone.name": "Drone",
+      "bosses.boss.crusher-king.name": "Crusher King",
+      "bosses.boss.tesla-titan.name": "Tesla Titan",
+      "maps.map.scrapyard.name": "Scrapyard",
+      "contracts.contract.first-blood.name": "First Blood",
+      "contracts.contract.first-blood.description": "Defeat your first boss.",
+      "contracts.contract.second-wind.name": "Second Wind",
+      "contracts.contract.second-wind.description": "Survive a full run.",
+      "contracts.contract.boss-hunter.name": "Boss Hunter",
+      "contracts.contract.boss-hunter.description": "Defeat every Map 1 boss.",
+      "contracts.contract.full-loadout.name": "Full Loadout",
+      "contracts.contract.full-loadout.description": "Reach level 25 in a run.",
+      "contracts.contract.overkill.name": "Overkill",
+      "contracts.contract.overkill.description": "Score 800 kills in a single run.",
+      "contracts.contract.purist.name": "Purist",
+      "contracts.contract.purist.description": "Survive a full run with one weapon and no mods.",
+      "contracts.contract.untouchable.name": "Untouchable",
+      "contracts.contract.untouchable.description": "Survive five minutes without taking damage.",
+      "contracts.contract.foreman.name": "Foreman",
+      "contracts.contract.foreman.description": "Defeat every kind of boss.",
+      "contracts.contract.arsenal-1.name": "Arsenal I",
+      "contracts.contract.arsenal-1.description": "Master 1 different weapon.",
+      "contracts.contract.arsenal-2.name": "Arsenal II",
+      "contracts.contract.arsenal-2.description": "Master 2 different weapons.",
+      "contracts.contract.arsenal-3.name": "Arsenal III",
+      "contracts.contract.arsenal-3.description": "Master 3 different weapons.",
+      "contracts.contract.arsenal-4.name": "Arsenal IV",
+      "contracts.contract.arsenal-4.description": "Master 4 different weapons.",
+      "contracts.contract.arsenal-5.name": "Arsenal V",
+      "contracts.contract.arsenal-5.description": "Master 5 different weapons.",
+      "contracts.contract.scrap-quota-1.name": "Scrap Quota I",
+      "contracts.contract.scrap-quota-1.description": "Destroy 300 machines.",
+      "contracts.contract.scrap-quota-2.name": "Scrap Quota II",
+      "contracts.contract.scrap-quota-2.description": "Destroy 1,500 machines.",
+      "contracts.contract.scrap-quota-3.name": "Scrap Quota III",
+      "contracts.contract.scrap-quota-3.description": "Destroy 5,000 machines.",
+      "contracts.contract.scrap-quota-4.name": "Scrap Quota IV",
+      "contracts.contract.scrap-quota-4.description": "Destroy 12,000 machines.",
+      "contracts.contract.veteran-1.name": "Veteran I",
+      "contracts.contract.veteran-1.description": "Finish 3 runs.",
+      "contracts.contract.veteran-2.name": "Veteran II",
+      "contracts.contract.veteran-2.description": "Finish 8 runs.",
+      "contracts.contract.veteran-3.name": "Veteran III",
+      "contracts.contract.veteran-3.description": "Finish 15 runs.",
+      "contracts.contract.veteran-4.name": "Veteran IV",
+      "contracts.contract.veteran-4.description": "Finish 25 runs.",
+      "contracts.contract.ascension-1.name": "Ascension I",
+      "contracts.contract.ascension-1.description": "Reach level 10 in a run.",
+      "contracts.contract.ascension-2.name": "Ascension II",
+      "contracts.contract.ascension-2.description": "Reach level 15 in a run.",
+      "contracts.contract.ascension-3.name": "Ascension III",
+      "contracts.contract.ascension-3.description": "Reach level 20 in a run.",
+      "contracts.contract.endurance-1.name": "Endurance I",
+      "contracts.contract.endurance-1.description": "Survive 2 minutes in a run.",
+      "contracts.contract.endurance-2.name": "Endurance II",
+      "contracts.contract.endurance-2.description": "Survive 4 minutes in a run.",
+      "contracts.contract.endurance-3.name": "Endurance III",
+      "contracts.contract.endurance-3.description": "Survive 6 minutes in a run."
+    }
+  },
+  "assetInventory": [
+    {
+      "sourceRef": "assets/2d/ground-factory-floor.png",
+      "outputRef": "assets/steam-demo/assets/2d/ground-factory-floor.png",
+      "usedBy": [
+        "map.scrapyard"
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "VISUAL.ground.aiTextureUrl"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/ground-factory-floor.png",
+      "sha256": "b25691599497e24b76eedcd3abcef96afa448451e55c215021e60b1158b57234"
+    },
+    {
+      "sourceRef": "assets/2d/icon-item-frenzy.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-item-frenzy.png",
+      "usedBy": [
+        "mod.frenzy"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.frenzy.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-item-frenzy.png",
+      "sha256": "d09887114337700f69e79e22e75108563c0c5690d4e4c488d3899c312fe53f43"
+    },
+    {
+      "sourceRef": "assets/2d/icon-item-overdrive.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-item-overdrive.png",
+      "usedBy": [
+        "mod.haste"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.haste.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-item-overdrive.png",
+      "sha256": "67eb27ec4fd2f3d5c09bc1bf943609929278b7318748a05748c9e7eb5fb56034"
+    },
+    {
+      "sourceRef": "assets/2d/icon-item-repair.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-item-repair.png",
+      "usedBy": [
+        "mod.repair"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.repair.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-item-repair.png",
+      "sha256": "3a7873830abd669ae21951c16a510e87f1f764c7b5c6fcaaeb88f1a5aa61fd21"
+    },
+    {
+      "sourceRef": "assets/2d/icon-item-volt-cache.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-item-volt-cache.png",
+      "usedBy": [
+        "mod.scrap-cache"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.scrap-cache.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-item-volt-cache.png",
+      "sha256": "3dcc9da0ac057ba2b29138c58833d6ae245ec9edc4fcf58ec1ae726868833e0a"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-chain-relay-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-chain-relay-v2.png",
+      "usedBy": [
+        "mod.chain-relay"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.chain-relay.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-chain-relay-v2.png",
+      "sha256": "05a652c1ef95640a312f76fbb897c9a1a424e2ecf76db71cdb4e1863d3d53bd9"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-coolant-burst.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-coolant-burst.png",
+      "usedBy": [
+        "mod.coolant-burst"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.coolant-burst.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-coolant-burst.png",
+      "sha256": "4f33424e38ae6414b11563f20677c4b1bc3d558d8911fe6bc3966a8c817de013"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-detonator-rig.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-detonator-rig.png",
+      "usedBy": [
+        "mod.detonator-rig"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.detonator-rig.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-detonator-rig.png",
+      "sha256": "60d179ba5590196225868c2d21ff1823dfa97bc0ae4ab38aa8c6da7d05568c93"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-foremans-whistle.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-foremans-whistle.png",
+      "usedBy": [
+        "mod.foremans-whistle"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.foremans-whistle.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-foremans-whistle.png",
+      "sha256": "0ec36097bbe4df035d8d4d512128ff3c00ef137d26171f057f0a06f77b21fe78"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-kick-plate.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-kick-plate.png",
+      "usedBy": [
+        "mod.kick-plate"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.kick-plate.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-kick-plate.png",
+      "sha256": "92d4a0c11f829d19f31c15225abc46a62d79fee7419a9b5bacfc9934f50131b5"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-loose-bolts.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-loose-bolts.png",
+      "usedBy": [
+        "mod.loose-bolts"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.loose-bolts.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-loose-bolts.png",
+      "sha256": "ee8e353e17324d19df05763afc662a34e5ec489965843a49ebb6bad7a2184536"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-magnetron-heart.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-magnetron-heart.png",
+      "usedBy": [
+        "mod.magnetron-heart"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.magnetron-heart.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-magnetron-heart.png",
+      "sha256": "f4ef1d956a1ef905ba06f7a60a69fd6fe87635e25abf6f7d94f1d24921657338"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-orb-siphon.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-orb-siphon.png",
+      "usedBy": [
+        "mod.orb-siphon"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.orb-siphon.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-orb-siphon.png",
+      "sha256": "854ed201c5d6ca27ef595ad71c0a1262462faa0be6de602fa0df878c395133f4"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-overload-trigger.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-overload-trigger.png",
+      "usedBy": [
+        "mod.overload-trigger"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.overload-trigger.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-overload-trigger.png",
+      "sha256": "4265af29f82d6d3cda626fdf4b9b4dfd71b53a4b4c3363d50425c09de19f8dde"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-phase-chassis-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-phase-chassis-v2.png",
+      "usedBy": [
+        "mod.phase-chassis"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.phase-chassis.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-phase-chassis-v2.png",
+      "sha256": "c92e1d29cf5d13c3d6944986f2b22777b7f728378643cdda3db8b87038f4164d"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-piston-stompers.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-piston-stompers.png",
+      "usedBy": [
+        "mod.piston-stompers"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.piston-stompers.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-piston-stompers.png",
+      "sha256": "dae14b5024d6713acbbdb213759d8bfea84fcc6310222614142c231264504120"
+    },
+    {
+      "sourceRef": "assets/2d/icon-mod-stun-bumper-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-mod-stun-bumper-v2.png",
+      "usedBy": [
+        "mod.stun-bumper"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.stun-bumper.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-mod-stun-bumper-v2.png",
+      "sha256": "5add42ac45acd7154804adc65981e4dd0e0a2fc92299bcd041d21ebdfd890cec"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-shield-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-shield-v2.png",
+      "usedBy": [
+        "mod.barrier-cell"
+      ],
+      "source": {
+        "file": "src/mods.ts",
+        "symbol": "MOD_REGISTRY.barrier-cell.image"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-shield-v2.png",
+      "sha256": "4721a7f57fe47e141d3c96f124783259729c9be5d19b266b1e69a5679e3e15a3"
+    },
+    {
+      "sourceRef": "assets/2d/orb-shell-gray-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/orb-shell-gray-v1.png",
+      "usedBy": [
+        "core.damage",
+        "core.attack-speed",
+        "core.crit-chance",
+        "core.crit-damage",
+        "core.move-speed",
+        "core.attack-range",
+        "core.pickup-range",
+        "core.projectile-speed",
+        "core.area",
+        "core.armor",
+        "core.regen",
+        "core.max-hp",
+        "core.evasion",
+        "core.thorns",
+        "core.lifesteal",
+        "core.duration",
+        "core.luck",
+        "core.cursed"
+      ],
+      "source": {
+        "file": "src/core-orbs.ts",
+        "symbol": "SHELL_URL"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/orb-shell-gray-v1.png",
+      "sha256": "3badb41c7c4c8f489b42523958e3b2281d9a142bfd02a67bd823b5fd9800694a"
+    },
+    {
+      "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-field-engineer-front-v1.png",
+      "usedBy": [
+        "character.field-engineer"
+      ],
+      "source": {
+        "file": "src/characters.ts",
+        "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
+      },
+      "sourceOrigin": "git:codex/demo-map1:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
+    }
+  ]
+}
