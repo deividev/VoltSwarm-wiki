@@ -493,10 +493,18 @@
             },
             "value": 110,
             "baseline": 100,
-            "delta": 10.0,
+            "delta": 10,
             "display": {
               "kind": "flat",
               "unit": "HP"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-card-max-hp.png",
+              "relationship": "exact-physical-stat",
+              "source": {
+                "file": "src/characters.ts",
+                "symbol": "characterStatRows.max-hp.icon"
+              }
             },
             "valueSources": [
               {
@@ -542,6 +550,14 @@
               "kind": "multiplier",
               "unit": "x"
             },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-damage.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.damage"
+              }
+            },
             "valueSources": [
               {
                 "file": "src/characters.ts",
@@ -566,10 +582,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-attack-speed.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.attackSpeed"
+              }
             },
             "valueSources": [
               {
@@ -595,10 +619,18 @@
             },
             "value": 0.05,
             "baseline": 0.05,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "chance-fraction",
               "unit": "%"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-crit.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.critChance"
+              }
             },
             "valueSources": [
               {
@@ -624,10 +656,18 @@
             },
             "value": 0.5,
             "baseline": 0.5,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "fraction-percent",
               "unit": "% bonus"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-crit-damage.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.critDamage"
+              }
             },
             "valueSources": [
               {
@@ -653,10 +693,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-move-speed.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.moveSpeed"
+              }
             },
             "valueSources": [
               {
@@ -697,10 +745,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-range.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.attackRange"
+              }
             },
             "valueSources": [
               {
@@ -726,10 +782,18 @@
             },
             "value": 4.5,
             "baseline": 4.5,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "world-units",
               "unit": "world units"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-pickup.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.pickupRange"
+              }
             },
             "valueSources": [
               {
@@ -755,10 +819,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "flat",
               "unit": "projectiles"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-projectiles-v2.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.projectileCount"
+              }
             },
             "valueSources": [
               {
@@ -784,10 +856,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-proj-speed.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.projectileSpeed"
+              }
             },
             "valueSources": [
               {
@@ -813,10 +893,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-area.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.area"
+              }
             },
             "valueSources": [
               {
@@ -846,6 +934,14 @@
             "display": {
               "kind": "rating",
               "unit": "rating"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-armor-v2.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.armor"
+              }
             },
             "valueSources": [
               {
@@ -901,10 +997,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "hp-per-tick",
               "unit": "HP / 5 s tick"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-regen.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.regen"
+              }
             },
             "valueSources": [
               {
@@ -945,10 +1049,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "rating",
               "unit": "rarity-weight rating"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-luck.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.luck"
+              }
             },
             "valueSources": [
               {
@@ -989,10 +1101,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "fraction-percent",
               "unit": "%"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-cursed.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.cursedDifficulty"
+              }
             },
             "valueSources": [
               {
@@ -1018,10 +1138,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-xp-gain-v2.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.xpGain"
+              }
             },
             "valueSources": [
               {
@@ -1047,10 +1175,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "rating",
               "unit": "points"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-evasion.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.evasion"
+              }
             },
             "valueSources": [
               {
@@ -1102,10 +1238,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "flat",
               "unit": "contact damage"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-thorns.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.thorns"
+              }
             },
             "valueSources": [
               {
@@ -1131,10 +1275,18 @@
             },
             "value": 0,
             "baseline": 0,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "percentage-points",
               "unit": "%"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-lifesteal.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.lifesteal"
+              }
             },
             "valueSources": [
               {
@@ -1160,10 +1312,18 @@
             },
             "value": 1,
             "baseline": 1,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "multiplier",
               "unit": "x"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-duration.png",
+              "relationship": "exact-stat",
+              "source": {
+                "file": "src/hud.ts",
+                "symbol": "STAT_ICON_IMAGES.duration"
+              }
             },
             "valueSources": [
               {
@@ -1189,10 +1349,18 @@
             },
             "value": 11,
             "baseline": 11,
-            "delta": 0.0,
+            "delta": 0,
             "display": {
               "kind": "world-units",
               "unit": "world units / s"
+            },
+            "visual": {
+              "assetRef": "assets/full-game/assets/2d/icon-stat-move-speed.png",
+              "relationship": "exact-physical-stat",
+              "source": {
+                "file": "src/characters.ts",
+                "symbol": "characterStatRows.move-speed.icon"
+              }
             },
             "valueSources": [
               {
@@ -1405,7 +1573,15 @@
               "file": "src/config.ts",
               "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
             }
-          ]
+          ],
+          "visual": {
+            "assetRef": "assets/full-game/assets/2d/icon-item-repair.png",
+            "relationship": "signature",
+            "source": {
+              "file": "src/hud.ts",
+              "symbol": "Hud.renderCharacterRoster.signature.icon"
+            }
+          }
         },
         "tradeoff": {
           "copy": {
@@ -1424,7 +1600,15 @@
               "file": "src/stats.ts",
               "symbol": "defaultStats.damage"
             }
-          ]
+          ],
+          "visual": {
+            "assetRef": "assets/full-game/assets/2d/icon-stat-damage.png",
+            "relationship": "tradeoff",
+            "source": {
+              "file": "src/hud.ts",
+              "symbol": "Hud.renderCharacterRoster.tradeoff.icon"
+            }
+          }
         },
         "recommendation": {
           "weaponId": "bolt",
@@ -1461,7 +1645,15 @@
               "file": "src/characters.ts",
               "symbol": "labelWeaponOptions"
             }
-          ]
+          ],
+          "visual": {
+            "assetRef": "assets/full-game/assets/2d/icon-weapon-bolt.png",
+            "relationship": "recommendedWeapon",
+            "source": {
+              "file": "src/hud.ts",
+              "symbol": "WEAPON_ICON_IMAGES.bolt"
+            }
+          }
         }
       },
       "source": {
@@ -10658,12 +10850,22 @@
       "sourceRef": "assets/2d/icon-card-max-hp.png",
       "outputRef": "assets/full-game/assets/2d/icon-card-max-hp.png",
       "usedBy": [
-        "core.max-hp"
+        "core.max-hp",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "CARD_ICON_IMAGES.max-hp"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "characterStatRows.max-hp.icon"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-card-max-hp.png",
       "sha256": "1993410f84a8ab5a2cf37d6efad446747c0ac3f204a2a20ac2391b6bd56590d2"
     },
@@ -10697,12 +10899,22 @@
       "sourceRef": "assets/2d/icon-item-repair.png",
       "outputRef": "assets/full-game/assets/2d/icon-item-repair.png",
       "usedBy": [
-        "mod.repair"
+        "mod.repair",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/mods.ts",
         "symbol": "MOD_REGISTRY.repair.image"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "Hud.renderCharacterRoster.signature.icon"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-item-repair.png",
       "sha256": "3a7873830abd669ae21951c16a510e87f1f764c7b5c6fcaaeb88f1a5aa61fd21"
     },
@@ -10879,12 +11091,22 @@
       "sourceRef": "assets/2d/icon-stat-area.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-area.png",
       "usedBy": [
-        "core.area"
+        "core.area",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.area"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.area"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-area.png",
       "sha256": "0c2ddaa4f0e6e8a457947514e1a8ae22e29f8c5f4deef80cb7696de94730d188"
     },
@@ -10892,12 +11114,22 @@
       "sourceRef": "assets/2d/icon-stat-armor-v2.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-armor-v2.png",
       "usedBy": [
-        "core.armor"
+        "core.armor",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.armor"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.armor"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-armor-v2.png",
       "sha256": "5190d694b1766791867a98576a9840540eabf332eb0de4c3b557c7fa5864f8c1"
     },
@@ -10905,12 +11137,22 @@
       "sourceRef": "assets/2d/icon-stat-attack-speed.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-attack-speed.png",
       "usedBy": [
-        "core.attack-speed"
+        "core.attack-speed",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.attackSpeed"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.attackSpeed"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-attack-speed.png",
       "sha256": "a022db08df5b3c173a8fe6176303e4ee6f3a16a09dfbfe8b38338fc420b68d6e"
     },
@@ -10918,12 +11160,22 @@
       "sourceRef": "assets/2d/icon-stat-crit-damage.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-crit-damage.png",
       "usedBy": [
-        "core.crit-damage"
+        "core.crit-damage",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.critDamage"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.critDamage"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-crit-damage.png",
       "sha256": "a4446f578e956029cf1c6152b0ec6c901f097bdedcb84d365a71a917f5aff801"
     },
@@ -10931,12 +11183,22 @@
       "sourceRef": "assets/2d/icon-stat-crit.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-crit.png",
       "usedBy": [
-        "core.crit-chance"
+        "core.crit-chance",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.critChance"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.critChance"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-crit.png",
       "sha256": "0ba110421a398f09d08ab31b58cc6f21508114f9585af19da498acf8c6ac61e5"
     },
@@ -10944,12 +11206,22 @@
       "sourceRef": "assets/2d/icon-stat-cursed.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-cursed.png",
       "usedBy": [
-        "core.cursed"
+        "core.cursed",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.cursedDifficulty"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.cursedDifficulty"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-cursed.png",
       "sha256": "c08c884bb1be1d42afc53dd980c121613a5f0517058842dcd4f8cf1c9ee3673b"
     },
@@ -10957,12 +11229,29 @@
       "sourceRef": "assets/2d/icon-stat-damage.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-damage.png",
       "usedBy": [
-        "core.damage"
+        "core.damage",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.damage"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.damage"
+          }
+        },
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "Hud.renderCharacterRoster.tradeoff.icon"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-damage.png",
       "sha256": "968f01b20c539e427bfcaaef9595a18584c7cfead3b15ab20f53177d78fe65f3"
     },
@@ -10970,12 +11259,22 @@
       "sourceRef": "assets/2d/icon-stat-duration.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-duration.png",
       "usedBy": [
-        "core.duration"
+        "core.duration",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.duration"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.duration"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-duration.png",
       "sha256": "ec4cd112829d1d9e72cbf7e421792746776fac82ae712960b1bdee9e7530d287"
     },
@@ -10983,12 +11282,22 @@
       "sourceRef": "assets/2d/icon-stat-evasion.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-evasion.png",
       "usedBy": [
-        "core.evasion"
+        "core.evasion",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.evasion"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.evasion"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-evasion.png",
       "sha256": "c09254175b77577d1b51912b2fa7f010e327d48db095494df0c597b8038b60c0"
     },
@@ -10996,12 +11305,22 @@
       "sourceRef": "assets/2d/icon-stat-lifesteal.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-lifesteal.png",
       "usedBy": [
-        "core.lifesteal"
+        "core.lifesteal",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.lifesteal"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.lifesteal"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-lifesteal.png",
       "sha256": "1b831aea246e7058848eb14284702a922a397aa099bbfc8e19f88e840695a673"
     },
@@ -11009,12 +11328,22 @@
       "sourceRef": "assets/2d/icon-stat-luck.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-luck.png",
       "usedBy": [
-        "core.luck"
+        "core.luck",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.luck"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.luck"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-luck.png",
       "sha256": "8c39f6d499ec40754031010ed3f626168e6f9a85f1493b60186fbd5b00394165"
     },
@@ -11022,12 +11351,29 @@
       "sourceRef": "assets/2d/icon-stat-move-speed.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-move-speed.png",
       "usedBy": [
-        "core.move-speed"
+        "core.move-speed",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.moveSpeed"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.moveSpeed"
+          }
+        },
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "characterStatRows.move-speed.icon"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-move-speed.png",
       "sha256": "d4827dc9fa3535e7c243b692cec97652d3f3078022c384c2baf7b2fa362730de"
     },
@@ -11035,12 +11381,22 @@
       "sourceRef": "assets/2d/icon-stat-pickup.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-pickup.png",
       "usedBy": [
-        "core.pickup-range"
+        "core.pickup-range",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.pickupRange"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.pickupRange"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-pickup.png",
       "sha256": "ac32dcf7bc72df71407480dc7b9b2b0646e302f387434b285c8c18dba35397d7"
     },
@@ -11048,12 +11404,22 @@
       "sourceRef": "assets/2d/icon-stat-proj-speed.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-proj-speed.png",
       "usedBy": [
-        "core.projectile-speed"
+        "core.projectile-speed",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.projectileSpeed"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.projectileSpeed"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-proj-speed.png",
       "sha256": "c5dc80ba4307a7bc13f9f6799e3b7335e74db0cb7539ad882fd57a5c570671a5"
     },
@@ -11061,12 +11427,22 @@
       "sourceRef": "assets/2d/icon-stat-projectiles-v2.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-projectiles-v2.png",
       "usedBy": [
-        "core.projectile-count"
+        "core.projectile-count",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.projectileCount"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.projectileCount"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-projectiles-v2.png",
       "sha256": "d2a1637962307fc40774f92916c1c0dd0fb8933d6fc7faa9bae051ccdbab4129"
     },
@@ -11074,12 +11450,22 @@
       "sourceRef": "assets/2d/icon-stat-range.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-range.png",
       "usedBy": [
-        "core.attack-range"
+        "core.attack-range",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.attackRange"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.attackRange"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-range.png",
       "sha256": "df7308cec293dcb961de6774bfcd3da08d085675cd8be4b73c205c98d4746e2e"
     },
@@ -11087,12 +11473,22 @@
       "sourceRef": "assets/2d/icon-stat-regen.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-regen.png",
       "usedBy": [
-        "core.regen"
+        "core.regen",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.regen"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.regen"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-regen.png",
       "sha256": "cb965d81c23dcd5767f431135eab7e9454576c9d8dd02b43580cbda2c8f8c7a0"
     },
@@ -11113,14 +11509,46 @@
       "sourceRef": "assets/2d/icon-stat-thorns.png",
       "outputRef": "assets/full-game/assets/2d/icon-stat-thorns.png",
       "usedBy": [
-        "core.thorns"
+        "core.thorns",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "STAT_ICON_IMAGES.thorns"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.thorns"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-thorns.png",
       "sha256": "48ef540438e588de4fab1acc6898eb387eb2d468957faaea34bf4ad30339f707"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-xp-gain-v2.png",
+      "outputRef": "assets/full-game/assets/2d/icon-stat-xp-gain-v2.png",
+      "usedBy": [
+        "character.field-engineer"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.xpGain"
+      },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "STAT_ICON_IMAGES.xpGain"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-xp-gain-v2.png",
+      "sha256": "28dbc3c191b5dc768699ff7d7641ed664c951e17f39e58be7746f7a6ecb94896"
     },
     {
       "sourceRef": "assets/2d/icon-weapon-acid-drum.png",
@@ -11152,12 +11580,22 @@
       "sourceRef": "assets/2d/icon-weapon-bolt.png",
       "outputRef": "assets/full-game/assets/2d/icon-weapon-bolt.png",
       "usedBy": [
-        "weapon.bolt"
+        "weapon.bolt",
+        "character.field-engineer"
       ],
       "source": {
         "file": "src/hud.ts",
         "symbol": "WEAPON_ICON_IMAGES.bolt"
       },
+      "usageSources": [
+        {
+          "entryId": "character.field-engineer",
+          "source": {
+            "file": "src/hud.ts",
+            "symbol": "WEAPON_ICON_IMAGES.bolt"
+          }
+        }
+      ],
       "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-bolt.png",
       "sha256": "f1383c5108312bdfa4dd01296452a9dbcde408c9ec158bb6053304727327d60f"
     },

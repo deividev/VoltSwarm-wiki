@@ -1025,13 +1025,116 @@ function playerStatKeys(source) {
   return keys;
 }
 
-function projectCharacterDetails(source, variant, characters, weapons, english) {
+function unwrapStaticExpression(node) {
+  let current = node;
+  while (current && (
+    ts.isParenthesizedExpression(current)
+    || ts.isAsExpression(current)
+    || ts.isTypeAssertionExpression(current)
+    || ts.isSatisfiesExpression(current)
+    || ts.isNonNullExpression(current)
+  )) current = current.expression;
+  return current;
+}
+
+function literalObjectField(object, field, context) {
+  const matches = object.properties.filter((property) =>
+    ts.isPropertyAssignment(property) && keyText(property.name) === field,
+  );
+  if (matches.length !== 1) fail(`${context} ACTION=Declare exactly one literal '${field}' field.`);
+  const value = unwrapStaticExpression(matches[0].initializer);
+  if (!ts.isStringLiteral(value)) fail(`${context} ACTION=Use a string literal '${field}' field; computed visual declarations are unsupported.`);
+  return value.text;
+}
+
+function characterStatIconDeclarations(source, variant) {
+  const record = source.module('src/characters.ts');
+  const declaration = record.declarations.get('characterStatRows');
+  if (!declaration || !ts.isFunctionDeclaration(declaration) || !declaration.body) {
+    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Restore the canonical function declaration.`);
+  }
+  const returns = declaration.body.statements.filter(ts.isReturnStatement);
+  const array = returns.length === 1 ? unwrapStaticExpression(returns[0].expression) : null;
+  if (!array || !ts.isArrayLiteralExpression(array)) {
+    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Return one literal array of literal { id, icon } rows.`);
+  }
+  const icons = new Map();
+  for (const elementNode of array.elements) {
+    const element = unwrapStaticExpression(elementNode);
+    if (!ts.isObjectLiteralExpression(element)) fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Every row must be a literal object.`);
+    const context = `VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows`;
+    const id = literalObjectField(element, 'id', context);
+    const icon = literalObjectField(element, 'icon', `${context} ROW=${id}`);
+    if (icons.has(id)) fail(`${context} ROW=${id} ACTION=Remove the duplicate canonical row.`);
+    icons.set(id, icon);
+  }
+  for (const id of ['max-hp', 'move-speed']) if (!icons.has(id)) {
+    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ROW=${id} ACTION=Restore the required physical-stat icon declaration.`);
+  }
+  return icons;
+}
+
+function characterModuleIconDeclarations(source, variant, weaponIconImages) {
+  const record = source.module('src/hud.ts');
+  let method;
+  const visitMethod = (node) => {
+    if (ts.isMethodDeclaration(node) && node.name
+      && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name))
+      && node.name.text === 'renderCharacterRoster') {
+      if (method) fail(`VARIANT=${variant} SOURCE=src/hud.ts:renderCharacterRoster ACTION=Keep exactly one HUD Character roster method.`);
+      method = node;
+    }
+    ts.forEachChild(node, visitMethod);
+  };
+  visitMethod(record.source);
+  if (!method?.body) fail(`VARIANT=${variant} SOURCE=src/hud.ts:renderCharacterRoster ACTION=Restore the HUD Character roster method.`);
+  const calls = [];
+  const visitCall = (node) => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'rigTileHtml') {
+      const object = unwrapStaticExpression(node.arguments[0]);
+      if (object && ts.isObjectLiteralExpression(object)) {
+        const cls = object.properties.find((property) => ts.isPropertyAssignment(property) && keyText(property.name) === 'cls');
+        const clsValue = cls && unwrapStaticExpression(cls.initializer);
+        if (clsValue && ts.isStringLiteral(clsValue) && clsValue.text === 'character-module-tile') calls.push(object);
+      }
+    }
+    ts.forEachChild(node, visitCall);
+  };
+  visitCall(method.body);
+  if (calls.length !== 3) fail(`VARIANT=${variant} SOURCE=src/hud.ts:renderCharacterRoster ACTION=Declare exactly signature, recommendation, and tradeoff Character module tiles.`);
+  const sourceValue = (object, expectedLiteral, relationship) => {
+    const property = object.properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
+    if (!property) fail(`VARIANT=${variant} MODULE=${relationship} ACTION=Declare one exact HUD module src.`);
+    const value = unwrapStaticExpression(property.initializer);
+    if (!ts.isStringLiteral(value) || value.text !== expectedLiteral) fail(`VARIANT=${variant} MODULE=${relationship} ACTION=Keep the exact literal HUD Character module icon declaration.`);
+    return value.text;
+  };
+  const signature = sourceValue(calls[0], 'assets/2d/icon-item-repair.png', 'signature');
+  const recommendedProperty = calls[1].properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
+  const recommendedValue = recommendedProperty && unwrapStaticExpression(recommendedProperty.initializer);
+  if (!recommendedValue || !ts.isIdentifier(recommendedValue) || recommendedValue.text !== 'recommendedWeaponIcon') {
+    fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Resolve the HUD module through recommendedWeaponIcon.`);
+  }
+  // The declaration is local to the roster method, so require its exact selected-ref source shape textually as well as the AST-bound tile identifier.
+  const methodText = method.getText(record.source).replaceAll(/\s+/g, ' ');
+  if (!methodText.includes('const recommendedWeaponIcon = WEAPON_ICON_IMAGES[selected.recommendedWeapon]')) {
+    fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Keep the exact HUD WEAPON_ICON_IMAGES[selected.recommendedWeapon] declaration.`);
+  }
+  const recommendation = weaponIconImages.bolt;
+  if (typeof recommendation !== 'string') fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Declare WEAPON_ICON_IMAGES.bolt.`);
+  const tradeoff = sourceValue(calls[2], 'assets/2d/icon-stat-damage.png', 'tradeoff');
+  return { signature, recommendation, tradeoff };
+}
+
+function projectCharacterDetails(source, variant, characters, weapons, statIconImages, weaponIconImages, english) {
   const profile = source.export('src/config.ts', 'PROFILE');
   const player = source.export('src/config.ts', 'PLAYER');
   const balance = source.export('src/config.ts', 'CHARACTER_BALANCE');
   const defaultId = source.export('src/characters.ts', 'DEFAULT_CHARACTER_ID');
   const defaults = source.callStaticFunction(source.export('src/stats.ts', 'defaultStats'), []);
   const statKeys = playerStatKeys(source);
+  const physicalIcons = characterStatIconDeclarations(source, variant);
+  const moduleIcons = characterModuleIconDeclarations(source, variant, weaponIconImages);
   const characterIds = Object.keys(characters);
   if (defaultId !== 'field-engineer' || characterIds.join('|') !== 'field-engineer' || profile.unlockedCharacters.join('|') !== 'field-engineer') {
     fail(`VARIANT=${variant} CATEGORY=characters ACTION=The active registry, default character, and starting profile set must each resolve exactly to field-engineer.`);
@@ -1114,7 +1217,12 @@ function projectCharacterDetails(source, variant, characters, weapons, english) 
     }
 
     const rows = [];
-    const row = (rowId, label, value, baseline, kind, unit, valueSources, baselineSources, meaning, formula) => {
+    const characterVisual = (sourceAsset, relationship, source) => ({
+      assetRef: approvedAsset(variant, sourceAsset, `character.${id}`),
+      relationship,
+      source,
+    });
+    const row = (rowId, label, value, baseline, kind, unit, visual, valueSources, baselineSources, meaning, formula) => {
       const prefix = `characters.${id}.stat.${rowId}`;
       rows.push({
         id: rowId,
@@ -1123,15 +1231,18 @@ function projectCharacterDetails(source, variant, characters, weapons, english) 
         baseline,
         delta: Number((value - baseline).toPrecision(12)),
         display: { kind, ...(unit ? { unit } : {}) },
+        visual,
         valueSources,
         baselineSources,
         ...(meaning ? { meaning: sourced(`${prefix}.meaning`, meaning.text, ...meaning.sources) } : {}),
         ...(formula ? { formula: sourced(`${prefix}.formula`, formula.text, ...formula.sources) } : {}),
       });
     };
-    row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.maxHp')], [sourceRef('src/config.ts', 'PLAYER.maxHp')], { text: 'The physical health cap on the player object.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/player.ts', 'Player.maxHp')] });
+    row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', characterVisual(physicalIcons.get('max-hp'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.max-hp.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.maxHp')], [sourceRef('src/config.ts', 'PLAYER.maxHp')], { text: 'The physical health cap on the player object.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/player.ts', 'Player.maxHp')] });
     for (const key of statKeys) {
       const [label, kind, unit] = CHARACTER_STAT_PRESENTATION[key];
+      const icon = statIconImages[key];
+      if (typeof icon !== 'string') fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Declare the exact STAT_ICON_IMAGES.${key} icon.`);
       const valueSources = [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats.${key}`)];
       if (Object.prototype.hasOwnProperty.call(balance.fieldEngineer, key)) valueSources.push(sourceRef('src/config.ts', `CHARACTER_BALANCE.fieldEngineer.${key}`));
       else valueSources.push(sourceRef('src/stats.ts', `defaultStats.${key}`));
@@ -1150,9 +1261,9 @@ function projectCharacterDetails(source, variant, characters, weapons, english) 
         meaning = { text: 'Evasion is a points rating with diminishing returns.', sources: [sourceRef('src/stats.ts', 'PlayerStats.evasion'), sourceRef('src/stats.ts', 'dodgeChance')] };
         formula = { text: 'Dodge chance = evasion / (evasion + 100).', sources: [sourceRef('src/stats.ts', 'dodgeChance')] };
       }
-      row(key.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), label, character.stats[key], defaults[key], kind, unit, valueSources, [sourceRef('src/stats.ts', `defaultStats.${key}`)], meaning, formula);
+      row(key.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), label, character.stats[key], defaults[key], kind, unit, characterVisual(icon, 'exact-stat', sourceRef('src/hud.ts', `STAT_ICON_IMAGES.${key}`)), valueSources, [sourceRef('src/stats.ts', `defaultStats.${key}`)], meaning, formula);
     }
-    row('physical-move-speed', 'Physical move speed', character.moveSpeed, player.moveSpeed, 'world-units', 'world units / s', [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.moveSpeed')], [sourceRef('src/config.ts', 'PLAYER.moveSpeed')], { text: 'The physical speed assigned to the player; it is separate from stats.moveSpeed.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/player.ts', 'Player.moveSpeed')] });
+    row('physical-move-speed', 'Physical move speed', character.moveSpeed, player.moveSpeed, 'world-units', 'world units / s', characterVisual(physicalIcons.get('move-speed'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.move-speed.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.moveSpeed')], [sourceRef('src/config.ts', 'PLAYER.moveSpeed')], { text: 'The physical speed assigned to the player; it is separate from stats.moveSpeed.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/player.ts', 'Player.moveSpeed')] });
 
     const signatureName = addCopy(`characters.character.${id}.signatureName`, character.signature.name);
     const signatureBadge = addCopy(`characters.character.${id}.signatureBadge`, character.signature.badge);
@@ -1188,14 +1299,19 @@ function projectCharacterDetails(source, variant, characters, weapons, english) 
         ],
         repairFraction: balance.fieldEngineer.fieldRepairFraction,
         timing: 'post-upgrade', cap: 'max-hp', rounding: 'none', sources: [gameApply, repair, fraction],
+        visual: characterVisual(moduleIcons.signature, 'signature', sourceRef('src/hud.ts', 'Hud.renderCharacterRoster.signature.icon')),
       },
-      tradeoff: sourced(`characters.character.${id}.tradeoff`, character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.damage'), sourceRef('src/stats.ts', 'defaultStats.damage')),
+      tradeoff: {
+        ...sourced(`characters.character.${id}.tradeoff`, character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.damage'), sourceRef('src/stats.ts', 'defaultStats.damage')),
+        visual: characterVisual(moduleIcons.tradeoff, 'tradeoff', sourceRef('src/hud.ts', 'Hud.renderCharacterRoster.tradeoff.icon')),
+      },
       recommendation: {
         weaponId: character.recommendedWeapon,
         weaponName: { copyId: copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name') },
         guidance: sourced(`characters.character.${id}.recommendation`, 'Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.', sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions'), sourceRef('src/upgrades.ts', 'rollUpgradeChoices')),
         labelOnly: true, altersDraftPool: false,
         sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions')],
+        visual: characterVisual(moduleIcons.recommendation, 'recommendedWeapon', sourceRef('src/hud.ts', 'WEAPON_ICON_IMAGES.bolt')),
       },
     });
   }
@@ -1242,7 +1358,7 @@ function projectVariant(variant, includeTranslations = true) {
   const entries = [];
   const english = {};
   const cores = projectCoreDetails(source, variant, english);
-  const characterDetails = projectCharacterDetails(source, variant, characters, weapons, english);
+  const characterDetails = projectCharacterDetails(source, variant, characters, weapons, statIconImages, weaponIconImages, english);
   const modTiers = projectModTierManifest(variant, mods, modTierColors);
   const assetInventory = new Map();
   const add = (item) => {
@@ -1252,13 +1368,12 @@ function projectVariant(variant, includeTranslations = true) {
   const registerAsset = (entryId, sourceAsset, source, relationshipSource) => {
     const outputRef = approvedAsset(variant, sourceAsset, entryId);
     const current = assetInventory.get(sourceAsset) ?? { sourceRef: sourceAsset, outputRef, usedBy: [], source };
-    current.usedBy.push(entryId);
+    if (!current.usedBy.includes(entryId)) current.usedBy.push(entryId);
     if (relationshipSource) {
       current.usageSources ??= [];
-      if (current.usageSources.some((usage) => usage.entryId === entryId)) {
-        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Declare each canonical asset relationship exactly once.`);
-      }
-      current.usageSources.push({ entryId, source: relationshipSource });
+      const duplicate = current.usageSources.some((usage) => usage.entryId === entryId
+        && usage.source.file === relationshipSource.file && usage.source.symbol === relationshipSource.symbol);
+      if (!duplicate) current.usageSources.push({ entryId, source: relationshipSource });
     }
     assetInventory.set(sourceAsset, current);
   };
@@ -1323,6 +1438,16 @@ function projectVariant(variant, includeTranslations = true) {
     for (const asset of assets) registerAsset(entryId, asset, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.portrait`));
     const detail = characterDetails.get(id);
     if (!detail) fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Project typed Character comparison details.`);
+    const nestedVisuals = [
+      ...detail.stats.map((row) => row.visual),
+      detail.signature.visual,
+      detail.tradeoff.visual,
+      detail.recommendation.visual,
+    ].filter(Boolean);
+    for (const nested of nestedVisuals) {
+      const sourceAsset = nested.assetRef.replace(`assets/${variant}/`, '');
+      registerAsset(entryId, sourceAsset, nested.source, nested.source);
+    }
     add(makeEntry({
       id: entryId,
       category: 'characters',

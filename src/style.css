@@ -84,6 +84,13 @@ main { padding: clamp(2rem, 5vw, 5rem) 0; } .hero { display: grid; grid-template
 .character-card-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: .8rem 0; }
 .character-card-facts span { display: grid; gap: .12rem; padding: .42rem .5rem; border-left: 2px solid #00dff6; background: rgba(0,223,246,.055); color: #eef9fb; font-family: monospace; font-size: .72rem; }
 .character-card-facts b { color: #83a5af; font-family: Arial, sans-serif; font-size: .56rem; letter-spacing: .06em; text-transform: uppercase; }
+.character-label-with-icon, .character-module-heading, .character-card-facts b { display: inline-flex; align-items: center; gap: .38rem; min-width: 0; }
+.character-ref-icon { display: inline-block; flex: 0 0 auto; width: 1.15rem; height: 1.15rem; object-fit: contain; }
+.character-ref-icon--card { width: 1rem; height: 1rem; }
+.character-ref-icon--table { width: 1.2rem; height: 1.2rem; }
+.character-ref-icon--detail { width: 1.38rem; height: 1.38rem; }
+.character-ref-icon--module { width: 1.65rem; height: 1.65rem; }
+.character-module-heading { line-height: 1.2; }
 .signature-badge { display: inline-block; border: 1px solid #f7b500; padding: .35rem .5rem; background: rgba(247,181,0,.08); color: #ffd36a; font-size: .64rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
 .character-table { min-width: 82rem; table-layout: fixed; }
 .character-table th:first-child { width: 12rem; }
@@ -120,4 +127,7 @@ main { padding: clamp(2rem, 5vw, 5rem) 0; } .hero { display: grid; grid-template
   .character-table td, .character-stat-table td, .character-stat-table tbody th { padding: .7rem; border-top: 1px solid #2e414a; }
   .character-table td::before, .character-stat-table td::before { content: attr(data-label); display: block; margin-bottom: .25rem; color: #81ddea; font-size: .62rem; font-family: Arial, sans-serif; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
   .character-mechanics > div { grid-template-columns: 1fr; gap: .35rem; }
+  .character-ref-icon--table { width: 1.1rem; height: 1.1rem; }
+  .character-ref-icon--detail { width: 1.3rem; height: 1.3rem; }
+  .character-ref-icon--module { width: 1.5rem; height: 1.5rem; }
 }

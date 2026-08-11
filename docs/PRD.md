@@ -209,6 +209,10 @@ Every active entry, regardless of category, requires the common manifest fields 
 | Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and the complete typed tier/runtime projection defined below. | Runtime explanations may be synthesized only from recognized selected-ref symbols and must carry per-claim provenance. |
 | Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, exactly one fixed sourced tier, canonical Mod facts, and the ordered source-projected `TIER_COLORS` palette. | Preserve variant isolation; stacking/re-drops do not upgrade a Mod's tier, and CSS must consume the manifest color rather than duplicate the game palette. |
 | Playable characters | Stable character identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical character facts selected for the detail/table projection. | Do not manufacture a character taxonomy. |
+| Enemies | Stable enemy identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical enemy facts selected for the detail/table projection. | Keep only active enemy records. |
+| Bosses | Stable boss identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical boss facts selected for the detail/table projection. | Keep only active boss records. |
+| Maps | Stable map identity, canonical public copy, active status, selected-variant source-approved map art when referenced, and canonical map facts selected for the detail/table projection. | Do not document planned maps. |
+| Contracts | Stable contract identity, canonical public copy, active status, and canonical objective/reward facts selected for the detail/table projection. | If source supplies no approved visual, use only the permitted industrial-voxel UI treatment. No manually rephrased thresholds or rewards. |
 
 ### Character comparison contract
 
@@ -221,10 +225,12 @@ Availability always separates three facts: inclusion in the active Character reg
 #### Field Repair runtime truth
 
 Field Repair is projected only from recognized static AST and call-site shapes. A gameplay Core draft card must first apply, then increase its own `coreLevels[card.id]`; only then is repair calculated as `min(maxHp, hp + maxHp * 0.06)` using post-upgrade Max HP. This includes first installs, repeats, Chaos, and recording-forced Core selections that use `applyUpgrade`. Weapons, branches, Mods, fallback selections, and non-incrementing Cores do not qualify. There is no rounding, minimum heal, or overheal, and full HP produces zero net healing. Replay, Boss Lab, and rebuild paths do not call repair; later HP top-ups remain separate behavior.
-| Enemies | Stable enemy identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical enemy facts selected for the detail/table projection. | Keep only active enemy records. |
-| Bosses | Stable boss identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical boss facts selected for the detail/table projection. | Keep only active boss records. |
-| Maps | Stable map identity, canonical public copy, active status, selected-variant source-approved map art when referenced, and canonical map facts selected for the detail/table projection. | Do not document planned maps. |
-| Contracts | Stable contract identity, canonical public copy, active status, and canonical objective/reward facts selected for the detail/table projection. | If source supplies no approved visual, use only the permitted industrial-voxel UI treatment. No manually rephrased thresholds or rewards. |
+
+#### Canonical Character visual references
+
+Every Character comparison row carries a required same-variant nested visual reference with exact selected-source provenance. The 19 `PlayerStats` rows resolve directly through `STAT_ICON_IMAGES.<key>` (`exact-stat`); physical Max HP and physical move speed resolve only through literal `characterStatRows` `{ id, icon }` declarations (`exact-physical-stat`). XP Gain and Cursed Difficulty are distinct invariants: `icon-stat-xp-gain-v2.png` / `STAT_ICON_IMAGES.xpGain` may never be replaced by `icon-stat-cursed.png` / `STAT_ICON_IMAGES.cursedDifficulty`, or vice versa.
+
+Field Repair, Damage tradeoff, and Bolt Cannon recommendation may carry optional module visuals only when the exact HUD Character roster declarations resolve. Bolt uses the `recommendedWeapon` relationship and `WEAPON_ICON_IMAGES.bolt`. Availability remains text-only. Shared binaries reuse one variant inventory output and one idempotent `usedBy` entry; the sync must fail rather than infer from Core titles, card IDs, filenames, labels, generic orbs, portraits, emoji, or another variant.
 
 Before implementation, the sync design must convert each row's selected canonical facts into an explicit field mapping. A field that cannot be sourced and validated is omitted from the presentation rather than guessed.
 
@@ -282,7 +288,7 @@ The projection must distinguish additive rating, additive percentage points, mul
 
 - Variant, language, search, navigation, and view controls must be keyboard usable with visible focus.
 - Tables must remain readable on narrow screens through an accessible responsive treatment; do not hide canonical facts merely to fit a viewport.
-- Icons and portraits require meaningful text alternatives derived from canonical localized copy.
+- Primary portraits require meaningful text alternatives derived from canonical localized copy. Small Character stat/module icons beside existing localized labels are decorative (`alt=""`, `aria-hidden="true"`); text remains authoritative and must render when visual metadata is absent or invalid.
 - Information cannot rely on color alone; variant/provisional state must include text.
 
 ## 9. Static deploy model

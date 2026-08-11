@@ -85,6 +85,19 @@ function hasSources(value) {
     && value.every((source) => typeof source?.file === 'string' && typeof source?.symbol === 'string');
 }
 
+function validateCharacterVisual(variant, entry, field, visual, expected, inventory) {
+  const outputRef = `assets/${variant}/${expected.file}`;
+  if (!visual || visual.assetRef !== outputRef || visual.relationship !== expected.relationship
+    || visual.source?.file !== expected.source.file || visual.source?.symbol !== expected.source.symbol) {
+    fail(`${variant}:${entry.id}:${field}: Character visual must preserve the exact file, relationship, and selected-ref provenance.`);
+  }
+  const asset = inventory.get(outputRef);
+  if (!asset || !asset.usedBy.includes(entry.id)) fail(`${variant}:${entry.id}:${field}: Character visual is absent from the same-variant inventory or its usedBy set.`);
+  const relationships = asset.usageSources?.filter((usage) => usage.entryId === entry.id
+    && usage.source?.file === expected.source.file && usage.source?.symbol === expected.source.symbol) ?? [];
+  if (relationships.length !== 1) fail(`${variant}:${entry.id}:${field}: Character visual requires exactly one matching nested usage provenance record.`);
+}
+
 function validateSourcedCopy(variant, entry, field, value, manifest, spanish) {
   if (!isCopyValue(value?.copy) || !hasSources(value?.sources)) {
     fail(`${variant}:${entry.id}:${field}: synthesized Core copy requires a copy ID and one or more source references.`);
@@ -234,7 +247,7 @@ function validateAssetSource(variant, entry, asset) {
   }
 }
 
-function validateCharacterFacts(entry, manifest, spanish) {
+function validateCharacterFacts(entry, manifest, spanish, inventory) {
   if (entry.category !== 'characters') return;
   const characterId = entry.id.replace(/^character\./, '');
   if (characterId !== 'field-engineer') fail(`${entry.id}: active Character set must be exactly field-engineer.`);
@@ -244,37 +257,47 @@ function validateCharacterFacts(entry, manifest, spanish) {
   if (!detail || detail.identity?.registryId !== characterId || detail.identity?.modelKey !== 'field-engineer') fail(`${entry.id}: missing canonical typed identity/model projection.`);
   if (!hasSources(detail.identity.registrySources) || !hasSources(detail.identity.modelSources)) fail(`${entry.id}: identity and model claims require source arrays.`);
   if (detail.availability?.registryActive !== true || detail.availability?.unlockKind !== 'default' || detail.availability?.startingProfile !== true) fail(`${entry.id}: registry activity, default unlock kind, and starting-profile membership must remain distinct and exact.`);
+  if (Object.prototype.hasOwnProperty.call(detail.availability, 'visual')) fail(`${entry.id}: availability has no honest dedicated icon and must remain text-only.`);
   for (const [field, sources] of [['registrySources', detail.availability.registrySources], ['unlockSources', detail.availability.unlockSources], ['profileSources', detail.availability.profileSources]]) {
     if (!hasSources(sources)) fail(`${entry.id}:availability.${field}: missing exact source array.`);
   }
   validateSourcedCopy(manifest.variant, entry, 'availability.summary', detail.availability.summary, manifest, spanish);
 
+  const statVisual = (key, file) => ({ file: `assets/2d/${file}`, relationship: 'exact-stat', source: { file: 'src/hud.ts', symbol: `STAT_ICON_IMAGES.${key}` } });
+  const physicalVisual = (id, file) => ({ file: `assets/2d/${file}`, relationship: 'exact-physical-stat', source: { file: 'src/characters.ts', symbol: `characterStatRows.${id}.icon` } });
   const expectedRows = [
-    ['physical-max-hp', 110, 100, 'flat', 'HP'],
-    ['damage', .95, 1, 'multiplier', 'x'], ['attack-speed', 1, 1, 'multiplier', 'x'],
-    ['crit-chance', .05, .05, 'chance-fraction', '%'], ['crit-damage', .5, .5, 'fraction-percent', '% bonus'],
-    ['move-speed', 1, 1, 'multiplier', 'x'], ['attack-range', 1, 1, 'multiplier', 'x'],
-    ['pickup-range', 4.5, 4.5, 'world-units', 'world units'], ['projectile-count', 0, 0, 'flat', 'projectiles'],
-    ['projectile-speed', 1, 1, 'multiplier', 'x'], ['area', 1, 1, 'multiplier', 'x'],
-    ['armor', .05, 0, 'rating', 'rating'], ['regen', 0, 0, 'hp-per-tick', 'HP / 5 s tick'],
-    ['luck', 0, 0, 'rating', 'rarity-weight rating'], ['cursed-difficulty', 0, 0, 'fraction-percent', '%'],
-    ['xp-gain', 1, 1, 'multiplier', 'x'], ['evasion', 0, 0, 'rating', 'points'],
-    ['thorns', 0, 0, 'flat', 'contact damage'], ['lifesteal', 0, 0, 'percentage-points', '%'],
-    ['duration', 1, 1, 'multiplier', 'x'], ['physical-move-speed', 11, 11, 'world-units', 'world units / s'],
+    ['physical-max-hp', 110, 100, 'flat', 'HP', physicalVisual('max-hp', 'icon-card-max-hp.png')],
+    ['damage', .95, 1, 'multiplier', 'x', statVisual('damage', 'icon-stat-damage.png')], ['attack-speed', 1, 1, 'multiplier', 'x', statVisual('attackSpeed', 'icon-stat-attack-speed.png')],
+    ['crit-chance', .05, .05, 'chance-fraction', '%', statVisual('critChance', 'icon-stat-crit.png')], ['crit-damage', .5, .5, 'fraction-percent', '% bonus', statVisual('critDamage', 'icon-stat-crit-damage.png')],
+    ['move-speed', 1, 1, 'multiplier', 'x', statVisual('moveSpeed', 'icon-stat-move-speed.png')], ['attack-range', 1, 1, 'multiplier', 'x', statVisual('attackRange', 'icon-stat-range.png')],
+    ['pickup-range', 4.5, 4.5, 'world-units', 'world units', statVisual('pickupRange', 'icon-stat-pickup.png')], ['projectile-count', 0, 0, 'flat', 'projectiles', statVisual('projectileCount', 'icon-stat-projectiles-v2.png')],
+    ['projectile-speed', 1, 1, 'multiplier', 'x', statVisual('projectileSpeed', 'icon-stat-proj-speed.png')], ['area', 1, 1, 'multiplier', 'x', statVisual('area', 'icon-stat-area.png')],
+    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', 'HP / 5 s tick', statVisual('regen', 'icon-stat-regen.png')],
+    ['luck', 0, 0, 'rating', 'rarity-weight rating', statVisual('luck', 'icon-stat-luck.png')], ['cursed-difficulty', 0, 0, 'fraction-percent', '%', statVisual('cursedDifficulty', 'icon-stat-cursed.png')],
+    ['xp-gain', 1, 1, 'multiplier', 'x', statVisual('xpGain', 'icon-stat-xp-gain-v2.png')], ['evasion', 0, 0, 'rating', 'points', statVisual('evasion', 'icon-stat-evasion.png')],
+    ['thorns', 0, 0, 'flat', 'contact damage', statVisual('thorns', 'icon-stat-thorns.png')], ['lifesteal', 0, 0, 'percentage-points', '%', statVisual('lifesteal', 'icon-stat-lifesteal.png')],
+    ['duration', 1, 1, 'multiplier', 'x', statVisual('duration', 'icon-stat-duration.png')], ['physical-move-speed', 11, 11, 'world-units', 'world units / s', physicalVisual('move-speed', 'icon-stat-move-speed.png')],
   ];
   if (!Array.isArray(detail.stats) || detail.stats.length !== expectedRows.length || detail.stats.map((row) => row.id).join('|') !== expectedRows.map(([id]) => id).join('|')) {
     fail(`${entry.id}: Character comparison rows must preserve the exact physical/defaultStats order (${expectedRows.length} rows).`);
   }
   const sourceFiles = new Set(['src/characters.ts', 'src/config.ts', 'src/stats.ts', 'src/player.ts', 'src/upgrades.ts']);
   detail.stats.forEach((row, index) => {
-    const [id, value, baseline, kind, unit] = expectedRows[index];
+    const [id, value, baseline, kind, unit, expectedVisual] = expectedRows[index];
     if (row.id !== id || row.value !== value || row.baseline !== baseline || Math.abs(row.delta - (row.value - row.baseline)) > 1e-12 || !Number.isFinite(row.value) || !Number.isFinite(row.baseline) || !Number.isFinite(row.delta)) fail(`${entry.id}:${id}: invalid value, baseline, or delta arithmetic.`);
     if (row.display?.kind !== kind || row.display?.unit !== unit) fail(`${entry.id}:${id}: incorrect semantic kind or unit.`);
     if (!isCopyValue(row.label) || !hasSources(row.valueSources) || !hasSources(row.baselineSources)) fail(`${entry.id}:${id}: stat label and value/baseline source arrays are required.`);
+    validateCharacterVisual(manifest.variant, entry, `stats.${id}.visual`, row.visual, expectedVisual, inventory);
     for (const source of [...row.valueSources, ...row.baselineSources]) if (!sourceFiles.has(source.file)) fail(`${entry.id}:${id}: source '${source.file}' is outside the Character stat allowlist.`);
     if (row.meaning) validateSourcedCopy(manifest.variant, entry, `stats.${id}.meaning`, row.meaning, manifest, spanish);
     if (row.formula) validateSourcedCopy(manifest.variant, entry, `stats.${id}.formula`, row.formula, manifest, spanish);
   });
+  const xpVisual = detail.stats.find((row) => row.id === 'xp-gain')?.visual;
+  const cursedVisual = detail.stats.find((row) => row.id === 'cursed-difficulty')?.visual;
+  if (xpVisual?.assetRef.endsWith('/icon-stat-cursed.png') || xpVisual?.source?.symbol === 'STAT_ICON_IMAGES.cursedDifficulty'
+    || cursedVisual?.assetRef.endsWith('/icon-stat-xp-gain-v2.png') || cursedVisual?.source?.symbol === 'STAT_ICON_IMAGES.xpGain') {
+    fail(`${entry.id}: XP Gain and Cursed Difficulty visual substitution is explicitly forbidden.`);
+  }
   const armor = detail.stats.find((row) => row.id === 'armor');
   if (!armor?.meaning || !armor?.formula || /5% damage reduction/i.test(manifest.copy.en[armor.meaning.copy.copyId] ?? '')) fail(`${entry.id}: armor .05 must remain a rating with its diminishing-returns formula, never a 5% reduction claim.`);
   if (!detail.stats.find((row) => row.id === 'move-speed')?.meaning || !detail.stats.find((row) => row.id === 'physical-move-speed')?.meaning) fail(`${entry.id}: stats.moveSpeed multiplier and physical move speed require explicit distinct meanings.`);
@@ -289,13 +312,16 @@ function validateCharacterFacts(entry, manifest, spanish) {
   signature.edgeNotes.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.edgeNotes[${index}]`, item, manifest, spanish));
   const signatureText = [signature.trigger, signature.effect, signature.formula, ...signature.conditions, ...signature.edgeNotes].map((item) => manifest.copy.en[item.copy.copyId]).join(' ');
   for (const fragment of ['increases its own recorded Core level', 'first Core install', 'Chaos', 'recording-forced', 'Weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'no rounding, minimum heal, or overheal', 'Boss Lab']) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
+  validateCharacterVisual(manifest.variant, entry, 'signature.visual', signature.visual, { file: 'assets/2d/icon-item-repair.png', relationship: 'signature', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.signature.icon' } }, inventory);
 
   validateSourcedCopy(manifest.variant, entry, 'tradeoff', detail.tradeoff, manifest, spanish);
+  validateCharacterVisual(manifest.variant, entry, 'tradeoff.visual', detail.tradeoff.visual, { file: 'assets/2d/icon-stat-damage.png', relationship: 'tradeoff', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.tradeoff.icon' } }, inventory);
   const recommendation = detail.recommendation;
   if (recommendation?.weaponId !== 'bolt' || recommendation?.weaponName?.copyId !== 'weapons.weapon.bolt.name' || recommendation?.labelOnly !== true || recommendation?.altersDraftPool !== false || !hasSources(recommendation.sources)) fail(`${entry.id}: recommended weapon must be active Bolt Cannon with label-only semantics.`);
   validateSourcedCopy(manifest.variant, entry, 'recommendation.guidance', recommendation.guidance, manifest, spanish);
   const recommendationText = manifest.copy.en[recommendation.guidance.copy.copyId];
   if (!recommendationText.includes('label-only') || !recommendationText.includes('not a full loadout') || !recommendationText.includes('does not add, remove, reorder, or reweight')) fail(`${entry.id}: recommendation scope must explicitly exclude draft-pool and full-loadout semantics.`);
+  validateCharacterVisual(manifest.variant, entry, 'recommendation.visual', recommendation.visual, { file: 'assets/2d/icon-weapon-bolt.png', relationship: 'recommendedWeapon', source: { file: 'src/hud.ts', symbol: 'WEAPON_ICON_IMAGES.bolt' } }, inventory);
 }
 
 function validateCombatFacts(entry) {
@@ -377,6 +403,17 @@ function validateModTierData(variant, manifest) {
   }
 }
 
+function entryAssetRefs(entry) {
+  const refs = [...(entry.visual?.assetRefs ?? [])];
+  if (entry.character) {
+    refs.push(...entry.character.stats.map((row) => row.visual?.assetRef).filter(Boolean));
+    for (const visual of [entry.character.signature?.visual, entry.character.tradeoff?.visual, entry.character.recommendation?.visual]) {
+      if (visual?.assetRef) refs.push(visual.assetRef);
+    }
+  }
+  return refs;
+}
+
 function validateVariant(variant) {
   const manifest = readJson(join(root, 'public', 'content', `${variant}.json`));
   const spanish = readJson(join(root, 'public', 'content', `${variant}.es.json`));
@@ -432,14 +469,14 @@ function validateVariant(variant) {
       if (!asset.usedBy.includes(entry.id)) fail(`${variant}:${entry.id}: inventory does not declare this entry as an approved asset user: ${ref}.`);
       validateAssetSource(variant, entry, asset);
     }
-    validateCharacterFacts(entry, manifest, spanish);
+    validateCharacterFacts(entry, manifest, spanish, inventory);
     validateCombatFacts(entry);
     validateCoreEntry(variant, entry, manifest, spanish);
   }
   for (const asset of inventory.values()) {
     for (const entryId of asset.usedBy) {
       const entry = (manifest.entries ?? []).find((candidate) => candidate.id === entryId);
-      if (!entry || !entry.visual?.assetRefs?.includes(asset.outputRef)) {
+      if (!entry || !entryAssetRefs(entry).includes(asset.outputRef)) {
         fail(`${variant}: asset inventory usage is not reflected by a same-variant entry: ${asset.outputRef} -> ${entryId}.`);
       }
     }

@@ -108,6 +108,12 @@ export const characterStatSemanticKinds = [
 ] as const;
 export type CharacterStatSemanticKind = (typeof characterStatSemanticKinds)[number];
 
+export interface CharacterVisualReference {
+  assetRef: string;
+  relationship: 'exact-stat' | 'exact-physical-stat' | 'signature' | 'tradeoff' | 'recommendedWeapon';
+  source: SourceRef;
+}
+
 export interface CharacterStatRow {
   id: string;
   label: CopyValue;
@@ -118,6 +124,7 @@ export interface CharacterStatRow {
     kind: CharacterStatSemanticKind;
     unit?: string;
   };
+  visual: CharacterVisualReference;
   valueSources: SourceRef[];
   baselineSources: SourceRef[];
   meaning?: SourcedCopy;
@@ -154,8 +161,9 @@ export interface CharacterDetails {
     cap: 'max-hp';
     rounding: 'none';
     sources: SourceRef[];
+    visual?: CharacterVisualReference;
   };
-  tradeoff: SourcedCopy;
+  tradeoff: SourcedCopy & { visual?: CharacterVisualReference };
   recommendation: {
     weaponId: string;
     weaponName: CopyValue;
@@ -163,6 +171,7 @@ export interface CharacterDetails {
     labelOnly: true;
     altersDraftPool: false;
     sources: SourceRef[];
+    visual?: CharacterVisualReference;
   };
 }
 
