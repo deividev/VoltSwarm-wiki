@@ -17,8 +17,8 @@
 
 Enemy and boss art may be published only through the direct selected-ref relationship `ENEMY_TYPES[index].modelKey` ? `VOXEL_MODELS.<modelKey>.ref`. The asset inventory records the registry ref as `source` and the exact per-entry `ENEMY_TYPES[index].modelKey` symbol as `usageSources[].source`. `modelKeyForTypeName`, display labels, slugging, and any text comparison are never visual sources.
 
-- `codex/demo-map1` declares no enemy/boss `modelKey`; all of its Enemy and Boss entries deliberately retain `industrial-voxel-ui` with no asset.
-- `codex/map-2` explicitly declares `ENEMY_TYPES[8].modelKey` for Hazard Marshal (the selected final-boss index); only that Boss can publish the matching `VOXEL_MODELS.final-boss.ref` asset. Every other Enemy/Boss without that field remains asset-free.
+- `codex/demo-map1` explicitly declares `modelKey` for Voltling, Sparkrunner, Rustbrute, Roller, Gunner, Drone, Crusher King, and Tesla Titan. Their keys (`voltling`, `sparkrunner`, `rustbrute`, `roller`, `gunner`, `drone`, `crusher-king`, and `tesla-titan`) are the sole routes to their exact selected-ref registry `ref` fields.
+- `codex/map-2` declares the same eight keys and retains `ENEMY_TYPES[8].modelKey: 'final-boss'` for Hazard Marshal. No Enemy/Boss visual may use a display name, slug, or inferred lookup.
 
 ## Raw damage facts
 
