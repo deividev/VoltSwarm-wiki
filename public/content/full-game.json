@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
-  "sourceBuildVersion": "git:0c5950041cfefc8f95f84d7e537b354a35632751",
+  "sourceBuildVersion": "git:fc0859cbb954a3a6c8fab4659d1211b54000fbc5",
   "sourceRef": "codex/map-2",
   "entries": [
     {
@@ -61,7 +61,7 @@
         },
         {
           "key": "scale",
-          "value": 4.6,
+          "value": 3.1,
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[6].scale"
@@ -69,7 +69,7 @@
         },
         {
           "key": "radius",
-          "value": 2.9,
+          "value": 2.6,
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[6].radius"
@@ -9085,6 +9085,192 @@
       }
     }
   ],
+  "modTiers": {
+    "registrySource": {
+      "file": "src/mods.ts",
+      "symbol": "MOD_REGISTRY"
+    },
+    "entries": [
+      {
+        "id": "repair",
+        "tier": "gray",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.repair.tier"
+        }
+      },
+      {
+        "id": "haste",
+        "tier": "gray",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.haste.tier"
+        }
+      },
+      {
+        "id": "scrap-cache",
+        "tier": "green",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.scrap-cache.tier"
+        }
+      },
+      {
+        "id": "frenzy",
+        "tier": "green",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.frenzy.tier"
+        }
+      },
+      {
+        "id": "stun-bumper",
+        "tier": "gray",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.stun-bumper.tier"
+        }
+      },
+      {
+        "id": "kick-plate",
+        "tier": "gray",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.kick-plate.tier"
+        }
+      },
+      {
+        "id": "loose-bolts",
+        "tier": "gray",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.loose-bolts.tier"
+        }
+      },
+      {
+        "id": "detonator-rig",
+        "tier": "green",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.detonator-rig.tier"
+        }
+      },
+      {
+        "id": "barrier-cell",
+        "tier": "blue",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.barrier-cell.tier"
+        }
+      },
+      {
+        "id": "coolant-burst",
+        "tier": "green",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.coolant-burst.tier"
+        }
+      },
+      {
+        "id": "orb-siphon",
+        "tier": "purple",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.orb-siphon.tier"
+        }
+      },
+      {
+        "id": "chain-relay",
+        "tier": "blue",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.chain-relay.tier"
+        }
+      },
+      {
+        "id": "piston-stompers",
+        "tier": "blue",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.piston-stompers.tier"
+        }
+      },
+      {
+        "id": "overload-trigger",
+        "tier": "purple",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.overload-trigger.tier"
+        }
+      },
+      {
+        "id": "phase-chassis",
+        "tier": "purple",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.phase-chassis.tier"
+        }
+      },
+      {
+        "id": "foremans-whistle",
+        "tier": "purple",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.foremans-whistle.tier"
+        }
+      },
+      {
+        "id": "magnetron-heart",
+        "tier": "gold",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "MOD_REGISTRY.magnetron-heart.tier"
+        }
+      }
+    ],
+    "palette": [
+      {
+        "tier": "gray",
+        "color": "#8a94a2",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "TIER_COLORS.gray"
+        }
+      },
+      {
+        "tier": "green",
+        "color": "#5fd068",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "TIER_COLORS.green"
+        }
+      },
+      {
+        "tier": "blue",
+        "color": "#3fa9f5",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "TIER_COLORS.blue"
+        }
+      },
+      {
+        "tier": "purple",
+        "color": "#b069ff",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "TIER_COLORS.purple"
+        }
+      },
+      {
+        "tier": "gold",
+        "color": "#f2b632",
+        "source": {
+          "file": "src/mods.ts",
+          "symbol": "TIER_COLORS.gold"
+        }
+      }
+    ]
+  },
   "copy": {
     "en": {
       "cores.tier.gray.name": "Gray",

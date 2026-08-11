@@ -56,6 +56,14 @@ main { padding: clamp(2rem, 5vw, 5rem) 0; } .hero { display: grid; grid-template
 .core-mechanics dd { margin: 0; color: #d7e2e6; line-height: 1.55; }
 .core-mechanics ul { margin: 0; padding-left: 1.15rem; }
 .core-mechanics li + li { margin-top: .7rem; }
+.entry-card--mod { border: 2px solid var(--tier-color); }
+.entry-card--mod:hover, .entry-card--mod:focus-visible { border-color: var(--tier-color); box-shadow: 4px 4px 0 color-mix(in srgb, var(--tier-color) 32%, transparent); }
+.entry-card--mod .asset-frame--compact, .entry-card--mod .voxel-mark--compact { border: 0; }
+.mod-tier-badge { margin-left: .25rem; border-color: var(--tier-color); background: var(--tier-color); color: #071016; }
+.mod-tier-row td:first-child { box-shadow: inset 4px 0 0 var(--tier-color); }
+.mod-tier-row:hover td { background: color-mix(in srgb, var(--tier-color) 7%, transparent); }
+.detail-layout--mod { padding: clamp(1rem, 2vw, 1.5rem); border-left: 4px solid var(--tier-color); background: color-mix(in srgb, var(--tier-color) 5%, transparent); }
+.detail-layout--mod .detail-copy > .eyebrow { display: flex; align-items: center; gap: .5rem; }
 @media (max-width: 760px) {
   .entry-card--core { grid-template-columns: 5.5rem 1fr; }
   .core-tier-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }

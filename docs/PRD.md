@@ -85,6 +85,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | FR-14 | Each detail page presents its canonical active-content facts, approved visual asset when available, and links back to its category. |
 | FR-15 | A visual card or detail may use only an approved in-game icon, portrait, or art asset synchronized from the active selected variant. When the selected source has no approved visual asset for that entry, use the industrial-voxel UI treatment without fabricating, substituting, or borrowing art. |
 | FR-16 | Display a **Provisional** badge only when the selected manifest explicitly marks an active entry as provisional. Do not infer or display another status badge for other active entries. |
+| FR-16A | Present Mods in canonical Gray, Green, Blue, Purple, Gold order with a stable ID tie-break, and frame card/table/detail surfaces with the exact selected-variant `TIER_COLORS` value. Tier metadata must come from the singular sourced Mod fact; missing or unknown values receive no arbitrary tier class or color. |
 
 ### 4.4 Content, copy, and provenance
 
@@ -206,7 +207,7 @@ Every active entry, regardless of category, requires the common manifest fields 
 |---|---|---|
 | Weapons | Stable weapon identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and every canonical weapon fact selected for the detail/table projection. | Do not introduce manual targeting, damage, timing, or upgrade fields. |
 | Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and the complete typed tier/runtime projection defined below. | Runtime explanations may be synthesized only from recognized selected-ref symbols and must carry per-claim provenance. |
-| Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and canonical Mod facts selected for the detail/table projection. | Preserve source distinction only if it exists in canonical data. |
+| Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, exactly one fixed sourced tier, canonical Mod facts, and the ordered source-projected `TIER_COLORS` palette. | Preserve variant isolation; stacking/re-drops do not upgrade a Mod's tier, and CSS must consume the manifest color rather than duplicate the game palette. |
 | Playable characters | Stable character identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical character facts selected for the detail/table projection. | Do not manufacture a character taxonomy. |
 | Enemies | Stable enemy identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical enemy facts selected for the detail/table projection. | Keep only active enemy records. |
 | Bosses | Stable boss identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical boss facts selected for the detail/table projection. | Keep only active boss records. |

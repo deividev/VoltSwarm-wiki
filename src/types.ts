@@ -33,6 +33,27 @@ export interface Fact {
 export const coreTierIds = ['gray', 'green', 'blue', 'purple', 'gold'] as const;
 export type CoreTierId = (typeof coreTierIds)[number];
 
+export const modTierIds = coreTierIds;
+export type ModTierId = (typeof modTierIds)[number];
+
+export interface ModTierColor {
+  tier: ModTierId;
+  color: `#${string}`;
+  source: SourceRef;
+}
+
+export interface ModRegistryProjection {
+  id: string;
+  tier: ModTierId;
+  source: SourceRef;
+}
+
+export interface ModTierManifest {
+  registrySource: SourceRef;
+  entries: ModRegistryProjection[];
+  palette: ModTierColor[];
+}
+
 export const coreBehaviorKinds = [
   'additive-multiplier',
   'additive-final-chance',
@@ -107,6 +128,7 @@ export interface WikiManifest {
   sourceBuildVersion: string;
   sourceRef: string;
   entries: WikiEntry[];
+  modTiers: ModTierManifest;
   copy: { en: Record<string, string> };
   assetInventory: AssetInventoryItem[];
 }

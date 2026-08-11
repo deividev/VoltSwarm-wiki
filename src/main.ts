@@ -4,6 +4,8 @@ import {
   type CategoryId,
   type CopyValue,
   type Locale,
+  modTierIds,
+  type ModTierId,
   type TranslationCatalog,
   variantIds,
   type VariantId,
@@ -215,12 +217,45 @@ function escapeHtml(value: string): string {
 function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
   if (!value || typeof value !== 'object') return false;
   const manifest = value as Partial<WikiManifest>;
-  return manifest.schemaVersion === 1
+  const baseValid = manifest.schemaVersion === 1
     && manifest.variant === variant
     && typeof manifest.sourceBuildVersion === 'string'
     && /^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)
     && Array.isArray(manifest.entries)
     && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category) && Array.isArray(entry.facts));
+  if (!baseValid || !manifest.modTiers || !Array.isArray(manifest.modTiers.palette) || !Array.isArray(manifest.modTiers.entries)) return false;
+  if (manifest.modTiers.registrySource?.file !== 'src/mods.ts' || manifest.modTiers.registrySource.symbol !== 'MOD_REGISTRY') return false;
+  if (manifest.modTiers.palette.length !== modTierIds.length || manifest.modTiers.entries.length !== 17) return false;
+  const paletteValid = manifest.modTiers.palette.every((item, index) => {
+    const tier = modTierIds[index];
+    return item?.tier === tier
+      && typeof item.color === 'string'
+      && /^#[0-9a-f]{6}$/.test(item.color)
+      && item.source?.file === 'src/mods.ts'
+      && item.source.symbol === `TIER_COLORS.${tier}`;
+  });
+  if (!paletteValid) return false;
+  const projected = new Map<string, ModTierId>();
+  for (const item of manifest.modTiers.entries) {
+    if (
+      typeof item?.id !== 'string'
+      || projected.has(item.id)
+      || !modTierIds.includes(item.tier)
+      || item.source?.file !== 'src/mods.ts'
+      || item.source.symbol !== `MOD_REGISTRY.${item.id}.tier`
+    ) return false;
+    projected.set(item.id, item.tier);
+  }
+  const mods = manifest.entries?.filter((entry) => entry.category === 'mods') ?? [];
+  return mods.length === projected.size && mods.every((entry) => {
+    const id = entry.id.replace(/^mod\./, '');
+    const tierFacts = entry.facts.filter((fact) => fact.key === 'tier');
+    return projected.has(id)
+      && tierFacts.length === 1
+      && tierFacts[0].value === projected.get(id)
+      && tierFacts[0].source?.file === 'src/mods.ts'
+      && tierFacts[0].source.symbol === `MOD_REGISTRY.${id}.tier`;
+  });
 }
 
 function isTranslationCatalog(value: unknown, variant: VariantId): value is TranslationCatalog {
@@ -309,6 +344,51 @@ function badge(entry: WikiEntry, locale: Locale): string {
   return entry.provisional ? `<span class="badge badge--provisional">${escapeHtml(text(locale, 'badge.provisional'))}</span>` : '';
 }
 
+interface ModTierPresentation {
+  tier: ModTierId;
+  color: string;
+}
+
+function modTierPresentation(content: LoadedContent, entry: WikiEntry): ModTierPresentation | null {
+  if (entry.category !== 'mods') return null;
+  const id = entry.id.replace(/^mod\./, '');
+  const tierFacts = entry.facts.filter((fact) => fact.key === 'tier');
+  if (tierFacts.length !== 1) return null;
+  const [fact] = tierFacts;
+  if (
+    typeof fact.value !== 'string'
+    || !modTierIds.includes(fact.value as ModTierId)
+    || fact.source?.file !== 'src/mods.ts'
+    || fact.source.symbol !== `MOD_REGISTRY.${id}.tier`
+  ) return null;
+  const tier = fact.value as ModTierId;
+  const projected = content.manifest.modTiers.entries.find((item) => item.id === id);
+  const palette = content.manifest.modTiers.palette.find((item) => item.tier === tier);
+  if (projected?.tier !== tier || !palette || !/^#[0-9a-f]{6}$/.test(palette.color)) return null;
+  return { tier, color: palette.color };
+}
+
+function modTierBadge(content: LoadedContent, locale: Locale, tier: ModTierPresentation | null): string {
+  if (!tier) return '';
+  return `<span class="badge mod-tier-badge">${escapeHtml(contentCopy(content, locale, `cores.tier.${tier.tier}.name`))}</span>`;
+}
+
+function modTierStyle(tier: ModTierPresentation | null): string {
+  return tier ? ` style="--tier-color: ${tier.color}"` : '';
+}
+
+function sortCatalogueEntries(content: LoadedContent, category: CategoryId, entries: WikiEntry[]): WikiEntry[] {
+  if (category !== 'mods') return entries;
+  const tierIndex = new Map(content.manifest.modTiers.palette.map((item, index) => [item.tier, index]));
+  return [...entries].sort((left, right) => {
+    const leftTier = modTierPresentation(content, left);
+    const rightTier = modTierPresentation(content, right);
+    const tierDifference = (leftTier ? tierIndex.get(leftTier.tier) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER)
+      - (rightTier ? tierIndex.get(rightTier.tier) ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER);
+    return tierDifference || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+  });
+}
+
 function coreTierStrip(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
   if (!entry.core) return '';
   return `<div class="core-tier-strip">${entry.core.tiers.map((tier) => `<span class="core-tier core-tier--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><b>${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</b><small>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</small></span>`).join('')}</div>`;
@@ -365,10 +445,16 @@ function chrome(route: Route, content: LoadedContent): string {
 function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
+  const modTier = modTierPresentation(content, entry);
   const concise = entry.core
     ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
     : `<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatValue(content, item.value, route.locale))}`).join(' · ')}</span>`;
-  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
+}
+
+function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
+  const modTier = modTierPresentation(content, entry);
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatValue(content, item.value, route.locale))}</span></div>`).join('')}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -384,9 +470,9 @@ function homePage(route: Route, content: LoadedContent): string {
 }
 
 function cataloguePage(route: Route, content: LoadedContent, category: CategoryId): string {
-  const entries = content.manifest.entries.filter((entry) => entry.category === category);
+  const entries = sortCatalogueEntries(content, category, content.manifest.entries.filter((entry) => entry.category === category));
   const cards = entries.map((entry) => entryCard(route, content, entry)).join('');
-  const rows = entries.map((entry) => `<tr><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatValue(content, item.value, route.locale))}</span></div>`).join('')}</td></tr>`).join('');
+  const rows = entries.map((entry) => catalogueRow(route, content, entry)).join('');
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
   const body = route.view === 'table'
@@ -399,8 +485,9 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
+  const modTier = modTierPresentation(content, entry);
   const details = entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section>`;
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {

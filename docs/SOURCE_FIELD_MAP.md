@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Weapons | `src/config.ts`: `WEAPON_INFO`, `WEAPONS`, `DISABLED_WEAPONS` | Active title, canonical description, all selected weapon tuning fields | `src/hud.ts`: `WEAPON_ICON_IMAGES.<weaponId>` only when the selected active weapon has a declared image |
 | Cores | Active union of `src/config.ts`: `PROFILE.unlockedCores` and `src/contracts.ts`: `CORE_QUEUE`; records from `src/upgrades.ts`: `STAT_CARDS`, `PROJECTILE_CARD`, and `makeChaosCard` | Exactly 20 active Cores; ordered Gray/Green/Blue/Purple/Gold rows; canonical per-tier effects; typed behavior, stacking, formulas, eligibility, consumers, caps, and edge notes with per-claim `SourceRef[]` | `src/hud.ts`: resolve `CARD_STAT_KEYS.<cardId>` → `STAT_ICON_IMAGES.<statKey>`; if that path is absent, use only the source-declared `CARD_ICON_IMAGES.<cardId>` fallback. Without either declaration, industrial-voxel UI is retained. |
-| Mods | `src/mods.ts`: `MOD_REGISTRY` | Label, canonical description, tier, kind | `image` exactly as declared in the selected ref |
+| Mods | `src/mods.ts`: `MOD_REGISTRY` and `TIER_COLORS` | Label, canonical description, singular fixed tier, kind, exact source-projected 17-Mod set, and ordered Gray/Green/Blue/Purple/Gold palette | `image` exactly as declared in the selected ref |
 | Characters | `src/characters.ts`: `CHARACTER_REGISTRY` | Name, short description, max HP, move speed, model key, full stats object, signature name/description/badge, tradeoff, recommended weapon, and unlock object | `portrait` exactly as declared in the selected ref |
 | Enemies | `src/config.ts`: non-boss `ENEMY_TYPES` records | Declared enemy fields plus raw contact damage, elite contact multiplier, elite raw contact damage, and Gunner raw projectile damage | Only `ENEMY_TYPES[index].modelKey` ? `src/models/registry.ts`: `VOXEL_MODELS.<modelKey>.ref`; without the explicit field, industrial-voxel UI |
 | Bosses | Boss `ENEMY_TYPES` records, `BOSS_TYPE_INDEXES`, and `FINAL_BOSS_TYPE_INDEX` | Declared boss fields plus raw contact damage and applicable burst projectile damage | Only `ENEMY_TYPES[index].modelKey` ? `src/models/registry.ts`: `VOXEL_MODELS.<modelKey>.ref`; without the explicit field, industrial-voxel UI |
@@ -56,6 +56,12 @@ The projection preserves source wording per selected variant. This matters where
 |---|---|
 | Ammo Feeder (`projectile-count`) | Magnitude is `+1`. Ordinary drafts expose it only at Purple and Gold and only when Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine is installed. Recording capture may bypass the rarity gate and is documented only as an edge case. |
 | Chaos Module (`chaos`) | At the rolled rarity, uniformly samples a marginally useful `STAT_CARDS` entry that benefits the installed build, then applies that card's magnitude at the same rarity. The chosen stat changes, but the recorded Core level increments `chaos`. The internal selection does **not** filter candidates by profile unlock state. |
+
+## Mod tier presentation
+
+Each selected variant projects its own `src/mods.ts` `TIER_COLORS` object as an ordered manifest palette. Every palette item records the exact `TIER_COLORS.<tier>` source symbol, and every Mod records exactly one tier fact from `MOD_REGISTRY.<id>.tier`. The validator rejects missing, duplicate, unknown, reordered, non-hex, or incorrectly sourced tier data and requires the source-projected 17-Mod distribution: Gray 5, Green 4, Blue 3, Purple 4, Gold 1.
+
+Mod card and table catalogues sort Gray â†’ Green â†’ Blue â†’ Purple â†’ Gold, then by stable Mod ID within each tier. The browser copies the category entries before sorting, so the global manifest order remains unchanged. Cards, rows, and details receive their accent through `--tier-color` from the active variant manifest; CSS does not duplicate the game palette. A Mod's tier is fixed: stacking or receiving another drop does not upgrade it.
 
 ### Unit and formula rules
 

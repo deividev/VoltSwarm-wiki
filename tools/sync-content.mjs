@@ -427,6 +427,18 @@ function fact(key, value, source) {
 }
 
 const CORE_TIER_ORDER = ['gray', 'green', 'blue', 'purple', 'gold'];
+const MOD_TIER_ORDER = [...CORE_TIER_ORDER];
+const EXPECTED_MOD_TIER_COLORS = {
+  gray: '#8a94a2',
+  green: '#5fd068',
+  blue: '#3fa9f5',
+  purple: '#b069ff',
+  gold: '#f2b632',
+};
+const EXPECTED_MOD_TIER_COLOR_VALUES = Object.fromEntries(
+  Object.entries(EXPECTED_MOD_TIER_COLORS).map(([tier, color]) => [tier, Number.parseInt(color.slice(1), 16)]),
+);
+const EXPECTED_MOD_TIER_DISTRIBUTION = { gray: 5, green: 4, blue: 3, purple: 4, gold: 1 };
 const ACTIVE_CORE_ORDER = [
   'damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed',
   'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor',
@@ -439,6 +451,42 @@ const CORE_BEHAVIOR_KINDS = new Set([
   'capped-percentage-points', 'rarity-weight-shift',
   'dual-additive-multiplier', 'build-gated-quantity', 'random-eligible-stat',
 ]);
+
+function projectModTierManifest(variant, mods, tierColors) {
+  if (!mods || typeof mods !== 'object' || Array.isArray(mods) || Object.keys(mods).length !== 17) {
+    fail(`VARIANT=${variant} SOURCE=src/mods.ts:MOD_REGISTRY ACTION=Keep the exact 17-entry canonical Mod registry.`);
+  }
+  const colorKeys = tierColors && typeof tierColors === 'object' && !Array.isArray(tierColors)
+    ? Object.keys(tierColors)
+    : [];
+  if (colorKeys.join('|') !== MOD_TIER_ORDER.join('|')) {
+    fail(`VARIANT=${variant} SOURCE=src/mods.ts:TIER_COLORS ACTION=Declare exactly gray, green, blue, purple, gold in canonical order.`);
+  }
+  const palette = MOD_TIER_ORDER.map((tier) => {
+    const sourceColor = tierColors[tier];
+    if (!Number.isInteger(sourceColor) || sourceColor < 0 || sourceColor > 0xffffff || sourceColor !== EXPECTED_MOD_TIER_COLOR_VALUES[tier]) {
+      fail(`VARIANT=${variant} SOURCE=src/mods.ts:TIER_COLORS.${tier} ACTION=Restore the canonical RGB integer ${EXPECTED_MOD_TIER_COLORS[tier].replace('#', '0x')}.`);
+    }
+    const color = `#${sourceColor.toString(16).padStart(6, '0')}`;
+    return { tier, color, source: sourceRef('src/mods.ts', `TIER_COLORS.${tier}`) };
+  });
+  const distribution = Object.fromEntries(MOD_TIER_ORDER.map((tier) => [tier, 0]));
+  const entries = Object.entries(mods).map(([id, mod]) => {
+    if (!mod || typeof mod !== 'object' || Array.isArray(mod) || !MOD_TIER_ORDER.includes(mod.tier)) {
+      fail(`VARIANT=${variant} SOURCE=src/mods.ts:MOD_REGISTRY.${id}.tier ACTION=Assign exactly one canonical Mod tier.`);
+    }
+    distribution[mod.tier] += 1;
+    return { id, tier: mod.tier, source: sourceRef('src/mods.ts', `MOD_REGISTRY.${id}.tier`) };
+  });
+  if (MOD_TIER_ORDER.some((tier) => distribution[tier] !== EXPECTED_MOD_TIER_DISTRIBUTION[tier])) {
+    fail(`VARIANT=${variant} SOURCE=src/mods.ts:MOD_REGISTRY ACTION=Restore the canonical Mod tier distribution gray=5, green=4, blue=3, purple=4, gold=1.`);
+  }
+  return {
+    registrySource: sourceRef('src/mods.ts', 'MOD_REGISTRY'),
+    entries,
+    palette,
+  };
+}
 
 const ref = (file, symbol) => sourceRef(file, symbol);
 const claim = (text, ...sources) => ({ text, sources });
@@ -948,6 +996,7 @@ function projectVariant(variant, includeTranslations = true) {
   const statIconImages = source.export('src/hud.ts', 'STAT_ICON_IMAGES');
   const cardIconImages = source.export('src/hud.ts', 'CARD_ICON_IMAGES');
   const mods = source.export('src/mods.ts', 'MOD_REGISTRY');
+  const modTierColors = source.export('src/mods.ts', 'TIER_COLORS');
   const characters = source.export('src/characters.ts', 'CHARACTER_REGISTRY');
   const enemyTypes = source.export(config, 'ENEMY_TYPES');
   const bossIndexes = new Set(source.export(config, 'BOSS_TYPE_INDEXES'));
@@ -974,6 +1023,7 @@ function projectVariant(variant, includeTranslations = true) {
   const entries = [];
   const english = {};
   const cores = projectCoreDetails(source, variant, english);
+  const modTiers = projectModTierManifest(variant, mods, modTierColors);
   const assetInventory = new Map();
   const add = (item) => {
     entries.push(item.entry);
@@ -1203,6 +1253,7 @@ function projectVariant(variant, includeTranslations = true) {
       sourceBuildVersion: sourceBuildVersion(definition.ref),
       sourceRef: definition.ref,
       entries,
+      modTiers,
       copy: { en: english },
       assetInventory: [...assetInventory.values()].sort((left, right) => left.sourceRef.localeCompare(right.sourceRef)),
     },
@@ -1213,6 +1264,61 @@ function projectVariant(variant, includeTranslations = true) {
 function validateProjectedVariant(variant, manifest, spanish) {
   if (manifest.schemaVersion !== 1 || manifest.variant !== variant || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) {
     fail(`VARIANT=${variant} ACTION=Repair required manifest identity and exact git source build version.`);
+  }
+  if (
+    manifest.modTiers?.registrySource?.file !== 'src/mods.ts'
+    || manifest.modTiers.registrySource.symbol !== 'MOD_REGISTRY'
+    || !Array.isArray(manifest.modTiers.entries)
+    || manifest.modTiers.entries.length !== 17
+    || !Array.isArray(manifest.modTiers.palette)
+    || manifest.modTiers.palette.length !== MOD_TIER_ORDER.length
+  ) {
+    fail(`VARIANT=${variant} ACTION=Publish the exact source-projected Mod registry and tier palette metadata.`);
+  }
+  manifest.modTiers.palette.forEach((item, index) => {
+    const tier = MOD_TIER_ORDER[index];
+    if (
+      item?.tier !== tier
+      || item.color !== EXPECTED_MOD_TIER_COLORS[tier]
+      || !/^#[0-9a-f]{6}$/.test(item.color ?? '')
+      || item.source?.file !== 'src/mods.ts'
+      || item.source?.symbol !== `TIER_COLORS.${tier}`
+    ) {
+      fail(`VARIANT=${variant} TIER=${tier} ACTION=Keep the canonical ordered Mod tier color and exact TIER_COLORS provenance.`);
+    }
+  });
+  const projectedMods = new Map();
+  const projectedDistribution = Object.fromEntries(MOD_TIER_ORDER.map((tier) => [tier, 0]));
+  for (const item of manifest.modTiers.entries) {
+    if (
+      typeof item?.id !== 'string'
+      || projectedMods.has(item.id)
+      || !MOD_TIER_ORDER.includes(item.tier)
+      || item.source?.file !== 'src/mods.ts'
+      || item.source?.symbol !== `MOD_REGISTRY.${item.id}.tier`
+    ) {
+      fail(`VARIANT=${variant} MOD=${item?.id} ACTION=Keep one valid source-projected Mod tier registry record.`);
+    }
+    projectedMods.set(item.id, item.tier);
+    projectedDistribution[item.tier] += 1;
+  }
+  if (MOD_TIER_ORDER.some((tier) => projectedDistribution[tier] !== EXPECTED_MOD_TIER_DISTRIBUTION[tier])) {
+    fail(`VARIANT=${variant} ACTION=Keep the canonical source-projected Mod tier distribution.`);
+  }
+  const manifestMods = manifest.entries.filter((entry) => entry.category === 'mods');
+  if (manifestMods.length !== projectedMods.size) fail(`VARIANT=${variant} ACTION=Publish exactly the source-projected Mod set.`);
+  for (const entry of manifestMods) {
+    const modId = entry.id.replace(/^mod\./, '');
+    const tierFacts = entry.facts.filter((item) => item.key === 'tier');
+    if (
+      !projectedMods.has(modId)
+      || tierFacts.length !== 1
+      || tierFacts[0].value !== projectedMods.get(modId)
+      || tierFacts[0].source?.file !== 'src/mods.ts'
+      || tierFacts[0].source?.symbol !== `MOD_REGISTRY.${modId}.tier`
+    ) {
+      fail(`VARIANT=${variant} ENTRY=${entry.id} ACTION=Publish exactly one canonical source-projected Mod tier fact.`);
+    }
   }
   const ids = new Set();
   const copyIds = new Set();

@@ -14,6 +14,14 @@ const coreIds = [
   'luck', 'cursed', 'projectile-count', 'chaos',
 ];
 const tierIds = ['gray', 'green', 'blue', 'purple', 'gold'];
+const expectedModTierColors = {
+  gray: '#8a94a2',
+  green: '#5fd068',
+  blue: '#3fa9f5',
+  purple: '#b069ff',
+  gold: '#f2b632',
+};
+const expectedModTierDistribution = { gray: 5, green: 4, blue: 3, purple: 4, gold: 1 };
 const behaviorKinds = new Set([
   'additive-multiplier', 'additive-final-chance', 'multiplicative-current-value',
   'additive-rating', 'additive-flat', 'additive-points',
@@ -293,11 +301,66 @@ function validateCombatFacts(entry) {
   }
 }
 
+function validateModTierData(variant, manifest) {
+  const modTiers = manifest.modTiers;
+  if (
+    modTiers?.registrySource?.file !== 'src/mods.ts'
+    || modTiers.registrySource.symbol !== 'MOD_REGISTRY'
+    || !Array.isArray(modTiers.entries)
+    || modTiers.entries.length !== 17
+    || !Array.isArray(modTiers.palette)
+    || modTiers.palette.length !== tierIds.length
+  ) {
+    fail(`${variant}: missing or malformed source-projected Mod registry/tier metadata.`);
+  }
+  modTiers.palette.forEach((item, index) => {
+    const tier = tierIds[index];
+    if (
+      item?.tier !== tier
+      || typeof item.color !== 'string'
+      || !/^#[0-9a-f]{6}$/.test(item.color)
+      || item.color !== expectedModTierColors[tier]
+      || item.source?.file !== 'src/mods.ts'
+      || item.source?.symbol !== `TIER_COLORS.${tier}`
+    ) {
+      fail(`${variant}:${tier}: Mod tier palette must use the exact ordered selected-ref TIER_COLORS value and provenance.`);
+    }
+  });
+  const projected = new Map();
+  const distribution = Object.fromEntries(tierIds.map((tier) => [tier, 0]));
+  for (const item of modTiers.entries) {
+    if (
+      typeof item?.id !== 'string'
+      || projected.has(item.id)
+      || !tierIds.includes(item.tier)
+      || item.source?.file !== 'src/mods.ts'
+      || item.source?.symbol !== `MOD_REGISTRY.${item.id}.tier`
+    ) {
+      fail(`${variant}:${item?.id}: source-projected Mod registry entries require a unique ID, allowlisted tier, and exact tier provenance.`);
+    }
+    projected.set(item.id, item.tier);
+    distribution[item.tier] += 1;
+  }
+  if (tierIds.some((tier) => distribution[tier] !== expectedModTierDistribution[tier])) {
+    fail(`${variant}: Mod tier distribution must be exactly gray=5, green=4, blue=3, purple=4, gold=1.`);
+  }
+  const entries = (manifest.entries ?? []).filter((entry) => entry.category === 'mods');
+  if (entries.length !== projected.size) fail(`${variant}: published Mods must exactly match the source-projected 17-Mod registry set.`);
+  for (const entry of entries) {
+    const id = entry.id.replace(/^mod\./, '');
+    const tier = assertFact(entry, 'tier', { file: 'src/mods.ts', symbol: `MOD_REGISTRY.${id}.tier` });
+    if (!projected.has(id) || !tierIds.includes(tier.value) || tier.value !== projected.get(id)) {
+      fail(`${variant}:${entry.id}: tier must be the one allowlisted singular value projected from its canonical MOD_REGISTRY record.`);
+    }
+  }
+}
+
 function validateVariant(variant) {
   const manifest = readJson(join(root, 'public', 'content', `${variant}.json`));
   const spanish = readJson(join(root, 'public', 'content', `${variant}.es.json`));
   if (manifest.schemaVersion !== 1 || manifest.variant !== variant || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) fail(`${variant}: invalid manifest identity or exact source version.`);
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
+  validateModTierData(variant, manifest);
   const seenEntries = new Set();
   const seenCopyIds = new Set();
   const seenCategories = new Set();
