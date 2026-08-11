@@ -5,7 +5,7 @@
 | Wiki category | Canonical projection | Public fields | Approved visual inventory |
 |---|---|---|---|
 | Weapons | `src/config.ts`: `WEAPON_INFO`, `WEAPONS`, `DISABLED_WEAPONS` | Active title, canonical description, all selected weapon tuning fields | `src/hud.ts`: `WEAPON_ICON_IMAGES.<weaponId>` only when the selected active weapon has a declared image |
-| Cores | `src/upgrades.ts`: `STAT_CARDS` | Active title and five tier magnitudes | `src/hud.ts`: resolve `CARD_STAT_KEYS.<cardId>` → `STAT_ICON_IMAGES.<statKey>`; if that path is absent, use only the source-declared `CARD_ICON_IMAGES.<cardId>` fallback. Without either declaration, industrial-voxel UI is retained. |
+| Cores | Active union of `src/config.ts`: `PROFILE.unlockedCores` and `src/contracts.ts`: `CORE_QUEUE`; records from `src/upgrades.ts`: `STAT_CARDS`, `PROJECTILE_CARD`, and `makeChaosCard` | Exactly 20 active Cores; ordered Gray/Green/Blue/Purple/Gold rows; canonical per-tier effects; typed behavior, stacking, formulas, eligibility, consumers, caps, and edge notes with per-claim `SourceRef[]` | `src/hud.ts`: resolve `CARD_STAT_KEYS.<cardId>` → `STAT_ICON_IMAGES.<statKey>`; if that path is absent, use only the source-declared `CARD_ICON_IMAGES.<cardId>` fallback. Without either declaration, industrial-voxel UI is retained. |
 | Mods | `src/mods.ts`: `MOD_REGISTRY` | Label, canonical description, tier, kind | `image` exactly as declared in the selected ref |
 | Characters | `src/characters.ts`: `CHARACTER_REGISTRY` | Name, short description, max HP, move speed, model key, full stats object, signature name/description/badge, tradeoff, recommended weapon, and unlock object | `portrait` exactly as declared in the selected ref |
 | Enemies | `src/config.ts`: non-boss `ENEMY_TYPES` records | Declared enemy fields plus raw contact damage, elite contact multiplier, elite raw contact damage, and Gunner raw projectile damage | Only `ENEMY_TYPES[index].modelKey` ? `src/models/registry.ts`: `VOXEL_MODELS.<modelKey>.ref`; without the explicit field, industrial-voxel UI |
@@ -34,6 +34,39 @@ The wiki labels these values **raw/base damage**. They intentionally do not clai
 | Tesla Titan | `rawBurstProjectileDamage` | `src/config.ts`: `BOSS.tesla.projectileDamage` |
 | Hazard Marshal | `rawContactDamage` | `src/config.ts`: `PLAYER.contactDamage`; it is outside the current runtime boss-index recognition flow, so its contact value is 8 rather than `BOSS.contactDamage` 12 |
 | Hazard Marshal | `rawBurstProjectileDamage` | `src/config.ts`: `FINAL_BOSS_PROVISIONAL.projectileDamage` (16) |
+
+## Core tier and runtime projection
+
+The Core projector is bounded to the canonical active union below. It reads exact TypeScript AST declarations and recognized runtime shapes; it does not execute game modules, derive mechanics from titles, or accept an unknown syntax shape.
+
+`damage`, `attack-speed`, `crit-chance`, `crit-damage`, `move-speed`, `attack-range`, `pickup-range`, `projectile-speed`, `area`, `armor`, `regen`, `max-hp`, `evasion`, `thorns`, `lifesteal`, `duration`, `luck`, `cursed`, `projectile-count`, `chaos`
+
+Each Core entry carries a typed `core` payload:
+
+- five rows in the fixed order Gray, Green, Blue, Purple, Gold;
+- source magnitude, ordinary-draft availability, localized canonical effect copy, and separate provenance arrays for magnitude and availability;
+- an allowlisted behavior kind plus sourced behavior, stacking, eligibility, affected-system, formula, and edge-note claims;
+- stable nested copy IDs that are resolved recursively in English and Spanish.
+
+The projection preserves source wording per selected variant. This matters where the two refs describe the same mechanic differently, including Regeneration, Max HP, and Lifesteal tier effects.
+
+### Special Core rules
+
+| Core | Published runtime semantics |
+|---|---|
+| Ammo Feeder (`projectile-count`) | Magnitude is `+1`. Ordinary drafts expose it only at Purple and Gold and only when Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine is installed. Recording capture may bypass the rarity gate and is documented only as an edge case. |
+| Chaos Module (`chaos`) | At the rolled rarity, uniformly samples a marginally useful `STAT_CARDS` entry that benefits the installed build, then applies that card's magnitude at the same rarity. The chosen stat changes, but the recorded Core level increments `chaos`. The internal selection does **not** filter candidates by profile unlock state. |
+
+### Unit and formula rules
+
+- Damage-like multipliers stack additively unless the source apply function says otherwise; Pickup Range alone compounds the current value multiplicatively.
+- Crit Chance and Lifesteal add percentage points to final chances. Crit Chance caps at `1`; Lifesteal caps at `100%`, heals exactly `1 HP`, and uses a `1s` global cooldown.
+- Armor publishes rating, not direct reduction: `reduction = armor / (armor + 1)`, followed by rounded incoming damage with a minimum of `1`.
+- Evasion points convert through `evasion / (evasion + 100)`.
+- Regeneration is stored as HP per `5s` tick and displayed as HP/min using `HP per tick × 60 / 5`.
+- Cursed adds `v` difficulty and `1.6v` XP gain.
+- Max HP does not directly heal. A successful Core install or upgrade invokes the Field Engineer repair rule when applicable.
+- Luck shifts configured rarity weights; it is not published as a direct probability.
 
 ## Variant and asset rules
 

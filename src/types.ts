@@ -30,6 +30,51 @@ export interface Fact {
   source: SourceRef;
 }
 
+export const coreTierIds = ['gray', 'green', 'blue', 'purple', 'gold'] as const;
+export type CoreTierId = (typeof coreTierIds)[number];
+
+export const coreBehaviorKinds = [
+  'additive-multiplier',
+  'additive-final-chance',
+  'multiplicative-current-value',
+  'additive-rating',
+  'additive-flat',
+  'additive-points',
+  'capped-percentage-points',
+  'rarity-weight-shift',
+  'dual-additive-multiplier',
+  'build-gated-quantity',
+  'random-eligible-stat',
+] as const;
+export type CoreBehaviorKind = (typeof coreBehaviorKinds)[number];
+
+export interface SourcedCopy {
+  copy: CopyValue;
+  sources: SourceRef[];
+}
+
+export interface CoreTierRow {
+  tier: CoreTierId;
+  name: CopyValue;
+  available: boolean;
+  magnitude: number | null;
+  effect: CopyValue;
+  magnitudeSources: SourceRef[];
+  availabilitySources: SourceRef[];
+}
+
+export interface CoreDetails {
+  behaviorKind: CoreBehaviorKind;
+  behaviorKindSources: SourceRef[];
+  tiers: CoreTierRow[];
+  behavior: SourcedCopy;
+  stacking: SourcedCopy;
+  eligibility: SourcedCopy;
+  consumers: SourcedCopy;
+  formula?: SourcedCopy;
+  edgeNotes: SourcedCopy[];
+}
+
 export interface WikiEntry {
   id: string;
   category: CategoryId;
@@ -41,6 +86,7 @@ export interface WikiEntry {
     assetRefs: string[];
   };
   facts: Fact[];
+  core?: CoreDetails;
   source: SourceRef;
 }
 

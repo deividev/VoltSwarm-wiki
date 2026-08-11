@@ -1623,7 +1623,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.area.name"
+        "nameId": "cores.core.area.name",
+        "descriptionId": "cores.core.area.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1633,20 +1634,225 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.08,
-            0.11,
-            0.14,
-            0.22,
-            0.3
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.area.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.area.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.area"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.area.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.area"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.11,
+            "effect": {
+              "copyId": "cores.core.area.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.area"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.area.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.area"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.22,
+            "effect": {
+              "copyId": "cores.core.area.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.area"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.3,
+            "effect": {
+              "copyId": "cores.core.area.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.area"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.area"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.area.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.area.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.area"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.area.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.area.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.area.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "coreBenefitsBuild"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.area.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.area"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.area"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.area"
@@ -1657,7 +1863,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.armor.name"
+        "nameId": "cores.core.armor.name",
+        "descriptionId": "cores.core.armor.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1667,20 +1874,240 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.08,
-            0.11,
-            0.15,
-            0.25,
-            0.35
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.armor.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-rating",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.armor.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "applyArmor"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.armor.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.armor"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.11,
+            "effect": {
+              "copyId": "cores.core.armor.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.armor"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.15,
+            "effect": {
+              "copyId": "cores.core.armor.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.armor"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.25,
+            "effect": {
+              "copyId": "cores.core.armor.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.armor"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.35,
+            "effect": {
+              "copyId": "cores.core.armor.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.armor"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.armor"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.armor.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.armor.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "applyArmor"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.armor.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.armor.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "applyArmor"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.armor.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.armor.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.damagePlayer"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "applyArmor"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.armor.formula"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "applyArmor"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "STAT_RATING_UNITS.armorFullScale"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.armor"
@@ -1691,7 +2118,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.attack-range.name"
+        "nameId": "cores.core.attack-range.name",
+        "descriptionId": "cores.core.attack-range.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1701,20 +2129,225 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.08,
-            0.11,
-            0.14,
-            0.22,
-            0.3
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.attack-range.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.attack-range.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.attackRange"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.attack-range.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.11,
+            "effect": {
+              "copyId": "cores.core.attack-range.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.attack-range.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.22,
+            "effect": {
+              "copyId": "cores.core.attack-range.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.3,
+            "effect": {
+              "copyId": "cores.core.attack-range.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-range"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.attack-range.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.attack-range.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.attackRange"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.attack-range.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.attack-range.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.attack-range.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "coreBenefitsBuild"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.attack-range.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.attack-range"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.attackRange"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.attack-range"
@@ -1725,7 +2358,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.attack-speed.name"
+        "nameId": "cores.core.attack-speed.name",
+        "descriptionId": "cores.core.attack-speed.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1735,23 +2369,507 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.1,
-            0.13,
-            0.16,
-            0.25,
-            0.35
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.attack-speed.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.attack-speed.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.attackSpeed"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.attack-speed.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.13,
+            "effect": {
+              "copyId": "cores.core.attack-speed.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.16,
+            "effect": {
+              "copyId": "cores.core.attack-speed.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.25,
+            "effect": {
+              "copyId": "cores.core.attack-speed.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.35,
+            "effect": {
+              "copyId": "cores.core.attack-speed.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.attack-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.attack-speed"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.attack-speed.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.attack-speed.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.attackSpeed"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.attack-speed.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.attack-speed.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.attack-speed.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.attack-speed.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.attackSpeed"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.attack-speed"
+      }
+    },
+    {
+      "id": "core.chaos",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.chaos.name",
+        "descriptionId": "cores.core.chaos.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/icon-card-chaos.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierCount",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
+          }
+        }
+      ],
+      "core": {
+        "behaviorKind": "random-eligible-stat",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "makeChaosCard"
+          },
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS"
+          },
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "coreBenefitsBuild"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": null,
+            "effect": {
+              "copyId": "cores.core.chaos.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "RARITY_INDEX"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": null,
+            "effect": {
+              "copyId": "cores.core.chaos.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "RARITY_INDEX"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": null,
+            "effect": {
+              "copyId": "cores.core.chaos.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "RARITY_INDEX"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": null,
+            "effect": {
+              "copyId": "cores.core.chaos.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "RARITY_INDEX"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": null,
+            "effect": {
+              "copyId": "cores.core.chaos.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "RARITY_INDEX"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.chaos.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "makeChaosCard"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "coreBenefitsBuild"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.chaos.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "makeChaosCard"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.chaos.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "makeChaosCard"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.chaos.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "makeChaosCard"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.chaos.formula"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "makeChaosCard"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "RARITY_INDEX"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.chaos.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "makeChaosCard"
       }
     },
     {
@@ -1759,7 +2877,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.crit-chance.name"
+        "nameId": "cores.core.crit-chance.name",
+        "descriptionId": "cores.core.crit-chance.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1769,20 +2888,248 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.04,
-            0.05,
-            0.07,
-            0.12,
-            0.17
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.crit-chance.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-final-chance",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.crit-chance.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "rollHit"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.04,
+            "effect": {
+              "copyId": "cores.core.crit-chance.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-chance"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.05,
+            "effect": {
+              "copyId": "cores.core.crit-chance.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-chance"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.07,
+            "effect": {
+              "copyId": "cores.core.crit-chance.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-chance"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.12,
+            "effect": {
+              "copyId": "cores.core.crit-chance.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-chance"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.17,
+            "effect": {
+              "copyId": "cores.core.crit-chance.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-chance"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.crit-chance.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-chance.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.crit-chance.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-chance.apply"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CORE_BALANCE.probabilityCaps.critChance"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.crit-chance.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-chance.hasMarginalValue"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.crit-chance.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.crit-chance.formula"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-chance.apply"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.crit-chance.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-chance.hasMarginalValue"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.crit-chance"
@@ -1793,7 +3140,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.crit-damage.name"
+        "nameId": "cores.core.crit-damage.name",
+        "descriptionId": "cores.core.crit-damage.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1803,20 +3151,228 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.15,
-            0.2,
-            0.25,
-            0.4,
-            0.55
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.crit-damage.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.crit-damage.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "rollHit"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.15,
+            "effect": {
+              "copyId": "cores.core.crit-damage.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.2,
+            "effect": {
+              "copyId": "cores.core.crit-damage.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.25,
+            "effect": {
+              "copyId": "cores.core.crit-damage.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.4,
+            "effect": {
+              "copyId": "cores.core.crit-damage.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.55,
+            "effect": {
+              "copyId": "cores.core.crit-damage.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.crit-damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.crit-damage"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.crit-damage.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-damage.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.crit-damage.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.crit-damage.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.crit-damage.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.crit-damage.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.crit-damage.formula"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.crit-damage"
@@ -1827,7 +3383,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.cursed.name"
+        "nameId": "cores.core.cursed.name",
+        "descriptionId": "cores.core.cursed.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1837,20 +3394,232 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.06,
-            0.08,
-            0.1,
-            0.14,
-            0.2
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.cursed.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "dual-additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.cursed.apply"
+          },
+          {
+            "file": "src/config.ts",
+            "symbol": "CORE_BALANCE.cursedXpGainMultiplier"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.06,
+            "effect": {
+              "copyId": "cores.core.cursed.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.cursed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.cursed.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.cursed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.cursed.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.cursed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.cursed.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.cursed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.2,
+            "effect": {
+              "copyId": "cores.core.cursed.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.cursed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.cursed"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.cursed.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.cursed.apply"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CORE_BALANCE.cursedXpGainMultiplier"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.cursed.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.cursed.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.cursed.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.cursed.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.cursed.formula"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.cursed.apply"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CORE_BALANCE.cursedXpGainMultiplier"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.cursed"
@@ -1861,7 +3630,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.damage.name"
+        "nameId": "cores.core.damage.name",
+        "descriptionId": "cores.core.damage.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1871,20 +3641,236 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.1,
-            0.14,
-            0.18,
-            0.3,
-            0.42
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.damage.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.damage.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "rollHit"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.damage.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.damage.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.18,
+            "effect": {
+              "copyId": "cores.core.damage.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.3,
+            "effect": {
+              "copyId": "cores.core.damage.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.42,
+            "effect": {
+              "copyId": "cores.core.damage.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.damage"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.damage"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.damage.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.damage.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.damage.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.damage.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.damage.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.damage.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.dealDamage"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.damage.formula"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "rollHit"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.damage"
@@ -1895,7 +3881,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.duration.name"
+        "nameId": "cores.core.duration.name",
+        "descriptionId": "cores.core.duration.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1905,20 +3892,225 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.1,
-            0.13,
-            0.16,
-            0.25,
-            0.35
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.duration.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.duration.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.duration"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.duration.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.duration"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.13,
+            "effect": {
+              "copyId": "cores.core.duration.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.duration"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.16,
+            "effect": {
+              "copyId": "cores.core.duration.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.duration"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.25,
+            "effect": {
+              "copyId": "cores.core.duration.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.duration"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.35,
+            "effect": {
+              "copyId": "cores.core.duration.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.duration"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.duration"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.duration.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.duration.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.duration"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.duration.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.duration.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.duration.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "coreBenefitsBuild"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.duration.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.duration"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.duration"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.duration"
@@ -1929,7 +4121,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.evasion.name"
+        "nameId": "cores.core.evasion.name",
+        "descriptionId": "cores.core.evasion.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1939,20 +4132,244 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            8,
-            11,
-            14,
-            22,
-            30
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.evasion.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-points",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.evasion.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "dodgeChance"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 8,
+            "effect": {
+              "copyId": "cores.core.evasion.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.evasion"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 11,
+            "effect": {
+              "copyId": "cores.core.evasion.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.evasion"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 14,
+            "effect": {
+              "copyId": "cores.core.evasion.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.evasion"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 22,
+            "effect": {
+              "copyId": "cores.core.evasion.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.evasion"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 30,
+            "effect": {
+              "copyId": "cores.core.evasion.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.evasion"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.evasion"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.evasion.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.evasion.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "dodgeChance"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.evasion.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.evasion.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.evasion.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.evasion.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.damagePlayer"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "dodgeChance"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.evasion.formula"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "dodgeChance"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.evasion.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.damagePlayer"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.evasion"
@@ -1963,7 +4380,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.lifesteal.name"
+        "nameId": "cores.core.lifesteal.name",
+        "descriptionId": "cores.core.lifesteal.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -1973,20 +4391,256 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            2,
-            3,
-            4,
-            7,
-            10
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.lifesteal.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "capped-percentage-points",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.lifesteal.apply"
+          },
+          {
+            "file": "src/game.ts",
+            "symbol": "Game.dealDamage"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 2,
+            "effect": {
+              "copyId": "cores.core.lifesteal.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.lifesteal"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 3,
+            "effect": {
+              "copyId": "cores.core.lifesteal.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.lifesteal"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 4,
+            "effect": {
+              "copyId": "cores.core.lifesteal.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.lifesteal"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 7,
+            "effect": {
+              "copyId": "cores.core.lifesteal.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.lifesteal"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 10,
+            "effect": {
+              "copyId": "cores.core.lifesteal.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.lifesteal"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.lifesteal.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.lifesteal.apply"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.dealDamage"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.lifesteal.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.lifesteal.apply"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CORE_BALANCE.probabilityCaps.lifestealPercent"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.lifesteal.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.lifesteal.hasMarginalValue"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.lifesteal.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.dealDamage"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.lifesteal.formula"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.dealDamage"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PLAYER.lifestealCooldownS"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.lifesteal.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.lifesteal.hasMarginalValue"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "makeChaosCard"
+              },
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.dealDamage"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.lifesteal"
@@ -1997,7 +4651,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.luck.name"
+        "nameId": "cores.core.luck.name",
+        "descriptionId": "cores.core.luck.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2007,20 +4662,236 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.04,
-            0.08,
-            0.1,
-            0.14,
-            0.2
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.luck.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "rarity-weight-shift",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.luck.apply"
+          },
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "rollRarity"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.04,
+            "effect": {
+              "copyId": "cores.core.luck.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.luck"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.luck.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.luck"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.luck.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.luck"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.luck.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.luck"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.2,
+            "effect": {
+              "copyId": "cores.core.luck.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.luck"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.luck"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.luck.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.luck.apply"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollRarity"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.luck.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.luck.apply"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollRarity"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.luck.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.luck.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollRarity"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.luck.formula"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollRarity"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "TIERS"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.luck"
@@ -2031,7 +4902,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.max-hp.name"
+        "nameId": "cores.core.max-hp.name",
+        "descriptionId": "cores.core.max-hp.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2041,20 +4913,229 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            15,
-            20,
-            25,
-            45,
-            65
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.max-hp.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-flat",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.max-hp.apply"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 15,
+            "effect": {
+              "copyId": "cores.core.max-hp.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.max-hp"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 20,
+            "effect": {
+              "copyId": "cores.core.max-hp.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.max-hp"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 25,
+            "effect": {
+              "copyId": "cores.core.max-hp.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.max-hp"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 45,
+            "effect": {
+              "copyId": "cores.core.max-hp.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.max-hp"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 65,
+            "effect": {
+              "copyId": "cores.core.max-hp.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.max-hp"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.max-hp"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.max-hp.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.max-hp.apply"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.max-hp.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.max-hp.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.max-hp.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.max-hp.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.max-hp.apply"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.max-hp.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.applyUpgrade"
+              },
+              {
+                "file": "src/characters.ts",
+                "symbol": "fieldRepairHp"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.max-hp"
@@ -2065,7 +5146,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.move-speed.name"
+        "nameId": "cores.core.move-speed.name",
+        "descriptionId": "cores.core.move-speed.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2075,20 +5157,217 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.06,
-            0.08,
-            0.1,
-            0.16,
-            0.22
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.move-speed.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.move-speed.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.moveSpeed"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.06,
+            "effect": {
+              "copyId": "cores.core.move-speed.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.move-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.08,
+            "effect": {
+              "copyId": "cores.core.move-speed.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.move-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.move-speed.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.move-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.16,
+            "effect": {
+              "copyId": "cores.core.move-speed.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.move-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.22,
+            "effect": {
+              "copyId": "cores.core.move-speed.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.move-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.move-speed"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.move-speed.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.move-speed.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.moveSpeed"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.move-speed.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.move-speed.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.move-speed.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.move-speed.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.moveSpeed"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.move-speed"
@@ -2099,7 +5378,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.pickup-range.name"
+        "nameId": "cores.core.pickup-range.name",
+        "descriptionId": "cores.core.pickup-range.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2109,23 +5389,499 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.2,
-            0.28,
-            0.35,
-            0.6,
-            0.85
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.pickup-range.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "multiplicative-current-value",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.pickup-range.apply"
+          },
+          {
+            "file": "src/game.ts",
+            "symbol": "Game.update"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.2,
+            "effect": {
+              "copyId": "cores.core.pickup-range.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.pickup-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.28,
+            "effect": {
+              "copyId": "cores.core.pickup-range.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.pickup-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.35,
+            "effect": {
+              "copyId": "cores.core.pickup-range.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.pickup-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.6,
+            "effect": {
+              "copyId": "cores.core.pickup-range.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.pickup-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.85,
+            "effect": {
+              "copyId": "cores.core.pickup-range.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.pickup-range"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.pickup-range"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.pickup-range.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.pickup-range.apply"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.pickup-range.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.pickup-range.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.pickup-range.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.pickup-range.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.pickup-range.formula"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.pickup-range.apply"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.pickup-range"
+      }
+    },
+    {
+      "id": "core.projectile-count",
+      "category": "cores",
+      "availability": "active",
+      "copy": {
+        "nameId": "cores.core.projectile-count.name",
+        "descriptionId": "cores.core.projectile-count.description"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/icon-stat-projectiles-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "tierCount",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
+          }
+        }
+      ],
+      "core": {
+        "behaviorKind": "build-gated-quantity",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "PROJECTILE_CARD.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.projectileCount"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": false,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.projectile-count.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-count"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.projectileTier"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": false,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.projectile-count.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-count"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.projectileTier"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": false,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.projectile-count.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-count"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.projectileTier"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.projectile-count.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-count"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.projectileTier"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.projectile-count.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-count"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.projectileTier"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "PROJECTILE_CARD"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.projectile-count.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "PROJECTILE_CARD.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.projectileCount"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.projectile-count.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "PROJECTILE_CARD.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.projectile-count.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.projectileTier"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.projectile-count"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.projectile-count.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.projectile-count"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "WEAPON_QUANTITY_UNIT"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.projectile-count.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices.RECORDING"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "file": "src/upgrades.ts",
+        "symbol": "PROJECTILE_CARD"
       }
     },
     {
@@ -2133,7 +5889,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.projectile-speed.name"
+        "nameId": "cores.core.projectile-speed.name",
+        "descriptionId": "cores.core.projectile-speed.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2143,20 +5900,225 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            0.1,
-            0.14,
-            0.18,
-            0.3,
-            0.42
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-multiplier",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.projectile-speed.apply"
+          },
+          {
+            "file": "src/stats.ts",
+            "symbol": "PlayerStats.projectileSpeed"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 0.1,
+            "effect": {
+              "copyId": "cores.core.projectile-speed.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 0.14,
+            "effect": {
+              "copyId": "cores.core.projectile-speed.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 0.18,
+            "effect": {
+              "copyId": "cores.core.projectile-speed.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 0.3,
+            "effect": {
+              "copyId": "cores.core.projectile-speed.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 0.42,
+            "effect": {
+              "copyId": "cores.core.projectile-speed.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.projectile-speed"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.projectile-speed"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.projectile-speed.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.projectile-speed.apply"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.projectileSpeed"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.projectile-speed.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.projectile-speed.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.projectile-speed.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "coreBenefitsBuild"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.projectile-speed.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "BUILD_DEPENDENT_CORE_EFFECTS.projectile-speed"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "PlayerStats.projectileSpeed"
+            }
+          ]
+        },
+        "edgeNotes": []
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.projectile-speed"
@@ -2167,7 +6129,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.regen.name"
+        "nameId": "cores.core.regen.name",
+        "descriptionId": "cores.core.regen.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2177,20 +6140,248 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.regen.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-flat",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.regen.apply"
+          },
+          {
+            "file": "src/game.ts",
+            "symbol": "Game.update"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 1,
+            "effect": {
+              "copyId": "cores.core.regen.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.regen"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 2,
+            "effect": {
+              "copyId": "cores.core.regen.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.regen"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 3,
+            "effect": {
+              "copyId": "cores.core.regen.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.regen"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 4,
+            "effect": {
+              "copyId": "cores.core.regen.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.regen"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 5,
+            "effect": {
+              "copyId": "cores.core.regen.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.regen"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.regen"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.regen.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.regen.apply"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.regen.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.regen.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.regen.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.regen.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "formula": {
+          "copy": {
+            "copyId": "cores.core.regen.formula"
+          },
+          "sources": [
+            {
+              "file": "src/config.ts",
+              "symbol": "PLAYER.regenTickS"
+            },
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "regenHpPerMinute"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.update"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.regen.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.update"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.regen"
@@ -2201,7 +6392,8 @@
       "category": "cores",
       "availability": "active",
       "copy": {
-        "nameId": "cores.core.thorns.name"
+        "nameId": "cores.core.thorns.name",
+        "descriptionId": "cores.core.thorns.description"
       },
       "visual": {
         "treatment": "approved-asset",
@@ -2211,20 +6403,229 @@
       },
       "facts": [
         {
-          "key": "tierMagnitudes",
-          "value": [
-            6,
-            9,
-            12,
-            20,
-            28
-          ],
+          "key": "tierCount",
+          "value": 5,
           "source": {
-            "file": "src/upgrades.ts",
-            "symbol": "STAT_CARDS.thorns.magnitudes"
+            "file": "src/config.ts",
+            "symbol": "CoreTierMagnitudes"
           }
         }
       ],
+      "core": {
+        "behaviorKind": "additive-flat",
+        "behaviorKindSources": [
+          {
+            "file": "src/upgrades.ts",
+            "symbol": "STAT_CARDS.thorns.apply"
+          },
+          {
+            "file": "src/game.ts",
+            "symbol": "Game.damagePlayer"
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "gray",
+            "name": {
+              "copyId": "cores.tier.gray.name"
+            },
+            "available": true,
+            "magnitude": 6,
+            "effect": {
+              "copyId": "cores.core.thorns.tier.gray.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.thorns"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns"
+              }
+            ]
+          },
+          {
+            "tier": "green",
+            "name": {
+              "copyId": "cores.tier.green.name"
+            },
+            "available": true,
+            "magnitude": 9,
+            "effect": {
+              "copyId": "cores.core.thorns.tier.green.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.thorns"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns"
+              }
+            ]
+          },
+          {
+            "tier": "blue",
+            "name": {
+              "copyId": "cores.tier.blue.name"
+            },
+            "available": true,
+            "magnitude": 12,
+            "effect": {
+              "copyId": "cores.core.thorns.tier.blue.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.thorns"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns"
+              }
+            ]
+          },
+          {
+            "tier": "purple",
+            "name": {
+              "copyId": "cores.tier.purple.name"
+            },
+            "available": true,
+            "magnitude": 20,
+            "effect": {
+              "copyId": "cores.core.thorns.tier.purple.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.thorns"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns"
+              }
+            ]
+          },
+          {
+            "tier": "gold",
+            "name": {
+              "copyId": "cores.tier.gold.name"
+            },
+            "available": true,
+            "magnitude": 28,
+            "effect": {
+              "copyId": "cores.core.thorns.tier.gold.effect"
+            },
+            "magnitudeSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "CORE_TIER_MAGNITUDES.thorns"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns.magnitudes"
+              }
+            ],
+            "availabilitySources": [
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "STAT_CARDS.thorns"
+              }
+            ]
+          }
+        ],
+        "behavior": {
+          "copy": {
+            "copyId": "cores.core.thorns.behavior"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.thorns.apply"
+            },
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.damagePlayer"
+            }
+          ]
+        },
+        "stacking": {
+          "copy": {
+            "copyId": "cores.core.thorns.stacking"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "STAT_CARDS.thorns.apply"
+            }
+          ]
+        },
+        "eligibility": {
+          "copy": {
+            "copyId": "cores.core.thorns.eligibility"
+          },
+          "sources": [
+            {
+              "file": "src/upgrades.ts",
+              "symbol": "rollUpgradeChoices.coreOffered"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCores"
+            }
+          ]
+        },
+        "consumers": {
+          "copy": {
+            "copyId": "cores.core.thorns.consumers"
+          },
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.damagePlayer"
+            }
+          ]
+        },
+        "edgeNotes": [
+          {
+            "copy": {
+              "copyId": "cores.core.thorns.edge.1"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.damagePlayer"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "file": "src/upgrades.ts",
         "symbol": "STAT_CARDS.thorns"
@@ -4686,6 +9087,210 @@
   ],
   "copy": {
     "en": {
+      "cores.tier.gray.name": "Gray",
+      "cores.tier.green.name": "Green",
+      "cores.tier.blue.name": "Blue",
+      "cores.tier.purple.name": "Purple",
+      "cores.tier.gold.name": "Gold",
+      "cores.core.damage.tier.gray.effect": "+10% Damage",
+      "cores.core.damage.tier.green.effect": "+14% Damage",
+      "cores.core.damage.tier.blue.effect": "+18% Damage",
+      "cores.core.damage.tier.purple.effect": "+30% Damage",
+      "cores.core.damage.tier.gold.effect": "+42% Damage",
+      "cores.core.damage.behavior": "Adds the rolled fraction to the global damage multiplier used by every hit.",
+      "cores.core.damage.stacking": "Stacks additively on the damage multiplier; it is not multiplied once per Core.",
+      "cores.core.damage.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.damage.consumers": "All weapon damage that enters the shared hit roll.",
+      "cores.core.damage.formula": "Final non-Frenzy hit = base damage × damage multiplier × (1 + crit damage when the hit crits).",
+      "cores.core.attack-speed.tier.gray.effect": "+10% Attack Speed",
+      "cores.core.attack-speed.tier.green.effect": "+13% Attack Speed",
+      "cores.core.attack-speed.tier.blue.effect": "+16% Attack Speed",
+      "cores.core.attack-speed.tier.purple.effect": "+25% Attack Speed",
+      "cores.core.attack-speed.tier.gold.effect": "+35% Attack Speed",
+      "cores.core.attack-speed.behavior": "Adds the rolled fraction to the attack-speed divider; 1.20 means attacks cycle 20% faster than the base rate.",
+      "cores.core.attack-speed.stacking": "Stacks additively on the shared attack-speed value.",
+      "cores.core.attack-speed.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.attack-speed.consumers": "Weapon cooldown and cycle systems that divide their base timing by attack speed.",
+      "cores.core.crit-chance.tier.gray.effect": "+4% Crit Chance",
+      "cores.core.crit-chance.tier.green.effect": "+5% Crit Chance",
+      "cores.core.crit-chance.tier.blue.effect": "+7% Crit Chance",
+      "cores.core.crit-chance.tier.purple.effect": "+12% Crit Chance",
+      "cores.core.crit-chance.tier.gold.effect": "+17% Crit Chance",
+      "cores.core.crit-chance.behavior": "Adds percentage points to the final critical-hit chance.",
+      "cores.core.crit-chance.stacking": "Stacks additively and clamps at 100% final crit chance.",
+      "cores.core.crit-chance.eligibility": "Ordinary drafts require the Core to be unlocked, socket-legal, and still below the 100% cap.",
+      "cores.core.crit-chance.consumers": "The shared hit roll for all weapon damage.",
+      "cores.core.crit-chance.formula": "Final crit chance = min(1, current crit chance + rolled magnitude).",
+      "cores.core.crit-chance.edge.1": "At the cap it has no marginal value, so direct drafts and Chaos exclude it.",
+      "cores.core.crit-damage.tier.gray.effect": "+15% Crit Damage",
+      "cores.core.crit-damage.tier.green.effect": "+20% Crit Damage",
+      "cores.core.crit-damage.tier.blue.effect": "+25% Crit Damage",
+      "cores.core.crit-damage.tier.purple.effect": "+40% Crit Damage",
+      "cores.core.crit-damage.tier.gold.effect": "+55% Crit Damage",
+      "cores.core.crit-damage.behavior": "Adds the rolled fraction to the extra damage multiplier applied only on critical hits.",
+      "cores.core.crit-damage.stacking": "Stacks additively on extra crit damage.",
+      "cores.core.crit-damage.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.crit-damage.consumers": "Critical hits produced by the shared hit roll.",
+      "cores.core.crit-damage.formula": "Critical hit damage = base × damage multiplier × (1 + crit damage).",
+      "cores.core.move-speed.tier.gray.effect": "+6% Move Speed",
+      "cores.core.move-speed.tier.green.effect": "+8% Move Speed",
+      "cores.core.move-speed.tier.blue.effect": "+10% Move Speed",
+      "cores.core.move-speed.tier.purple.effect": "+16% Move Speed",
+      "cores.core.move-speed.tier.gold.effect": "+22% Move Speed",
+      "cores.core.move-speed.behavior": "Adds the rolled fraction to the player movement-speed multiplier.",
+      "cores.core.move-speed.stacking": "Stacks additively on the movement multiplier.",
+      "cores.core.move-speed.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.move-speed.consumers": "Player movement speed.",
+      "cores.core.attack-range.tier.gray.effect": "+8% Attack Range",
+      "cores.core.attack-range.tier.green.effect": "+11% Attack Range",
+      "cores.core.attack-range.tier.blue.effect": "+14% Attack Range",
+      "cores.core.attack-range.tier.purple.effect": "+22% Attack Range",
+      "cores.core.attack-range.tier.gold.effect": "+30% Attack Range",
+      "cores.core.attack-range.behavior": "Adds the rolled fraction to the shared weapon-range multiplier.",
+      "cores.core.attack-range.stacking": "Stacks additively on attack range.",
+      "cores.core.attack-range.eligibility": "Ordinary drafts require at least one affected installed system: Bolt Cannon, Welding Laser, Hydraulic Press, Acid Lobber, Scrap Ricochet, or Dismantler. Unlock and Core socket rules still apply.",
+      "cores.core.attack-range.consumers": "Range-aware attacks from Bolt Cannon, Welding Laser, Hydraulic Press, Acid Lobber, Scrap Ricochet, and Dismantler.",
+      "cores.core.pickup-range.tier.gray.effect": "+20% Pickup Range",
+      "cores.core.pickup-range.tier.green.effect": "+28% Pickup Range",
+      "cores.core.pickup-range.tier.blue.effect": "+35% Pickup Range",
+      "cores.core.pickup-range.tier.purple.effect": "+60% Pickup Range",
+      "cores.core.pickup-range.tier.gold.effect": "+85% Pickup Range",
+      "cores.core.pickup-range.behavior": "Multiplies the current pickup radius by 1 + the rolled fraction.",
+      "cores.core.pickup-range.stacking": "Compounds multiplicatively with prior Pickup Range Cores.",
+      "cores.core.pickup-range.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.pickup-range.consumers": "XP-orb and gold pickup attraction systems.",
+      "cores.core.pickup-range.formula": "New pickup range = current pickup range × (1 + magnitude).",
+      "cores.core.projectile-speed.tier.gray.effect": "+10% Projectile Speed",
+      "cores.core.projectile-speed.tier.green.effect": "+14% Projectile Speed",
+      "cores.core.projectile-speed.tier.blue.effect": "+18% Projectile Speed",
+      "cores.core.projectile-speed.tier.purple.effect": "+30% Projectile Speed",
+      "cores.core.projectile-speed.tier.gold.effect": "+42% Projectile Speed",
+      "cores.core.projectile-speed.behavior": "Adds the rolled fraction to the shared projectile-speed multiplier.",
+      "cores.core.projectile-speed.stacking": "Stacks additively on projectile speed.",
+      "cores.core.projectile-speed.eligibility": "Ordinary drafts require at least one affected installed system: Bolt Cannon, Scrap Tire, Scrap Turbine, or Scrap Ricochet. Unlock and Core socket rules still apply.",
+      "cores.core.projectile-speed.consumers": "Projectile travel from Bolt Cannon, Scrap Tire, Scrap Turbine, and Scrap Ricochet.",
+      "cores.core.area.tier.gray.effect": "+8% Area",
+      "cores.core.area.tier.green.effect": "+11% Area",
+      "cores.core.area.tier.blue.effect": "+14% Area",
+      "cores.core.area.tier.purple.effect": "+22% Area",
+      "cores.core.area.tier.gold.effect": "+30% Area",
+      "cores.core.area.behavior": "Adds the rolled fraction to the size multiplier used by areas, projectiles, and blades.",
+      "cores.core.area.stacking": "Stacks additively on the shared area multiplier.",
+      "cores.core.area.eligibility": "Ordinary drafts require at least one affected installed system: Bolt Cannon, Pulse Emitter, Orbiting Blades, Hydraulic Press, Scrap Tire, Oil Sprayer, Acid Lobber, Scrap Turbine, Detonator Rig, or Piston Stompers. Unlock and Core socket rules still apply.",
+      "cores.core.area.consumers": "Affected weapon sizes and the Detonator Rig and Piston Stompers Mods.",
+      "cores.core.armor.tier.gray.effect": "+8% Armor rating (diminishing returns)",
+      "cores.core.armor.tier.green.effect": "+11% Armor rating (diminishing returns)",
+      "cores.core.armor.tier.blue.effect": "+15% Armor rating (diminishing returns)",
+      "cores.core.armor.tier.purple.effect": "+25% Armor rating (diminishing returns)",
+      "cores.core.armor.tier.gold.effect": "+35% Armor rating (diminishing returns)",
+      "cores.core.armor.behavior": "Adds a fractional Armor rating; the displayed percentage is rating, not direct damage reduction.",
+      "cores.core.armor.stacking": "Armor rating stacks additively, while damage reduction has diminishing returns.",
+      "cores.core.armor.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.armor.consumers": "The player incoming-damage funnel after evasion and shield checks.",
+      "cores.core.armor.formula": "Reduction = armor ÷ (armor + 1); incoming damage is rounded and cannot fall below 1.",
+      "cores.core.regen.tier.gray.effect": "+12 HP/min",
+      "cores.core.regen.tier.green.effect": "+24 HP/min",
+      "cores.core.regen.tier.blue.effect": "+36 HP/min",
+      "cores.core.regen.tier.purple.effect": "+48 HP/min",
+      "cores.core.regen.tier.gold.effect": "+60 HP/min",
+      "cores.core.regen.behavior": "Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.",
+      "cores.core.regen.stacking": "HP per tick stacks additively.",
+      "cores.core.regen.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.regen.consumers": "Passive player regeneration.",
+      "cores.core.regen.formula": "A tick occurs every 5 seconds; HP/min = HP per tick × 60 ÷ 5.",
+      "cores.core.regen.edge.1": "Each tick is capped by current maximum HP.",
+      "cores.core.max-hp.tier.gray.effect": "+15 Max HP permanently",
+      "cores.core.max-hp.tier.green.effect": "+20 Max HP permanently",
+      "cores.core.max-hp.tier.blue.effect": "+25 Max HP permanently",
+      "cores.core.max-hp.tier.purple.effect": "+45 Max HP permanently",
+      "cores.core.max-hp.tier.gold.effect": "+65 Max HP permanently",
+      "cores.core.max-hp.behavior": "Adds the rolled flat amount to maximum HP; the Core itself does not directly restore current HP.",
+      "cores.core.max-hp.stacking": "Maximum HP stacks additively.",
+      "cores.core.max-hp.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.max-hp.consumers": "The player maximum-health pool.",
+      "cores.core.max-hp.edge.1": "A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring 6% of maximum HP up to the cap.",
+      "cores.core.evasion.tier.gray.effect": "+8 Evasion (chance to dodge hits)",
+      "cores.core.evasion.tier.green.effect": "+11 Evasion (chance to dodge hits)",
+      "cores.core.evasion.tier.blue.effect": "+14 Evasion (chance to dodge hits)",
+      "cores.core.evasion.tier.purple.effect": "+22 Evasion (chance to dodge hits)",
+      "cores.core.evasion.tier.gold.effect": "+30 Evasion (chance to dodge hits)",
+      "cores.core.evasion.behavior": "Adds Evasion points; points are converted to final dodge chance with diminishing returns.",
+      "cores.core.evasion.stacking": "Evasion points stack additively.",
+      "cores.core.evasion.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.evasion.consumers": "The first roll in the player incoming-damage funnel.",
+      "cores.core.evasion.formula": "Dodge chance = evasion ÷ (evasion + 100).",
+      "cores.core.evasion.edge.1": "A successful dodge applies the contact grace window and prevents damage from that hit.",
+      "cores.core.thorns.tier.gray.effect": "+6 Thorns (reflect on contact)",
+      "cores.core.thorns.tier.green.effect": "+9 Thorns (reflect on contact)",
+      "cores.core.thorns.tier.blue.effect": "+12 Thorns (reflect on contact)",
+      "cores.core.thorns.tier.purple.effect": "+20 Thorns (reflect on contact)",
+      "cores.core.thorns.tier.gold.effect": "+28 Thorns (reflect on contact)",
+      "cores.core.thorns.behavior": "Adds flat reflected damage when an enemy contacts the player.",
+      "cores.core.thorns.stacking": "Thorns damage stacks additively.",
+      "cores.core.thorns.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.thorns.consumers": "Enemy contact hits, including contacts blocked by a shield charge.",
+      "cores.core.thorns.edge.1": "Projectile damage does not trigger the contact-only reflection path.",
+      "cores.core.lifesteal.tier.gray.effect": "+2% Lifesteal (2% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.tier.green.effect": "+3% Lifesteal (3% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.tier.blue.effect": "+4% Lifesteal (4% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.tier.purple.effect": "+7% Lifesteal (7% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.tier.gold.effect": "+10% Lifesteal (10% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.behavior": "Adds percentage points to the chance for a weapon hit to heal exactly 1 HP.",
+      "cores.core.lifesteal.stacking": "Stacks additively and clamps at 100% final heal chance.",
+      "cores.core.lifesteal.eligibility": "Ordinary drafts require the Core to be unlocked, socket-legal, and still below the 100% cap.",
+      "cores.core.lifesteal.consumers": "Weapon hits processed by the shared damage funnel.",
+      "cores.core.lifesteal.formula": "Heal roll = lifesteal ÷ 100; a success heals 1 HP and starts a 1-second global cooldown.",
+      "cores.core.lifesteal.edge.1": "At 100% it has no marginal value, so direct drafts and Chaos exclude it; healing cannot exceed maximum HP.",
+      "cores.core.duration.tier.gray.effect": "+10% Effect Duration",
+      "cores.core.duration.tier.green.effect": "+13% Effect Duration",
+      "cores.core.duration.tier.blue.effect": "+16% Effect Duration",
+      "cores.core.duration.tier.purple.effect": "+25% Effect Duration",
+      "cores.core.duration.tier.gold.effect": "+35% Effect Duration",
+      "cores.core.duration.behavior": "Adds the rolled fraction to the shared buff and status-effect duration multiplier.",
+      "cores.core.duration.stacking": "Stacks additively on duration.",
+      "cores.core.duration.eligibility": "Ordinary drafts require at least one affected installed system: Oil Sprayer, Acid Lobber, Scrap Turbine, Stun Bumper, or Coolant Burst. Unlock and Core socket rules still apply.",
+      "cores.core.duration.consumers": "Timed effects from those installed weapons and Mods.",
+      "cores.core.luck.tier.gray.effect": "+4% Luck rating (better tier weights, not direct odds)",
+      "cores.core.luck.tier.green.effect": "+8% Luck rating (better tier weights, not direct odds)",
+      "cores.core.luck.tier.blue.effect": "+10% Luck rating (better tier weights, not direct odds)",
+      "cores.core.luck.tier.purple.effect": "+14% Luck rating (better tier weights, not direct odds)",
+      "cores.core.luck.tier.gold.effect": "+20% Luck rating (better tier weights, not direct odds)",
+      "cores.core.luck.behavior": "Adds a fractional Luck rating that shifts rarity weights; it is not a direct chance bonus.",
+      "cores.core.luck.stacking": "Luck rating stacks additively before rarity weights are calculated.",
+      "cores.core.luck.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.luck.consumers": "The shared rarity roll used by level-up cards, chest rewards, and merchant stock.",
+      "cores.core.luck.formula": "Each tier weight = base tier weight + luck × that tier’s configured luck shift; the roll is normalized across the resulting weights.",
+      "cores.core.cursed.tier.gray.effect": "+6% difficulty, +10% XP gain",
+      "cores.core.cursed.tier.green.effect": "+8% difficulty, +13% XP gain",
+      "cores.core.cursed.tier.blue.effect": "+10% difficulty, +16% XP gain",
+      "cores.core.cursed.tier.purple.effect": "+14% difficulty, +22% XP gain",
+      "cores.core.cursed.tier.gold.effect": "+20% difficulty, +32% XP gain",
+      "cores.core.cursed.behavior": "Adds the rolled fraction to difficulty and adds 1.6 times that fraction to the XP-gain multiplier.",
+      "cores.core.cursed.stacking": "Difficulty and XP-gain additions both stack additively.",
+      "cores.core.cursed.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
+      "cores.core.cursed.consumers": "Runtime difficulty scaling and earned XP.",
+      "cores.core.cursed.formula": "For magnitude v: +v difficulty and +1.6v XP gain.",
+      "cores.core.projectile-count.tier.gray.effect": "Not offered in ordinary drafts.",
+      "cores.core.projectile-count.tier.green.effect": "Not offered in ordinary drafts.",
+      "cores.core.projectile-count.tier.blue.effect": "Not offered in ordinary drafts.",
+      "cores.core.projectile-count.tier.purple.effect": "+1 Projectile",
+      "cores.core.projectile-count.tier.gold.effect": "+1 Projectile",
+      "cores.core.projectile-count.behavior": "Adds exactly 1 countable unit to supported volley weapons.",
+      "cores.core.projectile-count.stacking": "Each successful pick adds one more shared projectile-count unit.",
+      "cores.core.projectile-count.eligibility": "Ordinary drafts offer Ammo Feeder only at Purple or Gold, only when unlocked and socket-legal, and only with Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine installed.",
+      "cores.core.projectile-count.consumers": "Bolt Cannon projectiles, Orbiting Blades blades, Scrap Tire tires, and Scrap Turbine vortices.",
+      "cores.core.projectile-count.edge.1": "Recording capture mode can deliberately bypass the ordinary Purple/Gold rarity gate; this is not normal draft legality.",
+      "cores.core.chaos.tier.gray.effect": "Uses the selected eligible stat card’s Gray magnitude.",
+      "cores.core.chaos.tier.green.effect": "Uses the selected eligible stat card’s Green magnitude.",
+      "cores.core.chaos.tier.blue.effect": "Uses the selected eligible stat card’s Blue magnitude.",
+      "cores.core.chaos.tier.purple.effect": "Uses the selected eligible stat card’s Purple magnitude.",
+      "cores.core.chaos.tier.gold.effect": "Uses the selected eligible stat card’s Gold magnitude.",
+      "cores.core.chaos.behavior": "At the rolled rarity, uniformly selects one marginally useful stat card that benefits the installed build and applies that stat card’s magnitude for the same rarity.",
+      "cores.core.chaos.stacking": "The chosen stat changes immediately, but the recorded Core level increments Chaos rather than the chosen stat.",
+      "cores.core.chaos.eligibility": "Chaos itself follows unlock and Core socket rules; its internal candidate pool uses marginal-value and build-benefit gates.",
+      "cores.core.chaos.consumers": "Whichever eligible stat card is selected; all eligible candidates are sampled with equal array-index probability.",
+      "cores.core.chaos.formula": "Selected magnitude = chosen stat card magnitudes[rolled rarity index].",
+      "cores.core.chaos.edge.1": "The internal Chaos selection does not filter candidates by profile unlock state; do not treat this as a locked-profile filter.",
       "weapons.weapon.bolt.name": "Bolt Cannon",
       "weapons.weapon.bolt.description": "Fires bolts at the nearest enemy.",
       "weapons.weapon.pulse.name": "Volt Pulse",
@@ -4707,23 +9312,45 @@
       "weapons.weapon.dismantler.name": "Dismantler",
       "weapons.weapon.dismantler.description": "Heavy claw strike. Instantly executes enemies below 15% HP.",
       "cores.core.damage.name": "Power Coupling",
+      "cores.core.damage.description": "Adds the rolled fraction to the global damage multiplier used by every hit.",
       "cores.core.attack-speed.name": "Overclock",
+      "cores.core.attack-speed.description": "Adds the rolled fraction to the attack-speed divider; 1.20 means attacks cycle 20% faster than the base rate.",
       "cores.core.crit-chance.name": "Targeting Chip",
+      "cores.core.crit-chance.description": "Adds percentage points to the final critical-hit chance.",
       "cores.core.crit-damage.name": "Piercing Rounds",
+      "cores.core.crit-damage.description": "Adds the rolled fraction to the extra damage multiplier applied only on critical hits.",
       "cores.core.move-speed.name": "Servo Tune-Up",
+      "cores.core.move-speed.description": "Adds the rolled fraction to the player movement-speed multiplier.",
       "cores.core.attack-range.name": "Long Barrel",
+      "cores.core.attack-range.description": "Adds the rolled fraction to the shared weapon-range multiplier.",
       "cores.core.pickup-range.name": "Magnet Coil",
+      "cores.core.pickup-range.description": "Multiplies the current pickup radius by 1 + the rolled fraction.",
       "cores.core.projectile-speed.name": "Ballistics Kit",
+      "cores.core.projectile-speed.description": "Adds the rolled fraction to the shared projectile-speed multiplier.",
       "cores.core.area.name": "Expansion Module",
+      "cores.core.area.description": "Adds the rolled fraction to the size multiplier used by areas, projectiles, and blades.",
       "cores.core.armor.name": "Deflector Plates",
+      "cores.core.armor.description": "Adds a fractional Armor rating; the displayed percentage is rating, not direct damage reduction.",
       "cores.core.regen.name": "Nanobot Swarm",
+      "cores.core.regen.description": "Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.",
       "cores.core.max-hp.name": "Hull Plates",
+      "cores.core.max-hp.description": "Adds the rolled flat amount to maximum HP; the Core itself does not directly restore current HP.",
       "cores.core.evasion.name": "Ghost Plating",
+      "cores.core.evasion.description": "Adds Evasion points; points are converted to final dodge chance with diminishing returns.",
       "cores.core.thorns.name": "Rusty Spikes",
+      "cores.core.thorns.description": "Adds flat reflected damage when an enemy contacts the player.",
       "cores.core.lifesteal.name": "Leech Coil",
+      "cores.core.lifesteal.description": "Adds percentage points to the chance for a weapon hit to heal exactly 1 HP.",
       "cores.core.duration.name": "Capacitor Bank",
+      "cores.core.duration.description": "Adds the rolled fraction to the shared buff and status-effect duration multiplier.",
       "cores.core.luck.name": "Lucky Gear",
+      "cores.core.luck.description": "Adds a fractional Luck rating that shifts rarity weights; it is not a direct chance bonus.",
       "cores.core.cursed.name": "Cursed Core",
+      "cores.core.cursed.description": "Adds the rolled fraction to difficulty and adds 1.6 times that fraction to the XP-gain multiplier.",
+      "cores.core.projectile-count.name": "Ammo Feeder",
+      "cores.core.projectile-count.description": "Adds exactly 1 countable unit to supported volley weapons.",
+      "cores.core.chaos.name": "Chaos Module",
+      "cores.core.chaos.description": "Boosts a random stat. Feeling lucky?",
       "mods.mod.repair.name": "Repair Kit",
       "mods.mod.repair.description": "Restores 40% of max HP.",
       "mods.mod.haste.name": "Overdrive",
@@ -4844,6 +9471,19 @@
       },
       "sourceOrigin": "game-worktree:public/assets/2d/ground-factory-floor.png",
       "sha256": "b25691599497e24b76eedcd3abcef96afa448451e55c215021e60b1158b57234"
+    },
+    {
+      "sourceRef": "assets/2d/icon-card-chaos.png",
+      "outputRef": "assets/full-game/assets/2d/icon-card-chaos.png",
+      "usedBy": [
+        "core.chaos"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "CARD_ICON_IMAGES.chaos"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-card-chaos.png",
+      "sha256": "c209b5bf364e6243e42b50795c5890e331a781c6f4d8da51ed335e0d02c0f35d"
     },
     {
       "sourceRef": "assets/2d/icon-card-max-hp.png",
@@ -5247,6 +9887,19 @@
       },
       "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-proj-speed.png",
       "sha256": "c5dc80ba4307a7bc13f9f6799e3b7335e74db0cb7539ad882fd57a5c570671a5"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-projectiles-v2.png",
+      "outputRef": "assets/full-game/assets/2d/icon-stat-projectiles-v2.png",
+      "usedBy": [
+        "core.projectile-count"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.projectileCount"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-projectiles-v2.png",
+      "sha256": "d2a1637962307fc40774f92916c1c0dd0fb8933d6fc7faa9bae051ccdbab4129"
     },
     {
       "sourceRef": "assets/2d/icon-stat-range.png",

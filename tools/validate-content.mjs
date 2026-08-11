@@ -7,6 +7,30 @@ import process from 'node:process';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const variants = ['steam-demo', 'full-game'];
 const categories = new Set(['weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts']);
+const coreIds = [
+  'damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed',
+  'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor',
+  'regen', 'max-hp', 'evasion', 'thorns', 'lifesteal', 'duration',
+  'luck', 'cursed', 'projectile-count', 'chaos',
+];
+const tierIds = ['gray', 'green', 'blue', 'purple', 'gold'];
+const behaviorKinds = new Set([
+  'additive-multiplier', 'additive-final-chance', 'multiplicative-current-value',
+  'additive-rating', 'additive-flat', 'additive-points',
+  'capped-percentage-points', 'rarity-weight-shift',
+  'dual-additive-multiplier', 'build-gated-quantity', 'random-eligible-stat',
+]);
+const expectedBehaviorKinds = {
+  damage: 'additive-multiplier', 'attack-speed': 'additive-multiplier',
+  'crit-chance': 'additive-final-chance', 'crit-damage': 'additive-multiplier',
+  'move-speed': 'additive-multiplier', 'attack-range': 'additive-multiplier',
+  'pickup-range': 'multiplicative-current-value', 'projectile-speed': 'additive-multiplier',
+  area: 'additive-multiplier', armor: 'additive-rating', regen: 'additive-flat',
+  'max-hp': 'additive-flat', evasion: 'additive-points', thorns: 'additive-flat',
+  lifesteal: 'capped-percentage-points', duration: 'additive-multiplier',
+  luck: 'rarity-weight-shift', cursed: 'dual-additive-multiplier',
+  'projectile-count': 'build-gated-quantity', chaos: 'random-eligible-stat',
+};
 
 function fail(message) {
   throw new Error(message);
@@ -39,6 +63,112 @@ function isCopyValue(value) {
 
 function numericTokens(value) {
   return value.match(/\d+(?:[.,]\d+)?/g) ?? [];
+}
+
+function collectCopyIds(value, output = new Set()) {
+  if (!value || typeof value !== 'object') return output;
+  if (!Array.isArray(value) && typeof value.copyId === 'string') output.add(value.copyId);
+  for (const nested of Array.isArray(value) ? value : Object.values(value)) collectCopyIds(nested, output);
+  return output;
+}
+
+function hasSources(value) {
+  return Array.isArray(value) && value.length > 0
+    && value.every((source) => typeof source?.file === 'string' && typeof source?.symbol === 'string');
+}
+
+function validateSourcedCopy(variant, entry, field, value, manifest, spanish) {
+  if (!isCopyValue(value?.copy) || !hasSources(value?.sources)) {
+    fail(`${variant}:${entry.id}:${field}: synthesized Core copy requires a copy ID and one or more source references.`);
+  }
+  const copyId = value.copy.copyId;
+  if (!manifest.copy?.en?.[copyId] || !spanish.copy?.[copyId]) {
+    fail(`${variant}:${entry.id}:${field}: nested Core copy '${copyId}' is unresolved.`);
+  }
+}
+
+function expectedMagnitudeToken(coreId, magnitude) {
+  if (['damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed', 'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor', 'duration', 'luck'].includes(coreId)) {
+    return String(Math.round(magnitude * 100));
+  }
+  if (coreId === 'regen') return String((magnitude * 60) / 5);
+  if (coreId === 'cursed') return String(Math.round(magnitude * 100));
+  return String(magnitude);
+}
+
+function validateCoreEntry(variant, entry, manifest, spanish) {
+  if (entry.category !== 'cores') return;
+  const coreId = entry.id.replace(/^core\./, '');
+  if (!coreIds.includes(coreId)) fail(`${variant}:${entry.id}: Core is outside the exact active unlock union.`);
+  if (entry.facts.some((item) => item.key === 'tierMagnitudes' || Array.isArray(item.value))) {
+    fail(`${variant}:${entry.id}: raw unlabeled magnitude arrays are forbidden; publish ordered structured tier rows.`);
+  }
+  const core = entry.core;
+  if (!core || !behaviorKinds.has(core.behaviorKind) || core.behaviorKind !== expectedBehaviorKinds[coreId] || !hasSources(core.behaviorKindSources)) {
+    fail(`${variant}:${entry.id}: Core behavior kind is missing, unsupported, or incorrectly sourced.`);
+  }
+  for (const field of ['behavior', 'stacking', 'eligibility', 'consumers']) {
+    validateSourcedCopy(variant, entry, field, core[field], manifest, spanish);
+  }
+  if (core.formula) validateSourcedCopy(variant, entry, 'formula', core.formula, manifest, spanish);
+  if (!Array.isArray(core.edgeNotes)) fail(`${variant}:${entry.id}: Core edge notes must be an ordered sourced list.`);
+  core.edgeNotes.forEach((note, index) => validateSourcedCopy(variant, entry, `edgeNotes[${index}]`, note, manifest, spanish));
+  if (!Array.isArray(core.tiers) || core.tiers.length !== 5 || core.tiers.map((tier) => tier.tier).join('|') !== tierIds.join('|')) {
+    fail(`${variant}:${entry.id}: Core tiers must be exactly Gray, Green, Blue, Purple, Gold in order.`);
+  }
+  core.tiers.forEach((tier) => {
+    if (tier.name?.copyId !== `cores.tier.${tier.tier}.name` || !isCopyValue(tier.effect) || !hasSources(tier.magnitudeSources) || !hasSources(tier.availabilitySources)) {
+      fail(`${variant}:${entry.id}:${tier.tier}: tier name, effect, or per-field provenance is incomplete.`);
+    }
+    const english = manifest.copy?.en?.[tier.effect.copyId];
+    const translated = spanish.copy?.[tier.effect.copyId];
+    if (typeof english !== 'string' || typeof translated !== 'string' || translated.trim() === '') {
+      fail(`${variant}:${entry.id}:${tier.tier}: tier effect copy is unresolved.`);
+    }
+    if (JSON.stringify(numericTokens(english)) !== JSON.stringify(numericTokens(translated))) {
+      fail(`${variant}:${entry.id}:${tier.tier}: localized tier effect must preserve every numeric display token.`);
+    }
+    if (coreId === 'chaos') {
+      if (tier.magnitude !== null || !tier.available || numericTokens(english).length !== 0) {
+        fail(`${variant}:${entry.id}:${tier.tier}: Chaos must use the selected stat's same-tier magnitude rather than publish a fabricated number.`);
+      }
+      return;
+    }
+    if (typeof tier.magnitude !== 'number' || !Number.isFinite(tier.magnitude)) {
+      fail(`${variant}:${entry.id}:${tier.tier}: canonical numeric magnitude is missing.`);
+    }
+    const ammoAvailable = tier.tier === 'purple' || tier.tier === 'gold';
+    if (coreId === 'projectile-count') {
+      if (tier.magnitude !== 1 || tier.available !== ammoAvailable) {
+        fail(`${variant}:${entry.id}:${tier.tier}: Ammo Feeder must be +1 and ordinary-draft legal only at Purple/Gold.`);
+      }
+      if (tier.available && numericTokens(english)[0] !== '1') fail(`${variant}:${entry.id}:${tier.tier}: Ammo Feeder display must show +1 projectile.`);
+      if (!tier.available && numericTokens(english).length !== 0) fail(`${variant}:${entry.id}:${tier.tier}: unavailable Ammo Feeder tiers must not display a usable magnitude.`);
+      return;
+    }
+    if (!tier.available || numericTokens(english)[0] !== expectedMagnitudeToken(coreId, tier.magnitude)) {
+      fail(`${variant}:${entry.id}:${tier.tier}: magnitude and localized display are not numerically equivalent.`);
+    }
+    if (coreId === 'cursed') {
+      const tokens = numericTokens(english);
+      if (tokens[1] !== String(Math.round(tier.magnitude * 1.6 * 100))) {
+        fail(`${variant}:${entry.id}:${tier.tier}: Cursed XP gain must be exactly 1.6 times its difficulty magnitude.`);
+      }
+    }
+  });
+  if (coreId === 'chaos') {
+    const combined = ['behavior', 'stacking', 'eligibility', 'consumers', 'formula']
+      .map((field) => manifest.copy.en[core[field].copy.copyId]).join(' ');
+    if (!/uniformly/i.test(combined) || !/marginally useful/i.test(combined) || !/benefits the installed build/i.test(combined) || !/recorded Core level increments Chaos/i.test(combined) || /profile unlock state filters/i.test(combined)) {
+      fail(`${variant}:${entry.id}: Chaos behavior invariants are incomplete or incorrectly claim profile filtering.`);
+    }
+  }
+  if (coreId === 'projectile-count') {
+    const combined = `${manifest.copy.en[core.eligibility.copy.copyId]} ${manifest.copy.en[core.consumers.copy.copyId]}`;
+    for (const name of ['Bolt Cannon', 'Orbiting Blades', 'Scrap Tire', 'Scrap Turbine']) if (!combined.includes(name)) {
+      fail(`${variant}:${entry.id}: Ammo Feeder build gate must name exactly its four supported weapon systems.`);
+    }
+  }
 }
 
 function validateAssetSource(variant, entry, asset) {
@@ -200,6 +330,11 @@ function validateVariant(variant) {
       seenCopyIds.add(copyId);
       if (!manifest.copy.en[copyId] || !spanish.copy[copyId]) fail(`${variant}: unresolved English or Spanish copy ID ${copyId}.`);
     }
+    for (const copyId of collectCopyIds(entry)) {
+      if (typeof manifest.copy?.en?.[copyId] !== 'string' || typeof spanish.copy?.[copyId] !== 'string' || spanish.copy[copyId].trim() === '') {
+        fail(`${variant}:${entry.id}: recursively discovered copy ID '${copyId}' is unresolved in English or Spanish.`);
+      }
+    }
     const refs = entry.visual?.assetRefs ?? [];
     if (entry.visual?.treatment === 'industrial-voxel-ui' && refs.length !== 0) fail(`${variant}:${entry.id}: industrial treatment cannot use visual assets.`);
     if (entry.visual?.treatment === 'approved-asset' && refs.length === 0) fail(`${variant}:${entry.id}: approved-asset treatment needs a synchronized source asset.`);
@@ -211,6 +346,7 @@ function validateVariant(variant) {
     }
     validateCharacterFacts(entry, manifest, spanish);
     validateCombatFacts(entry);
+    validateCoreEntry(variant, entry, manifest, spanish);
   }
   for (const asset of inventory.values()) {
     for (const entryId of asset.usedBy) {
@@ -221,6 +357,10 @@ function validateVariant(variant) {
     }
   }
   for (const category of categories) if (!seenCategories.has(category)) fail(`${variant}: no active ${category} entries were projected.`);
+  const actualCoreIds = (manifest.entries ?? []).filter((entry) => entry.category === 'cores').map((entry) => entry.id.replace(/^core\./, '')).sort();
+  if (actualCoreIds.length !== 20 || actualCoreIds.join('|') !== [...coreIds].sort().join('|')) {
+    fail(`${variant}: active Core set must be exactly the 20 ids in PROFILE.unlockedCores ∪ CORE_QUEUE.`);
+  }
   return manifest;
 }
 

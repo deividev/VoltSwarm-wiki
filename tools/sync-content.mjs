@@ -173,6 +173,52 @@ class StaticSourceProjector {
     return this.expression(field.initializer, record, new Map());
   }
 
+  assertSymbolFragments(file, symbol, fragments) {
+    const record = this.module(file);
+    const declaration = record.declarations.get(symbol);
+    if (!declaration) fail(`Unsupported or missing source symbol ${file}:${symbol}.`);
+    const text = declaration.getText(record.source).replaceAll(/\s+/g, ' ').trim();
+    for (const fragment of fragments) {
+      const normalized = fragment.replaceAll(/\s+/g, ' ').trim();
+      if (!text.includes(normalized)) {
+        fail(`SOURCE=${file}:${symbol} ACTION=The recognized Core projection shape drifted near '${normalized}'. Update the bounded projector before publishing.`);
+      }
+    }
+  }
+
+  assertModuleFragments(file, symbol, fragments) {
+    const record = this.module(file);
+    const text = record.source.getText().replaceAll(/\s+/g, ' ').trim();
+    for (const fragment of fragments) {
+      const normalized = fragment.replaceAll(/\s+/g, ' ').trim();
+      if (!text.includes(normalized)) {
+        fail(`SOURCE=${file}:${symbol} ACTION=The recognized Core runtime shape drifted near '${normalized}'. Update the bounded projector before publishing.`);
+      }
+    }
+  }
+
+  assertArrayRecordFragments(file, symbol, recordId, fragments) {
+    const record = this.module(file);
+    const declaration = record.declarations.get(symbol);
+    if (!declaration || !ts.isVariableDeclaration(declaration)) fail(`Unsupported or missing source array ${file}:${symbol}.`);
+    let node = declaration.initializer;
+    while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) node = node.expression;
+    if (!node || !ts.isArrayLiteralExpression(node)) fail(`Unsupported source array shape ${file}:${symbol}.`);
+    const item = node.elements.find((element) => {
+      if (!ts.isObjectLiteralExpression(element)) return false;
+      const id = element.properties.find((property) => ts.isPropertyAssignment(property) && keyText(property.name) === 'id');
+      return Boolean(id && ts.isPropertyAssignment(id) && ts.isStringLiteral(id.initializer) && id.initializer.text === recordId);
+    });
+    if (!item || !ts.isObjectLiteralExpression(item)) fail(`Missing recognized source record ${file}:${symbol}.${recordId}.`);
+    const text = item.getText(record.source).replaceAll(/\s+/g, ' ').trim();
+    for (const fragment of fragments) {
+      const normalized = fragment.replaceAll(/\s+/g, ' ').trim();
+      if (!text.includes(normalized)) {
+        fail(`SOURCE=${file}:${symbol}.${recordId} ACTION=The recognized Core record drifted near '${normalized}'. Update the bounded projector before publishing.`);
+      }
+    }
+  }
+
   value(record, name) {
     if (name === 'Infinity') return Infinity;
     if (name === 'Math') return Math;
@@ -380,7 +426,209 @@ function fact(key, value, source) {
   return { key, value, source };
 }
 
-function makeEntry({ id, category, name, description, facts, visual, provisional = false, source }) {
+const CORE_TIER_ORDER = ['gray', 'green', 'blue', 'purple', 'gold'];
+const ACTIVE_CORE_ORDER = [
+  'damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed',
+  'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor',
+  'regen', 'max-hp', 'evasion', 'thorns', 'lifesteal', 'duration',
+  'luck', 'cursed', 'projectile-count', 'chaos',
+];
+const CORE_BEHAVIOR_KINDS = new Set([
+  'additive-multiplier', 'additive-final-chance', 'multiplicative-current-value',
+  'additive-rating', 'additive-flat', 'additive-points',
+  'capped-percentage-points', 'rarity-weight-shift',
+  'dual-additive-multiplier', 'build-gated-quantity', 'random-eligible-stat',
+]);
+
+const ref = (file, symbol) => sourceRef(file, symbol);
+const claim = (text, ...sources) => ({ text, sources });
+const universalEligibility = claim(
+  'Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.',
+  ref('src/upgrades.ts', 'rollUpgradeChoices.coreOffered'),
+  ref('src/config.ts', 'PROFILE.unlockedCores'),
+);
+const buildEligibility = (systems) => claim(
+  `Ordinary drafts require at least one affected installed system: ${systems}. Unlock and Core socket rules still apply.`,
+  ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS'),
+  ref('src/upgrades.ts', 'coreBenefitsBuild'),
+  ref('src/upgrades.ts', 'rollUpgradeChoices.coreOffered'),
+);
+
+const CORE_DETAIL_SPECS = {
+  damage: {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the global damage multiplier used by every hit.', ref('src/upgrades.ts', 'STAT_CARDS.damage.apply'), ref('src/stats.ts', 'rollHit')),
+    stacking: claim('Stacks additively on the damage multiplier; it is not multiplied once per Core.', ref('src/upgrades.ts', 'STAT_CARDS.damage.apply'), ref('src/stats.ts', 'rollHit')),
+    eligibility: universalEligibility,
+    consumers: claim('All weapon damage that enters the shared hit roll.', ref('src/stats.ts', 'rollHit'), ref('src/game.ts', 'Game.dealDamage')),
+    formula: claim('Final non-Frenzy hit = base damage × damage multiplier × (1 + crit damage when the hit crits).', ref('src/stats.ts', 'rollHit')),
+    edges: [],
+  },
+  'attack-speed': {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the attack-speed divider; 1.20 means attacks cycle 20% faster than the base rate.', ref('src/upgrades.ts', 'STAT_CARDS.attack-speed.apply'), ref('src/stats.ts', 'PlayerStats.attackSpeed')),
+    stacking: claim('Stacks additively on the shared attack-speed value.', ref('src/upgrades.ts', 'STAT_CARDS.attack-speed.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Weapon cooldown and cycle systems that divide their base timing by attack speed.', ref('src/stats.ts', 'PlayerStats.attackSpeed')),
+    edges: [],
+  },
+  'crit-chance': {
+    kind: 'additive-final-chance',
+    behavior: claim('Adds percentage points to the final critical-hit chance.', ref('src/upgrades.ts', 'STAT_CARDS.crit-chance.apply'), ref('src/stats.ts', 'rollHit')),
+    stacking: claim('Stacks additively and clamps at 100% final crit chance.', ref('src/upgrades.ts', 'STAT_CARDS.crit-chance.apply'), ref('src/config.ts', 'CORE_BALANCE.probabilityCaps.critChance')),
+    eligibility: claim('Ordinary drafts require the Core to be unlocked, socket-legal, and still below the 100% cap.', ref('src/upgrades.ts', 'STAT_CARDS.crit-chance.hasMarginalValue'), ref('src/upgrades.ts', 'rollUpgradeChoices')),
+    consumers: claim('The shared hit roll for all weapon damage.', ref('src/stats.ts', 'rollHit')),
+    formula: claim('Final crit chance = min(1, current crit chance + rolled magnitude).', ref('src/upgrades.ts', 'STAT_CARDS.crit-chance.apply')),
+    edges: [claim('At the cap it has no marginal value, so direct drafts and Chaos exclude it.', ref('src/upgrades.ts', 'STAT_CARDS.crit-chance.hasMarginalValue'), ref('src/upgrades.ts', 'makeChaosCard'))],
+  },
+  'crit-damage': {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the extra damage multiplier applied only on critical hits.', ref('src/upgrades.ts', 'STAT_CARDS.crit-damage.apply'), ref('src/stats.ts', 'rollHit')),
+    stacking: claim('Stacks additively on extra crit damage.', ref('src/upgrades.ts', 'STAT_CARDS.crit-damage.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Critical hits produced by the shared hit roll.', ref('src/stats.ts', 'rollHit')),
+    formula: claim('Critical hit damage = base × damage multiplier × (1 + crit damage).', ref('src/stats.ts', 'rollHit')),
+    edges: [],
+  },
+  'move-speed': {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the player movement-speed multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.move-speed.apply'), ref('src/stats.ts', 'PlayerStats.moveSpeed')),
+    stacking: claim('Stacks additively on the movement multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.move-speed.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Player movement speed.', ref('src/stats.ts', 'PlayerStats.moveSpeed')),
+    edges: [],
+  },
+  'attack-range': {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the shared weapon-range multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.attack-range.apply'), ref('src/stats.ts', 'PlayerStats.attackRange')),
+    stacking: claim('Stacks additively on attack range.', ref('src/upgrades.ts', 'STAT_CARDS.attack-range.apply')),
+    eligibility: buildEligibility('Bolt Cannon, Welding Laser, Hydraulic Press, Acid Lobber, Scrap Ricochet, or Dismantler'),
+    consumers: claim('Range-aware attacks from Bolt Cannon, Welding Laser, Hydraulic Press, Acid Lobber, Scrap Ricochet, and Dismantler.', ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.attack-range'), ref('src/stats.ts', 'PlayerStats.attackRange')),
+    edges: [],
+  },
+  'pickup-range': {
+    kind: 'multiplicative-current-value',
+    behavior: claim('Multiplies the current pickup radius by 1 + the rolled fraction.', ref('src/upgrades.ts', 'STAT_CARDS.pickup-range.apply'), ref('src/game.ts', 'Game.update')),
+    stacking: claim('Compounds multiplicatively with prior Pickup Range Cores.', ref('src/upgrades.ts', 'STAT_CARDS.pickup-range.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('XP-orb and gold pickup attraction systems.', ref('src/game.ts', 'Game.update')),
+    formula: claim('New pickup range = current pickup range × (1 + magnitude).', ref('src/upgrades.ts', 'STAT_CARDS.pickup-range.apply')),
+    edges: [],
+  },
+  'projectile-speed': {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the shared projectile-speed multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.projectile-speed.apply'), ref('src/stats.ts', 'PlayerStats.projectileSpeed')),
+    stacking: claim('Stacks additively on projectile speed.', ref('src/upgrades.ts', 'STAT_CARDS.projectile-speed.apply')),
+    eligibility: buildEligibility('Bolt Cannon, Scrap Tire, Scrap Turbine, or Scrap Ricochet'),
+    consumers: claim('Projectile travel from Bolt Cannon, Scrap Tire, Scrap Turbine, and Scrap Ricochet.', ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.projectile-speed'), ref('src/stats.ts', 'PlayerStats.projectileSpeed')),
+    edges: [],
+  },
+  area: {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the size multiplier used by areas, projectiles, and blades.', ref('src/upgrades.ts', 'STAT_CARDS.area.apply'), ref('src/stats.ts', 'PlayerStats.area')),
+    stacking: claim('Stacks additively on the shared area multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.area.apply')),
+    eligibility: buildEligibility('Bolt Cannon, Pulse Emitter, Orbiting Blades, Hydraulic Press, Scrap Tire, Oil Sprayer, Acid Lobber, Scrap Turbine, Detonator Rig, or Piston Stompers'),
+    consumers: claim('Affected weapon sizes and the Detonator Rig and Piston Stompers Mods.', ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.area'), ref('src/stats.ts', 'PlayerStats.area')),
+    edges: [],
+  },
+  armor: {
+    kind: 'additive-rating',
+    behavior: claim('Adds a fractional Armor rating; the displayed percentage is rating, not direct damage reduction.', ref('src/upgrades.ts', 'STAT_CARDS.armor.apply'), ref('src/stats.ts', 'applyArmor')),
+    stacking: claim('Armor rating stacks additively, while damage reduction has diminishing returns.', ref('src/upgrades.ts', 'STAT_CARDS.armor.apply'), ref('src/stats.ts', 'applyArmor')),
+    eligibility: universalEligibility,
+    consumers: claim('The player incoming-damage funnel after evasion and shield checks.', ref('src/game.ts', 'Game.damagePlayer'), ref('src/stats.ts', 'applyArmor')),
+    formula: claim('Reduction = armor ÷ (armor + 1); incoming damage is rounded and cannot fall below 1.', ref('src/stats.ts', 'applyArmor'), ref('src/config.ts', 'STAT_RATING_UNITS.armorFullScale')),
+    edges: [],
+  },
+  regen: {
+    kind: 'additive-flat',
+    behavior: claim('Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.', ref('src/upgrades.ts', 'STAT_CARDS.regen.apply'), ref('src/game.ts', 'Game.update')),
+    stacking: claim('HP per tick stacks additively.', ref('src/upgrades.ts', 'STAT_CARDS.regen.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Passive player regeneration.', ref('src/game.ts', 'Game.update')),
+    formula: claim('A tick occurs every 5 seconds; HP/min = HP per tick × 60 ÷ 5.', ref('src/config.ts', 'PLAYER.regenTickS'), ref('src/upgrades.ts', 'regenHpPerMinute'), ref('src/game.ts', 'Game.update')),
+    edges: [claim('Each tick is capped by current maximum HP.', ref('src/game.ts', 'Game.update'))],
+  },
+  'max-hp': {
+    kind: 'additive-flat',
+    behavior: claim('Adds the rolled flat amount to maximum HP; the Core itself does not directly restore current HP.', ref('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+    stacking: claim('Maximum HP stacks additively.', ref('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('The player maximum-health pool.', ref('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+    edges: [claim('A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring 6% of maximum HP up to the cap.', ref('src/game.ts', 'Game.applyUpgrade'), ref('src/characters.ts', 'fieldRepairHp'), ref('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'))],
+  },
+  evasion: {
+    kind: 'additive-points',
+    behavior: claim('Adds Evasion points; points are converted to final dodge chance with diminishing returns.', ref('src/upgrades.ts', 'STAT_CARDS.evasion.apply'), ref('src/stats.ts', 'dodgeChance')),
+    stacking: claim('Evasion points stack additively.', ref('src/upgrades.ts', 'STAT_CARDS.evasion.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('The first roll in the player incoming-damage funnel.', ref('src/game.ts', 'Game.damagePlayer'), ref('src/stats.ts', 'dodgeChance')),
+    formula: claim('Dodge chance = evasion ÷ (evasion + 100).', ref('src/stats.ts', 'dodgeChance')),
+    edges: [claim('A successful dodge applies the contact grace window and prevents damage from that hit.', ref('src/game.ts', 'Game.damagePlayer'))],
+  },
+  thorns: {
+    kind: 'additive-flat',
+    behavior: claim('Adds flat reflected damage when an enemy contacts the player.', ref('src/upgrades.ts', 'STAT_CARDS.thorns.apply'), ref('src/game.ts', 'Game.damagePlayer')),
+    stacking: claim('Thorns damage stacks additively.', ref('src/upgrades.ts', 'STAT_CARDS.thorns.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Enemy contact hits, including contacts blocked by a shield charge.', ref('src/game.ts', 'Game.damagePlayer')),
+    edges: [claim('Projectile damage does not trigger the contact-only reflection path.', ref('src/game.ts', 'Game.damagePlayer'))],
+  },
+  lifesteal: {
+    kind: 'capped-percentage-points',
+    behavior: claim('Adds percentage points to the chance for a weapon hit to heal exactly 1 HP.', ref('src/upgrades.ts', 'STAT_CARDS.lifesteal.apply'), ref('src/game.ts', 'Game.dealDamage')),
+    stacking: claim('Stacks additively and clamps at 100% final heal chance.', ref('src/upgrades.ts', 'STAT_CARDS.lifesteal.apply'), ref('src/config.ts', 'CORE_BALANCE.probabilityCaps.lifestealPercent')),
+    eligibility: claim('Ordinary drafts require the Core to be unlocked, socket-legal, and still below the 100% cap.', ref('src/upgrades.ts', 'STAT_CARDS.lifesteal.hasMarginalValue'), ref('src/upgrades.ts', 'rollUpgradeChoices')),
+    consumers: claim('Weapon hits processed by the shared damage funnel.', ref('src/game.ts', 'Game.dealDamage')),
+    formula: claim('Heal roll = lifesteal ÷ 100; a success heals 1 HP and starts a 1-second global cooldown.', ref('src/game.ts', 'Game.dealDamage'), ref('src/config.ts', 'PLAYER.lifestealCooldownS')),
+    edges: [claim('At 100% it has no marginal value, so direct drafts and Chaos exclude it; healing cannot exceed maximum HP.', ref('src/upgrades.ts', 'STAT_CARDS.lifesteal.hasMarginalValue'), ref('src/upgrades.ts', 'makeChaosCard'), ref('src/game.ts', 'Game.dealDamage'))],
+  },
+  duration: {
+    kind: 'additive-multiplier',
+    behavior: claim('Adds the rolled fraction to the shared buff and status-effect duration multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.duration.apply'), ref('src/stats.ts', 'PlayerStats.duration')),
+    stacking: claim('Stacks additively on duration.', ref('src/upgrades.ts', 'STAT_CARDS.duration.apply')),
+    eligibility: buildEligibility('Oil Sprayer, Acid Lobber, Scrap Turbine, Stun Bumper, or Coolant Burst'),
+    consumers: claim('Timed effects from those installed weapons and Mods.', ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.duration'), ref('src/stats.ts', 'PlayerStats.duration')),
+    edges: [],
+  },
+  luck: {
+    kind: 'rarity-weight-shift',
+    behavior: claim('Adds a fractional Luck rating that shifts rarity weights; it is not a direct chance bonus.', ref('src/upgrades.ts', 'STAT_CARDS.luck.apply'), ref('src/upgrades.ts', 'rollRarity')),
+    stacking: claim('Luck rating stacks additively before rarity weights are calculated.', ref('src/upgrades.ts', 'STAT_CARDS.luck.apply'), ref('src/upgrades.ts', 'rollRarity')),
+    eligibility: universalEligibility,
+    consumers: claim('The shared rarity roll used by level-up cards, chest rewards, and merchant stock.', ref('src/upgrades.ts', 'rollRarity')),
+    formula: claim('Each tier weight = base tier weight + luck × that tier’s configured luck shift; the roll is normalized across the resulting weights.', ref('src/upgrades.ts', 'rollRarity'), ref('src/config.ts', 'TIERS')),
+    edges: [],
+  },
+  cursed: {
+    kind: 'dual-additive-multiplier',
+    behavior: claim('Adds the rolled fraction to difficulty and adds 1.6 times that fraction to the XP-gain multiplier.', ref('src/upgrades.ts', 'STAT_CARDS.cursed.apply'), ref('src/config.ts', 'CORE_BALANCE.cursedXpGainMultiplier')),
+    stacking: claim('Difficulty and XP-gain additions both stack additively.', ref('src/upgrades.ts', 'STAT_CARDS.cursed.apply')),
+    eligibility: universalEligibility,
+    consumers: claim('Runtime difficulty scaling and earned XP.', ref('src/game.ts', 'Game.update')),
+    formula: claim('For magnitude v: +v difficulty and +1.6v XP gain.', ref('src/upgrades.ts', 'STAT_CARDS.cursed.apply'), ref('src/config.ts', 'CORE_BALANCE.cursedXpGainMultiplier')),
+    edges: [],
+  },
+  'projectile-count': {
+    kind: 'build-gated-quantity',
+    behavior: claim('Adds exactly 1 countable unit to supported volley weapons.', ref('src/upgrades.ts', 'PROJECTILE_CARD.apply'), ref('src/stats.ts', 'PlayerStats.projectileCount')),
+    stacking: claim('Each successful pick adds one more shared projectile-count unit.', ref('src/upgrades.ts', 'PROJECTILE_CARD.apply')),
+    eligibility: claim('Ordinary drafts offer Ammo Feeder only at Purple or Gold, only when unlocked and socket-legal, and only with Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine installed.', ref('src/upgrades.ts', 'rollUpgradeChoices.projectileTier'), ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.projectile-count')),
+    consumers: claim('Bolt Cannon projectiles, Orbiting Blades blades, Scrap Tire tires, and Scrap Turbine vortices.', ref('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS.projectile-count'), ref('src/config.ts', 'WEAPON_QUANTITY_UNIT')),
+    edges: [claim('Recording capture mode can deliberately bypass the ordinary Purple/Gold rarity gate; this is not normal draft legality.', ref('src/upgrades.ts', 'rollUpgradeChoices.RECORDING'))],
+  },
+  chaos: {
+    kind: 'random-eligible-stat',
+    behavior: claim('At the rolled rarity, uniformly selects one marginally useful stat card that benefits the installed build and applies that stat card’s magnitude for the same rarity.', ref('src/upgrades.ts', 'makeChaosCard'), ref('src/upgrades.ts', 'STAT_CARDS'), ref('src/upgrades.ts', 'coreBenefitsBuild')),
+    stacking: claim('The chosen stat changes immediately, but the recorded Core level increments Chaos rather than the chosen stat.', ref('src/upgrades.ts', 'makeChaosCard')),
+    eligibility: claim('Chaos itself follows unlock and Core socket rules; its internal candidate pool uses marginal-value and build-benefit gates.', ref('src/upgrades.ts', 'rollUpgradeChoices.coreOffered'), ref('src/upgrades.ts', 'makeChaosCard')),
+    consumers: claim('Whichever eligible stat card is selected; all eligible candidates are sampled with equal array-index probability.', ref('src/upgrades.ts', 'makeChaosCard')),
+    formula: claim('Selected magnitude = chosen stat card magnitudes[rolled rarity index].', ref('src/upgrades.ts', 'makeChaosCard'), ref('src/upgrades.ts', 'RARITY_INDEX')),
+    edges: [claim('The internal Chaos selection does not filter candidates by profile unlock state; do not treat this as a locked-profile filter.', ref('src/upgrades.ts', 'makeChaosCard'))],
+  },
+};
+
+function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, source }) {
   const copy = { nameId: copyId(category, id, 'name') };
   const english = { [copy.nameId]: name };
   if (description) {
@@ -396,6 +644,7 @@ function makeEntry({ id, category, name, description, facts, visual, provisional
       copy,
       visual,
       facts,
+      ...(core ? { core } : {}),
       source,
     },
     english,
@@ -434,6 +683,218 @@ function resolveCoreAsset(cardId, cardStatKeys, statIconImages, cardIconImages) 
   return null;
 }
 
+function addEnglishCopy(english, id, value, variant) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    fail(`VARIANT=${variant} COPY_ID=${id} ACTION=Project non-empty canonical Core copy.`);
+  }
+  if (english[id] !== undefined && english[id] !== value) {
+    fail(`VARIANT=${variant} COPY_ID=${id} ACTION=Keep one canonical English value for each public copy ID.`);
+  }
+  english[id] = value;
+  return { copyId: id };
+}
+
+function sourcedCoreCopy(english, variant, coreId, field, item) {
+  if (!item || !Array.isArray(item.sources) || item.sources.length === 0) {
+    fail(`VARIANT=${variant} CORE=${coreId} FIELD=${field} ACTION=Every synthesized Core claim needs one or more selected-source references.`);
+  }
+  return {
+    copy: addEnglishCopy(english, `cores.core.${coreId}.${field}`, item.text, variant),
+    sources: item.sources,
+  };
+}
+
+function assertCoreSourceShapes(source, activeCoreIds) {
+  const statApplyShapes = {
+    damage: ['s.damage += v'],
+    'attack-speed': ['s.attackSpeed += v'],
+    'crit-chance': ['s.critChance = Math.min(CORE_BALANCE.probabilityCaps.critChance, s.critChance + v)', 's.critChance < CORE_BALANCE.probabilityCaps.critChance'],
+    'crit-damage': ['s.critDamage += v'],
+    'move-speed': ['s.moveSpeed += v'],
+    'attack-range': ['s.attackRange += v'],
+    'pickup-range': ['s.pickupRange *= 1 + v'],
+    'projectile-speed': ['s.projectileSpeed += v'],
+    area: ['s.area += v'],
+    armor: ['s.armor += v'],
+    regen: ['s.regen += v'],
+    'max-hp': ['p.maxHp += v'],
+    evasion: ['s.evasion += v'],
+    thorns: ['s.thorns += v'],
+    lifesteal: ['s.lifesteal = Math.min(', 'CORE_BALANCE.probabilityCaps.lifestealPercent', 's.lifesteal + v', 's.lifesteal < CORE_BALANCE.probabilityCaps.lifestealPercent'],
+    duration: ['s.duration += v'],
+    luck: ['s.luck += v'],
+    cursed: ['s.cursedDifficulty += v', 's.xpGain += v * CORE_BALANCE.cursedXpGainMultiplier'],
+  };
+  for (const [coreId, fragments] of Object.entries(statApplyShapes)) {
+    source.assertArrayRecordFragments('src/upgrades.ts', 'STAT_CARDS', coreId, fragments);
+  }
+  source.assertSymbolFragments('src/upgrades.ts', 'makeChaosCard', [
+    "const index = RARITY_INDEX[rarity]",
+    "const eligible = STAT_CARDS.filter",
+    "(!def.hasMarginalValue || def.hasMarginalValue(stats))",
+    "coreBenefitsBuild(def.id, weapons, mods)",
+    "const def = eligible[Math.floor(Math.random() * eligible.length)]",
+    "def?.apply(stats, player, def.magnitudes[index])",
+    "cores['chaos'] = (cores['chaos'] ?? 0) + 1",
+  ]);
+  source.assertSymbolFragments('src/upgrades.ts', 'PROJECTILE_CARD', [
+    "id: 'projectile-count'", "title: 'Ammo Feeder'",
+    "magnitudes: CORE_TIER_MAGNITUDES['projectile-count']",
+    "s.projectileCount += v",
+  ]);
+  source.assertSymbolFragments('src/upgrades.ts', 'rollUpgradeChoices', [
+    "PROFILE.unlockedCores.includes(id)",
+    "coreBenefitsBuild(id, weapons, mods)",
+    "projectileTier === 'purple' || projectileTier === 'gold'",
+    "coreOffered(PROJECTILE_CARD.id)",
+    "if (coreId === PROJECTILE_CARD.id)",
+    "forced.push(makeStatCard(PROJECTILE_CARD, RECORDING.levelUpDraft.coreRarity))",
+  ]);
+  source.assertSymbolFragments('src/upgrades.ts', 'rollRarity', [
+    'TIERS.weights[tier] + luck * TIERS.luckShift[tier]',
+  ]);
+  source.assertSymbolFragments('src/upgrades.ts', 'coreBenefitsBuild', [
+    'effect.weapons?.some((id) => weapons[id] > 0)',
+    "effect.mods?.some((id) => (mods[id] ?? 0) > 0)",
+  ]);
+  source.assertSymbolFragments('src/stats.ts', 'dodgeChance', ['evasion / (evasion + 100)']);
+  source.assertSymbolFragments('src/stats.ts', 'applyArmor', [
+    'armor / (armor + STAT_RATING_UNITS.armorFullScale)',
+    'Math.max(1, Math.round(damage * (1 - reduction)))',
+  ]);
+  source.assertSymbolFragments('src/stats.ts', 'rollHit', [
+    'Math.random() < stats.critChance',
+    'baseDamage * stats.damage * (crit ? 1 + stats.critDamage : 1)',
+  ]);
+  source.assertModuleFragments('src/game.ts', 'Core runtime consumers', [
+    'this.stats.pickupRange',
+    'this.regenTimer >= PLAYER.regenTickS',
+    'this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.stats.regen)',
+    'Math.random() < this.stats.lifesteal / 100',
+    'this.lifestealCooldown = PLAYER.lifestealCooldownS',
+    'if (Math.random() < dodgeChance(this.stats.evasion))',
+    'const amount = applyArmor(rawDamage, this.stats.armor)',
+    "if (attackerIndex >= 0 && this.stats.thorns > 0)",
+    'const coreLevelBefore = card.draftKind === \'core\'',
+    'this.player.hp = fieldRepairHp(',
+  ]);
+  const player = source.export('src/config.ts', 'PLAYER');
+  if (player.lifestealHealHp !== undefined && player.lifestealHealHp !== 1) {
+    fail('SOURCE=src/config.ts:PLAYER.lifestealHealHp ACTION=Lifesteal Core detail recognizes exactly 1 HP per successful heal.');
+  }
+  source.assertModuleFragments('src/game.ts', 'Game.dealDamage.lifestealHeal', [
+    player.lifestealHealHp === 1
+      ? 'this.player.hp = Math.min(this.player.maxHp, this.player.hp + PLAYER.lifestealHealHp)'
+      : 'this.player.hp = Math.min(this.player.maxHp, this.player.hp + 1)',
+  ]);
+  source.assertSymbolFragments('src/characters.ts', 'fieldRepairHp', [
+    "characterId !== DEFAULT_CHARACTER_ID", "context !== 'gameplay'",
+    'Math.min(maxHp, hp + maxHp * CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction)',
+  ]);
+  if (activeCoreIds.length !== 20 || [...activeCoreIds].sort().join('|') !== [...ACTIVE_CORE_ORDER].sort().join('|')) {
+    fail(`CATEGORY=cores ACTION=The active PROFILE.unlockedCores ∪ CORE_QUEUE set must be exactly ${ACTIVE_CORE_ORDER.join(', ')}.`);
+  }
+}
+
+function projectCoreDetails(source, variant, english) {
+  const statCards = source.export('src/upgrades.ts', 'STAT_CARDS');
+  const projectileCard = source.export('src/upgrades.ts', 'PROJECTILE_CARD');
+  const chaosCard = source.callStaticFunction(source.export('src/upgrades.ts', 'makeChaosCard'), ['gray']);
+  const magnitudes = source.export('src/config.ts', 'CORE_TIER_MAGNITUDES');
+  const profile = source.export('src/config.ts', 'PROFILE');
+  const queue = source.export('src/contracts.ts', 'CORE_QUEUE');
+  const buildEffects = source.export('src/upgrades.ts', 'BUILD_DEPENDENT_CORE_EFFECTS');
+  const expectedBuildEffects = {
+    'attack-range': { weapons: ['bolt', 'welder', 'press', 'acid', 'ricochet', 'dismantler'] },
+    'projectile-speed': { weapons: ['bolt', 'tire', 'turbine', 'ricochet'] },
+    area: { weapons: ['bolt', 'pulse', 'blades', 'press', 'tire', 'oil', 'acid', 'turbine'], mods: ['detonator-rig', 'piston-stompers'] },
+    duration: { weapons: ['oil', 'acid', 'turbine'], mods: ['stun-bumper', 'coolant-burst'] },
+    'projectile-count': { weapons: ['bolt', 'blades', 'tire', 'turbine'] },
+  };
+  if (JSON.stringify(buildEffects) !== JSON.stringify(expectedBuildEffects)) {
+    fail(`VARIANT=${variant} CATEGORY=cores ACTION=The recognized BUILD_DEPENDENT_CORE_EFFECTS map drifted; update eligibility and affected-system copy before publishing.`);
+  }
+  const coreBalance = source.export('src/config.ts', 'CORE_BALANCE');
+  const player = source.export('src/config.ts', 'PLAYER');
+  const ratingUnits = source.export('src/config.ts', 'STAT_RATING_UNITS');
+  const characterBalance = source.export('src/config.ts', 'CHARACTER_BALANCE');
+  if (
+    coreBalance.cursedXpGainMultiplier !== 1.6
+    || coreBalance.probabilityCaps?.critChance !== 1
+    || coreBalance.probabilityCaps?.lifestealPercent !== 100
+    || player.regenTickS !== 5
+    || player.lifestealCooldownS !== 1
+    || ratingUnits.armorFullScale !== 1
+    || characterBalance.fieldEngineer?.fieldRepairFraction !== 0.06
+  ) {
+    fail(`VARIANT=${variant} CATEGORY=cores ACTION=A recognized Core cap, conversion, or Field Engineer repair constant drifted; update sourced Core mechanics before publishing.`);
+  }
+  const activeCoreIds = [...profile.unlockedCores, ...queue.filter((id) => !profile.unlockedCores.includes(id))];
+  assertCoreSourceShapes(source, activeCoreIds);
+  const statIds = statCards.map((card) => card.id);
+  const expectedStatIds = ACTIVE_CORE_ORDER.slice(0, 18);
+  if (statIds.join('|') !== expectedStatIds.join('|')) {
+    fail(`VARIANT=${variant} CATEGORY=cores ACTION=STAT_CARDS must contain the recognized 18 stat cards in canonical order.`);
+  }
+  if (projectileCard.id !== 'projectile-count' || projectileCard.title !== 'Ammo Feeder' || chaosCard.id !== 'chaos' || chaosCard.title !== 'Chaos Module') {
+    fail(`VARIANT=${variant} CATEGORY=cores ACTION=Recognize the exact Ammo Feeder and Chaos Module AST records before projecting them.`);
+  }
+  for (const tier of CORE_TIER_ORDER) addEnglishCopy(english, `cores.tier.${tier}.name`, tier[0].toUpperCase() + tier.slice(1), variant);
+
+  return ACTIVE_CORE_ORDER.map((coreId) => {
+    const spec = CORE_DETAIL_SPECS[coreId];
+    if (!spec || !CORE_BEHAVIOR_KINDS.has(spec.kind)) fail(`VARIANT=${variant} CORE=${coreId} ACTION=Use one recognized Core behavior kind.`);
+    const statCard = statCards.find((card) => card.id === coreId);
+    const card = coreId === 'projectile-count' ? projectileCard : coreId === 'chaos' ? chaosCard : statCard;
+    const rawMagnitudes = coreId === 'chaos' ? null : magnitudes[coreId];
+    if (!card || (coreId !== 'chaos' && (!Array.isArray(rawMagnitudes) || rawMagnitudes.length !== 5 || card.magnitudes.join('|') !== rawMagnitudes.join('|')))) {
+      fail(`VARIANT=${variant} CORE=${coreId} ACTION=Resolve exactly five canonical magnitudes through CORE_TIER_MAGNITUDES and the recognized card declaration.`);
+    }
+    const tiers = CORE_TIER_ORDER.map((tier, index) => {
+      const available = coreId !== 'projectile-count' || tier === 'purple' || tier === 'gold';
+      const magnitude = coreId === 'chaos' ? null : rawMagnitudes[index];
+      let effectText;
+      if (coreId === 'chaos') {
+        effectText = `Uses the selected eligible stat card’s ${tier[0].toUpperCase() + tier.slice(1)} magnitude.`;
+      } else if (!available) {
+        effectText = 'Not offered in ordinary drafts.';
+      } else {
+        effectText = source.callStaticFunction(card.describe, [magnitude]);
+      }
+      const tierSource = coreId === 'chaos'
+        ? [ref('src/upgrades.ts', 'makeChaosCard'), ref('src/upgrades.ts', 'RARITY_INDEX'), ref('src/upgrades.ts', 'STAT_CARDS')]
+        : [ref('src/config.ts', `CORE_TIER_MAGNITUDES.${coreId}`), ref('src/upgrades.ts', coreId === 'projectile-count' ? 'PROJECTILE_CARD.magnitudes' : `STAT_CARDS.${coreId}.magnitudes`)];
+      return {
+        tier,
+        name: { copyId: `cores.tier.${tier}.name` },
+        available,
+        magnitude,
+        effect: addEnglishCopy(english, `cores.core.${coreId}.tier.${tier}.effect`, effectText, variant),
+        magnitudeSources: tierSource,
+        availabilitySources: coreId === 'projectile-count'
+          ? [ref('src/upgrades.ts', 'rollUpgradeChoices.projectileTier'), ref('src/upgrades.ts', 'PROJECTILE_CARD')]
+          : [ref('src/upgrades.ts', coreId === 'chaos' ? 'makeChaosCard' : `STAT_CARDS.${coreId}`)],
+      };
+    });
+    const fields = {};
+    for (const field of ['behavior', 'stacking', 'eligibility', 'consumers', 'formula']) {
+      if (spec[field]) fields[field] = sourcedCoreCopy(english, variant, coreId, field, spec[field]);
+    }
+    fields.edgeNotes = spec.edges.map((edge, index) => sourcedCoreCopy(english, variant, coreId, `edge.${index + 1}`, edge));
+    return {
+      id: coreId,
+      title: card.title,
+      description: coreId === 'chaos' ? chaosCard.description : spec.behavior.text,
+      detail: {
+        behaviorKind: spec.kind,
+        behaviorKindSources: spec.behavior.sources,
+        tiers,
+        ...fields,
+      },
+    };
+  });
+}
+
 function explicitModelKey(enemy) {
   // Enemy/boss art has no name-based fallback. A selected ref must declare the
   // model key on this exact ENEMY_TYPES record or the wiki deliberately keeps
@@ -467,6 +928,13 @@ function importTranslations(variant, requiredCopyIds) {
   return Object.fromEntries(requiredCopyIds.map((id) => [id, catalog[id]]));
 }
 
+function collectCopyIds(value, output = new Set()) {
+  if (!value || typeof value !== 'object') return output;
+  if (!Array.isArray(value) && typeof value.copyId === 'string') output.add(value.copyId);
+  for (const nested of Array.isArray(value) ? value : Object.values(value)) collectCopyIds(nested, output);
+  return output;
+}
+
 function projectVariant(variant, includeTranslations = true) {
   const definition = variants[variant];
   if (!definition) fail(`Unknown variant '${variant}'.`);
@@ -479,7 +947,6 @@ function projectVariant(variant, includeTranslations = true) {
   const cardStatKeys = source.export('src/hud.ts', 'CARD_STAT_KEYS');
   const statIconImages = source.export('src/hud.ts', 'STAT_ICON_IMAGES');
   const cardIconImages = source.export('src/hud.ts', 'CARD_ICON_IMAGES');
-  const cores = source.export('src/upgrades.ts', 'STAT_CARDS');
   const mods = source.export('src/mods.ts', 'MOD_REGISTRY');
   const characters = source.export('src/characters.ts', 'CHARACTER_REGISTRY');
   const enemyTypes = source.export(config, 'ENEMY_TYPES');
@@ -506,6 +973,7 @@ function projectVariant(variant, includeTranslations = true) {
   const visual = source.export(config, 'VISUAL');
   const entries = [];
   const english = {};
+  const cores = projectCoreDetails(source, variant, english);
   const assetInventory = new Map();
   const add = (item) => {
     entries.push(item.entry);
@@ -545,9 +1013,6 @@ function projectVariant(variant, includeTranslations = true) {
   }
 
   for (const core of cores) {
-    if (!core?.id || !core?.title || !Array.isArray(core.magnitudes)) {
-      fail(`VARIANT=${variant} CATEGORY=cores ACTION=STAT_CARDS must expose id, title, and tier magnitudes for every active core.`);
-    }
     const id = `core.${core.id}`;
     const resolvedVisual = resolveCoreAsset(core.id, cardStatKeys, statIconImages, cardIconImages);
     const assets = resolvedVisual ? [resolvedVisual.asset] : [];
@@ -556,9 +1021,11 @@ function projectVariant(variant, includeTranslations = true) {
       id,
       category: 'cores',
       name: core.title,
-      facts: [fact('tierMagnitudes', core.magnitudes, sourceRef('src/upgrades.ts', `STAT_CARDS.${core.id}.magnitudes`))],
+      description: core.description,
+      facts: [fact('tierCount', CORE_TIER_ORDER.length, sourceRef('src/config.ts', 'CoreTierMagnitudes'))],
+      core: core.detail,
       visual: visualFor(variant, id, assets),
-      source: sourceRef('src/upgrades.ts', `STAT_CARDS.${core.id}`),
+      source: sourceRef('src/upgrades.ts', core.id === 'projectile-count' ? 'PROJECTILE_CARD' : core.id === 'chaos' ? 'makeChaosCard' : `STAT_CARDS.${core.id}`),
     }));
   }
 
@@ -774,6 +1241,15 @@ function validateProjectedVariant(variant, manifest, spanish) {
     if (entry.visual.treatment === 'approved-asset' && entry.visual.assetRefs.length === 0) {
       fail(`VARIANT=${variant} ENTRY=${entry.id} ACTION=Provide every selected-variant approved visual asset.`);
     }
+    for (const id of collectCopyIds(entry)) {
+      if (typeof manifest.copy.en[id] !== 'string' || typeof spanish.copy[id] !== 'string' || spanish.copy[id].trim() === '') {
+        fail(`VARIANT=${variant} COPY_ID=${id} ACTION=Resolve every nested public copy value in English and Spanish.`);
+      }
+    }
+  }
+  const coreEntries = manifest.entries.filter((entry) => entry.category === 'cores');
+  if (coreEntries.length !== 20 || coreEntries.map((entry) => entry.id.replace(/^core\./, '')).sort().join('|') !== [...ACTIVE_CORE_ORDER].sort().join('|')) {
+    fail(`VARIANT=${variant} CATEGORY=cores ACTION=Publish exactly the 20 active Cores from PROFILE.unlockedCores ∪ CORE_QUEUE.`);
   }
   if (requiredCategories.size > 0) fail(`VARIANT=${variant} CATEGORY=${[...requiredCategories].join(',')} ACTION=Project every v1 active-content category before publishing.`);
   const outputRefs = new Set(manifest.assetInventory.map((asset) => asset.outputRef));

@@ -205,7 +205,7 @@ Every active entry, regardless of category, requires the common manifest fields 
 | Category | Minimum source-projected content | Notes |
 |---|---|---|
 | Weapons | Stable weapon identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and every canonical weapon fact selected for the detail/table projection. | Do not introduce manual targeting, damage, timing, or upgrade fields. |
-| Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and canonical Core facts selected for the detail/table projection. | No hand-authored stat interpretation. |
+| Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and the complete typed tier/runtime projection defined below. | Runtime explanations may be synthesized only from recognized selected-ref symbols and must carry per-claim provenance. |
 | Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and canonical Mod facts selected for the detail/table projection. | Preserve source distinction only if it exists in canonical data. |
 | Playable characters | Stable character identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical character facts selected for the detail/table projection. | Do not manufacture a character taxonomy. |
 | Enemies | Stable enemy identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical enemy facts selected for the detail/table projection. | Keep only active enemy records. |
@@ -214,6 +214,26 @@ Every active entry, regardless of category, requires the common manifest fields 
 | Contracts | Stable contract identity, canonical public copy, active status, and canonical objective/reward facts selected for the detail/table projection. | If source supplies no approved visual, use only the permitted industrial-voxel UI treatment. No manually rephrased thresholds or rewards. |
 
 Before implementation, the sync design must convert each row's selected canonical facts into an explicit field mapping. A field that cannot be sourced and validated is omitted from the presentation rather than guessed.
+
+### 6.6 Complete Core projection
+
+The active Core catalogue is the exact set union of `PROFILE.unlockedCores` and `CORE_QUEUE`, not only the `STAT_CARDS` array. For both selected variants that union contains exactly these 20 IDs:
+
+`damage`, `attack-speed`, `crit-chance`, `crit-damage`, `move-speed`, `attack-range`, `pickup-range`, `projectile-speed`, `area`, `armor`, `regen`, `max-hp`, `evasion`, `thorns`, `lifesteal`, `duration`, `luck`, `cursed`, `projectile-count`, `chaos`.
+
+Every Core entry must include:
+
+- five ordered tier rows: Gray, Green, Blue, Purple, Gold;
+- source magnitude, correct display unit, canonical/localized effect, and ordinary-draft availability per tier;
+- typed behavior and stacking kind, caps/formulas where applicable, draft eligibility, affected systems, edge notes, and `SourceRef[]` provenance for each synthesized claim;
+- recursively resolved copy IDs in complete English and Spanish catalogs;
+- a concise tier summary on cards and in the dedicated responsive Core comparison table, plus complete mechanics on the detail route.
+
+The sync must fail when the active union, recognized AST shapes, tier order, source magnitudes, runtime formulas, or special-card rules drift. It may not import or execute game modules, infer semantics from titles, emit an unlabeled magnitude array, or silently preserve an obsolete interpretation.
+
+Ammo Feeder is `+1` projectile/countable unit. It is ordinary-draft legal only at Purple and Gold and only when the installed build includes Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine. Chaos Module uses its rolled rarity to uniformly select a marginally useful, build-benefiting stat card, applies that card's same-tier magnitude, and records a Chaos level rather than a level of the chosen stat. Its internal choice does not filter candidates by profile unlock state.
+
+The projection must distinguish additive rating, additive percentage points, multipliers, multiplicative compounding, and final chance. At minimum it must preserve: Crit Chance cap `1`; Armor reduction `a / (a + 1)` with rounded incoming damage of at least `1`; Evasion `e / (e + 100)`; Regeneration every `5s` with HP/min conversion; Lifesteal healing `1 HP` on a `1s` global cooldown with a `100%` cap; multiplicative Pickup Range compounding; Cursed `+v` difficulty and `+1.6v` XP gain; no direct heal from Max HP itself, followed by Field Engineer repair on successful Core installs/upgrades when applicable; and Luck as a rarity-weight shift rather than direct probability.
 
 ## 7. Localization model
 

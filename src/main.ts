@@ -49,6 +49,15 @@ const labels: Record<Locale, Record<string, string>> = {
     'catalogue.back': 'Back to',
     'detail.facts': 'Source-projected facts',
     'detail.provenance': 'Source projection',
+    'core.tiers': 'Tier effects',
+    'core.mechanics': 'Mechanics and runtime behavior',
+    'core.behavior': 'Behavior',
+    'core.stacking': 'Stacking',
+    'core.eligibility': 'Draft eligibility',
+    'core.consumers': 'Affected systems',
+    'core.formula': 'Formula',
+    'core.edges': 'Edge notes',
+    'core.unavailable': 'Not offered',
     'badge.provisional': 'Provisional',
     'error.title': 'Selected content is unavailable',
     'error.copy': 'This variant could not be loaded or did not pass its static manifest checks. No content from another variant is shown.',
@@ -91,6 +100,15 @@ const labels: Record<Locale, Record<string, string>> = {
     'catalogue.back': 'Volver a',
     'detail.facts': 'Datos proyectados desde la fuente',
     'detail.provenance': 'Proyección de fuente',
+    'core.tiers': 'Efectos por nivel',
+    'core.mechanics': 'Mecánicas y comportamiento',
+    'core.behavior': 'Comportamiento',
+    'core.stacking': 'Acumulación',
+    'core.eligibility': 'Elegibilidad en la selección',
+    'core.consumers': 'Sistemas afectados',
+    'core.formula': 'Fórmula',
+    'core.edges': 'Notas y casos límite',
+    'core.unavailable': 'No se ofrece',
     'badge.provisional': 'Provisional',
     'error.title': 'El contenido seleccionado no está disponible',
     'error.copy': 'Esta variante no se pudo cargar o no superó las comprobaciones de su manifiesto estático. No se muestra contenido de otra variante.',
@@ -221,11 +239,7 @@ async function loadSelectedVariant(variant: VariantId): Promise<LoadedContent> {
   if (!isManifest(manifestValue, variant) || !isTranslationCatalog(spanishValue, variant)) {
     throw new Error('Selected snapshot failed static validation.');
   }
-  const requiredCopyIds = manifestValue.entries.flatMap((entry) => [
-    entry.copy.nameId,
-    entry.copy.descriptionId,
-    ...entry.facts.map((fact) => isCopyValue(fact.value) ? fact.value.copyId : undefined),
-  ].filter((id): id is string => Boolean(id)));
+  const requiredCopyIds = [...collectCopyIds(manifestValue.entries)];
   if (requiredCopyIds.some((id) => !manifestValue.copy.en[id] || !spanishValue.copy[id])) {
     throw new Error('Selected snapshot contains unresolved public copy.');
   }
@@ -244,6 +258,13 @@ function isCopyValue(value: unknown): value is CopyValue {
   return Boolean(value)
     && typeof value === 'object'
     && typeof (value as Partial<CopyValue>).copyId === 'string';
+}
+
+function collectCopyIds(value: unknown, output = new Set<string>()): Set<string> {
+  if (!value || typeof value !== 'object') return output;
+  if (!Array.isArray(value) && isCopyValue(value)) output.add(value.copyId);
+  for (const nested of Array.isArray(value) ? value : Object.values(value)) collectCopyIds(nested, output);
+  return output;
 }
 
 function formatValue(content: LoadedContent, value: unknown, locale: Locale): string {
@@ -288,6 +309,33 @@ function badge(entry: WikiEntry, locale: Locale): string {
   return entry.provisional ? `<span class="badge badge--provisional">${escapeHtml(text(locale, 'badge.provisional'))}</span>` : '';
 }
 
+function coreTierStrip(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  if (!entry.core) return '';
+  return `<div class="core-tier-strip">${entry.core.tiers.map((tier) => `<span class="core-tier core-tier--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><b>${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</b><small>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</small></span>`).join('')}</div>`;
+}
+
+function sourceRefs(sources: Array<{ file: string; symbol: string }>): string {
+  return `<small class="claim-sources">${sources.map((source) => `<code>${escapeHtml(source.file)} · ${escapeHtml(source.symbol)}</code>`).join('')}</small>`;
+}
+
+function coreTable(route: Route, content: LoadedContent, entries: WikiEntry[]): string {
+  const tierHeaders = entries[0]?.core?.tiers ?? [];
+  return `<div class="table-wrap core-table-wrap"><table class="core-table"><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th>${tierHeaders.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, route.locale, tier.name.copyId))}</th>`).join('')}<th>${escapeHtml(text(route.locale, 'core.behavior'))}</th></tr></thead><tbody>${entries.map((entry) => `<tr><td data-label="${escapeHtml(text(route.locale, 'table.entry'))}"><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a></td>${entry.core?.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, route.locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}">${escapeHtml(tier.available ? contentCopy(content, route.locale, tier.effect.copyId) : text(route.locale, 'core.unavailable'))}</td>`).join('') ?? ''}<td data-label="${escapeHtml(text(route.locale, 'core.behavior'))}">${entry.core ? escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId)) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function coreDetail(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  const core = entry.core;
+  if (!core) return '';
+  const mechanics = [
+    ['core.behavior', core.behavior],
+    ['core.stacking', core.stacking],
+    ['core.eligibility', core.eligibility],
+    ['core.consumers', core.consumers],
+    ...(core.formula ? [['core.formula', core.formula] as const] : []),
+  ] as const;
+  return `<section class="core-detail"><h2>${escapeHtml(text(locale, 'core.tiers'))}</h2><div class="table-wrap core-detail-table-wrap"><table class="core-detail-table"><thead><tr>${core.tiers.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</th>`).join('')}</tr></thead><tbody><tr>${core.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><strong>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</strong>${sourceRefs([...tier.magnitudeSources, ...tier.availabilitySources])}</td>`).join('')}</tr></tbody></table></div><h2>${escapeHtml(text(locale, 'core.mechanics'))}</h2><dl class="core-mechanics">${mechanics.map(([label, item]) => `<div><dt>${escapeHtml(text(locale, label))}</dt><dd>${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}</dd></div>`).join('')}${core.edgeNotes.length ? `<div><dt>${escapeHtml(text(locale, 'core.edges'))}</dt><dd><ul>${core.edgeNotes.map((note) => `<li>${escapeHtml(contentCopy(content, locale, note.copy.copyId))}${sourceRefs(note.sources)}</li>`).join('')}</ul></dd></div>` : ''}</dl></section>`;
+}
+
 function chrome(route: Route, content: LoadedContent): string {
   const { manifest } = content;
   const categoryLinks = categoryIds.map((category) => {
@@ -317,7 +365,10 @@ function chrome(route: Route, content: LoadedContent): string {
 function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
-  return `<a class="entry-card" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatValue(content, item.value, route.locale))}`).join(' · ')}</span></div></a>`;
+  const concise = entry.core
+    ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
+    : `<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatValue(content, item.value, route.locale))}`).join(' · ')}</span>`;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -339,7 +390,7 @@ function cataloguePage(route: Route, content: LoadedContent, category: CategoryI
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
   const body = route.view === 'table'
-    ? `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? (category === 'cores' ? coreTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
     : `<div class="entry-grid">${cards || `<p class="empty-state">${escapeHtml(text(route.locale, 'empty.category'))}</p>`}</div>`;
   return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${body}</main>`;
 }
@@ -348,7 +399,8 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section><p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+  const details = entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section>`;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {
@@ -362,7 +414,8 @@ function bindSearch(route: Route, content: LoadedContent): void {
       return;
     }
     const matches = content.manifest.entries.filter((entry) => {
-      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category)].join(' ').toLocaleLowerCase(route.locale);
+      const nestedCopy = [...collectCopyIds(entry)].map((copyId) => contentCopy(content, route.locale, copyId));
+      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category), ...nestedCopy].join(' ').toLocaleLowerCase(route.locale);
       return haystack.includes(query);
     });
     results.innerHTML = matches.length
