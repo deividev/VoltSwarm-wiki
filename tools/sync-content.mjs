@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -132,6 +132,45 @@ class StaticSourceProjector {
 
   export(file, name) {
     return this.value(this.module(file), name);
+  }
+
+  objectMember(file, objectName, memberName, fieldName) {
+    const record = this.module(file);
+    const declaration = record.declarations.get(objectName);
+    if (!declaration || !ts.isVariableDeclaration(declaration)) {
+      fail(`Unsupported or missing source record ${file}:${objectName}.`);
+    }
+    let objectNode = declaration.initializer;
+    while (
+      ts.isParenthesizedExpression(objectNode)
+      || ts.isAsExpression(objectNode)
+      || ts.isTypeAssertionExpression(objectNode)
+      || ts.isSatisfiesExpression(objectNode)
+      || ts.isNonNullExpression(objectNode)
+    ) objectNode = objectNode.expression;
+    if (!ts.isObjectLiteralExpression(objectNode)) {
+      fail(`Unsupported static record syntax in ${file}:${objectName}.`);
+    }
+    const member = objectNode.properties.find((property) =>
+      ts.isPropertyAssignment(property) && keyText(property.name) === memberName,
+    );
+    if (!member) return undefined;
+    let memberNode = member.initializer;
+    while (
+      ts.isParenthesizedExpression(memberNode)
+      || ts.isAsExpression(memberNode)
+      || ts.isTypeAssertionExpression(memberNode)
+      || ts.isSatisfiesExpression(memberNode)
+      || ts.isNonNullExpression(memberNode)
+    ) memberNode = memberNode.expression;
+    if (!ts.isObjectLiteralExpression(memberNode)) {
+      fail(`Unsupported configured record syntax in ${file}:${objectName}.${memberName}.`);
+    }
+    const field = memberNode.properties.find((property) =>
+      ts.isPropertyAssignment(property) && keyText(property.name) === fieldName,
+    );
+    if (!field) return undefined;
+    return this.expression(field.initializer, record, new Map());
   }
 
   value(record, name) {
@@ -375,6 +414,41 @@ function visualFor(variant, entryId, assetRefs) {
   return { treatment: 'approved-asset', assetRefs: assetRefs.map((asset) => approvedAsset(variant, asset, entryId)) };
 }
 
+/**
+ * Resolves core art exactly as the selected game's HUD does: the card id first
+ * selects a stat key, then that stat's declared icon.  Dedicated card art is
+ * an explicit fallback only when CARD_ICON_IMAGES declares the card id.  A
+ * missing declaration deliberately returns null so the caller retains the
+ * industrial fallback instead of substituting guessed or generic art.
+ */
+function resolveCoreAsset(cardId, cardStatKeys, statIconImages, cardIconImages) {
+  const statKey = cardStatKeys[cardId];
+  const statAsset = typeof statKey === 'string' ? statIconImages[statKey] : undefined;
+  if (typeof statAsset === 'string') {
+    return { asset: statAsset, source: sourceRef('src/hud.ts', `STAT_ICON_IMAGES.${statKey}`) };
+  }
+  const cardAsset = cardIconImages[cardId];
+  if (typeof cardAsset === 'string') {
+    return { asset: cardAsset, source: sourceRef('src/hud.ts', `CARD_ICON_IMAGES.${cardId}`) };
+  }
+  return null;
+}
+
+function explicitModelKey(enemy) {
+  // Enemy/boss art has no name-based fallback. A selected ref must declare the
+  // model key on this exact ENEMY_TYPES record or the wiki deliberately keeps
+  // the industrial marker with no raster asset.
+  return typeof enemy.modelKey === 'string' && /^[a-z0-9-]+$/.test(enemy.modelKey)
+    ? enemy.modelKey
+    : null;
+}
+
+function configuredModelRef(source, modelKey) {
+  if (!modelKey) return null;
+  const ref = source.objectMember('src/models/registry.ts', 'VOXEL_MODELS', modelKey, 'ref');
+  return typeof ref === 'string' ? ref : null;
+}
+
 function importTranslations(variant, requiredCopyIds) {
   const file = join(projectRoot, 'content', 'translations', 'es', `${variant}.json`);
   if (!existsSync(file)) fail(`VARIANT=${variant} TRANSLATIONS=${file} ACTION=Create the Spanish catalog from the copy IDs printed by 'npm run sync -- --print-copy-ids'.`);
@@ -401,11 +475,19 @@ function projectVariant(variant, includeTranslations = true) {
   const weapons = source.export(config, 'WEAPONS');
   const weaponInfo = source.export(config, 'WEAPON_INFO');
   const disabledWeapons = source.export(config, 'DISABLED_WEAPONS');
+  const weaponIconImages = source.export('src/hud.ts', 'WEAPON_ICON_IMAGES');
+  const cardStatKeys = source.export('src/hud.ts', 'CARD_STAT_KEYS');
+  const statIconImages = source.export('src/hud.ts', 'STAT_ICON_IMAGES');
+  const cardIconImages = source.export('src/hud.ts', 'CARD_ICON_IMAGES');
   const cores = source.export('src/upgrades.ts', 'STAT_CARDS');
   const mods = source.export('src/mods.ts', 'MOD_REGISTRY');
   const characters = source.export('src/characters.ts', 'CHARACTER_REGISTRY');
   const enemyTypes = source.export(config, 'ENEMY_TYPES');
   const bossIndexes = new Set(source.export(config, 'BOSS_TYPE_INDEXES'));
+  const player = source.export(config, 'PLAYER');
+  const elites = source.export(config, 'ELITES');
+  const gunner = source.export(config, 'GUNNER');
+  const boss = source.export(config, 'BOSS');
   const maps = (() => {
     try {
       return source.export(config, 'MAPS');
@@ -418,6 +500,9 @@ function projectVariant(variant, includeTranslations = true) {
   const finalBossIndex = (() => {
     try { return source.export(config, 'FINAL_BOSS_TYPE_INDEX'); } catch { return null; }
   })();
+  const finalBossProvisional = (() => {
+    try { return source.export(config, 'FINAL_BOSS_PROVISIONAL'); } catch { return null; }
+  })();
   const visual = source.export(config, 'VISUAL');
   const entries = [];
   const english = {};
@@ -426,10 +511,17 @@ function projectVariant(variant, includeTranslations = true) {
     entries.push(item.entry);
     Object.assign(english, item.english);
   };
-  const registerAsset = (entryId, sourceAsset, source) => {
+  const registerAsset = (entryId, sourceAsset, source, relationshipSource) => {
     const outputRef = approvedAsset(variant, sourceAsset, entryId);
     const current = assetInventory.get(sourceAsset) ?? { sourceRef: sourceAsset, outputRef, usedBy: [], source };
     current.usedBy.push(entryId);
+    if (relationshipSource) {
+      current.usageSources ??= [];
+      if (current.usageSources.some((usage) => usage.entryId === entryId)) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Declare each canonical asset relationship exactly once.`);
+      }
+      current.usageSources.push({ entryId, source: relationshipSource });
+    }
     assetInventory.set(sourceAsset, current);
   };
 
@@ -437,30 +529,35 @@ function projectVariant(variant, includeTranslations = true) {
     if (disabledWeapons.has(id)) continue;
     const tuning = weapons[id];
     if (!tuning) fail(`VARIANT=${variant} ENTRY=weapon.${id} ACTION=Restore the matching WEAPONS source projection or remove the stale active weapon info.`);
+    const entryId = `weapon.${id}`;
+    const icon = weaponIconImages[id];
+    const assets = typeof icon === 'string' ? [icon] : [];
+    for (const asset of assets) registerAsset(entryId, asset, sourceRef('src/hud.ts', `WEAPON_ICON_IMAGES.${id}`));
     add(makeEntry({
-      id: `weapon.${id}`,
+      id: entryId,
       category: 'weapons',
       name: info.title,
       description: info.description,
       facts: Object.entries(tuning).map(([key, value]) => fact(key, value, sourceRef(config, `WEAPONS.${id}.${key}`))),
-      visual: visualFor(variant, `weapon.${id}`, []),
+      visual: visualFor(variant, entryId, assets),
       source: sourceRef(config, `WEAPON_INFO.${id}`),
     }));
   }
 
-  const shellAsset = 'assets/2d/orb-shell-gray-v1.png';
   for (const core of cores) {
     if (!core?.id || !core?.title || !Array.isArray(core.magnitudes)) {
       fail(`VARIANT=${variant} CATEGORY=cores ACTION=STAT_CARDS must expose id, title, and tier magnitudes for every active core.`);
     }
     const id = `core.${core.id}`;
-    registerAsset(id, shellAsset, sourceRef('src/core-orbs.ts', 'SHELL_URL'));
+    const resolvedVisual = resolveCoreAsset(core.id, cardStatKeys, statIconImages, cardIconImages);
+    const assets = resolvedVisual ? [resolvedVisual.asset] : [];
+    if (resolvedVisual) registerAsset(id, resolvedVisual.asset, resolvedVisual.source);
     add(makeEntry({
       id,
       category: 'cores',
       name: core.title,
       facts: [fact('tierMagnitudes', core.magnitudes, sourceRef('src/upgrades.ts', `STAT_CARDS.${core.id}.magnitudes`))],
-      visual: visualFor(variant, id, [shellAsset]),
+      visual: visualFor(variant, id, assets),
       source: sourceRef('src/upgrades.ts', `STAT_CARDS.${core.id}`),
     }));
   }
@@ -487,6 +584,27 @@ function projectVariant(variant, includeTranslations = true) {
     const entryId = `character.${id}`;
     const assets = character.portrait ? [character.portrait] : [];
     for (const asset of assets) registerAsset(entryId, asset, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.portrait`));
+    const characterCopyFact = (field, value, source, existingCopyId) => {
+      if (typeof value !== 'string' || value.trim() === '') {
+        fail(`VARIANT=${variant} ENTRY=${entryId} FACT=${field} ACTION=Provide a source string before projecting bilingual character copy.`);
+      }
+      const valueCopyId = existingCopyId ?? copyId('characters', entryId, field);
+      if (existingCopyId) {
+        if (typeof english[valueCopyId] !== 'string') {
+          fail(`VARIANT=${variant} COPY_ID=${valueCopyId} ACTION=Resolve the recommended weapon through the selected active weapon catalog.`);
+        }
+      } else {
+        if (english[valueCopyId] && english[valueCopyId] !== value) {
+          fail(`VARIANT=${variant} COPY_ID=${valueCopyId} ACTION=Keep one canonical English value for each public copy ID.`);
+        }
+        english[valueCopyId] = value;
+      }
+      return fact(field, { copyId: valueCopyId }, source);
+    };
+    const recommendedWeaponCopyId = copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name');
+    if (typeof english[recommendedWeaponCopyId] !== 'string') {
+      fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Project the recommended weapon from the selected active weapon catalog before projecting character facts.`);
+    }
     add(makeEntry({
       id: entryId,
       category: 'characters',
@@ -495,7 +613,14 @@ function projectVariant(variant, includeTranslations = true) {
       facts: [
         fact('maxHp', character.maxHp, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`)),
         fact('moveSpeed', character.moveSpeed, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`)),
-        fact('signature', character.signature?.name, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)),
+        fact('modelKey', character.modelKey, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`)),
+        fact('stats', character.stats, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats`)),
+        characterCopyFact('signatureName', character.signature?.name, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)),
+        characterCopyFact('signatureDescription', character.signature?.description, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.description`)),
+        characterCopyFact('signatureBadge', character.signature?.badge, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.badge`)),
+        characterCopyFact('tradeoff', character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`)),
+        characterCopyFact('recommendedWeapon', character.recommendedWeapon, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), recommendedWeaponCopyId),
+        fact('unlock', character.unlock, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`)),
       ],
       visual: visualFor(variant, entryId, assets),
       source: sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}`),
@@ -504,16 +629,59 @@ function projectVariant(variant, includeTranslations = true) {
 
   enemyTypes.forEach((enemy, index) => {
     const isBoss = enemy.isBoss === true || bossIndexes.has(index) || finalBossIndex === index;
+    const runtimeBoss = bossIndexes.has(index);
     const category = isBoss ? 'bosses' : 'enemies';
     const entryId = `${isBoss ? 'boss' : 'enemy'}.${String(enemy.name).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`;
+    const modelKey = explicitModelKey(enemy);
+    const modelRef = configuredModelRef(source, modelKey);
+    const assets = modelRef ? [modelRef] : [];
+    const modelKeySource = modelKey ? sourceRef(config, `ENEMY_TYPES[${index}].modelKey`) : null;
+    for (const asset of assets) registerAsset(
+      entryId,
+      asset,
+      sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.ref`),
+      modelKeySource,
+    );
+    const combatFacts = [
+      fact(
+        'rawContactDamage',
+        runtimeBoss ? boss.contactDamage : player.contactDamage,
+        sourceRef(config, runtimeBoss ? 'BOSS.contactDamage' : 'PLAYER.contactDamage'),
+      ),
+    ];
+    if (!isBoss) {
+      combatFacts.push(
+        fact('eliteContactDamageMultiplier', elites.scaleMultiplier, sourceRef(config, 'ELITES.scaleMultiplier')),
+        fact(
+          'eliteRawContactDamage',
+          player.contactDamage * elites.scaleMultiplier,
+          sourceRef('src/game.ts', 'Game.resolvePlayerContact'),
+        ),
+      );
+    }
+    if (enemy.name === 'Gunner') {
+      combatFacts.push(fact('rawProjectileDamage', gunner.projectileDamage, sourceRef(config, 'GUNNER.projectileDamage')));
+    }
+    if (enemy.name === 'Tesla Titan') {
+      combatFacts.push(fact('rawBurstProjectileDamage', boss.tesla?.projectileDamage, sourceRef(config, 'BOSS.tesla.projectileDamage')));
+    }
+    if (finalBossIndex === index) {
+      if (finalBossProvisional?.projectileDamage === undefined) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Provide FINAL_BOSS_PROVISIONAL.projectileDamage for the configured final boss.`);
+      }
+      combatFacts.push(fact('rawBurstProjectileDamage', finalBossProvisional.projectileDamage, sourceRef(config, 'FINAL_BOSS_PROVISIONAL.projectileDamage')));
+    }
     add(makeEntry({
       id: entryId,
       category,
       name: enemy.name,
-      facts: Object.entries(enemy)
-        .filter(([key]) => key !== 'isBoss' && key !== 'modelKey')
-        .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
-      visual: visualFor(variant, entryId, []),
+      facts: [
+        ...Object.entries(enemy)
+          .filter(([key]) => key !== 'isBoss')
+          .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
+        ...combatFacts,
+      ],
+      visual: visualFor(variant, entryId, assets),
       provisional: isBoss && finalBossIndex === index,
       source: sourceRef(config, `ENEMY_TYPES[${index}]`),
     }));
@@ -645,8 +813,11 @@ function publishStage(variant, stage) {
   rmSync(variantAssetRoot, { recursive: true, force: true });
   const stagedAssets = join(stage, 'assets', variant);
   if (existsSync(stagedAssets)) {
-    mkdirSync(dirname(variantAssetRoot), { recursive: true });
-    renameSync(stagedAssets, variantAssetRoot);
+    // Vite may have a live watcher on public/assets on Windows. Copying the
+    // finalized snapshot files into a freshly removed variant directory keeps
+    // that dev server available without relaxing the staged-output boundary.
+    mkdirSync(variantAssetRoot, { recursive: true });
+    cpSync(stagedAssets, variantAssetRoot, { recursive: true, force: true });
   }
   rmSync(stage, { recursive: true, force: true });
 }

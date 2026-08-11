@@ -2,6 +2,7 @@ import './style.css';
 import {
   categoryIds,
   type CategoryId,
+  type CopyValue,
   type Locale,
   type TranslationCatalog,
   variantIds,
@@ -103,6 +104,43 @@ const labels: Record<Locale, Record<string, string>> = {
   },
 };
 
+const factLabels: Record<Locale, Record<string, string>> = {
+  en: {
+    maxHp: 'Max HP',
+    moveSpeed: 'Move speed',
+    modelKey: 'Model key',
+    stats: 'Stats',
+    signatureName: 'Signature name',
+    signatureDescription: 'Signature description',
+    signatureBadge: 'Signature badge',
+    tradeoff: 'Tradeoff',
+    recommendedWeapon: 'Recommended weapon',
+    unlock: 'Unlock',
+    rawContactDamage: 'Raw contact damage',
+    eliteContactDamageMultiplier: 'Elite contact multiplier',
+    eliteRawContactDamage: 'Elite raw contact damage',
+    rawProjectileDamage: 'Raw projectile damage',
+    rawBurstProjectileDamage: 'Raw burst projectile damage',
+  },
+  es: {
+    maxHp: 'Vida maxima',
+    moveSpeed: 'Velocidad de movimiento',
+    modelKey: 'Clave de modelo',
+    stats: 'Estadisticas',
+    signatureName: 'Nombre de habilidad distintiva',
+    signatureDescription: 'Descripcion de habilidad distintiva',
+    signatureBadge: 'Insignia de habilidad distintiva',
+    tradeoff: 'Contrapartida',
+    recommendedWeapon: 'Arma recomendada',
+    unlock: 'Desbloqueo',
+    rawContactDamage: 'Dano de contacto base',
+    eliteContactDamageMultiplier: 'Multiplicador de contacto de elite',
+    eliteRawContactDamage: 'Dano de contacto base de elite',
+    rawProjectileDamage: 'Dano de proyectil base',
+    rawBurstProjectileDamage: 'Dano de proyectil en rafaga base',
+  },
+};
+
 interface Route {
   variant: VariantId;
   locale: Locale;
@@ -164,7 +202,7 @@ function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
     && typeof manifest.sourceBuildVersion === 'string'
     && /^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)
     && Array.isArray(manifest.entries)
-    && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category));
+    && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category) && Array.isArray(entry.facts));
 }
 
 function isTranslationCatalog(value: unknown, variant: VariantId): value is TranslationCatalog {
@@ -183,7 +221,11 @@ async function loadSelectedVariant(variant: VariantId): Promise<LoadedContent> {
   if (!isManifest(manifestValue, variant) || !isTranslationCatalog(spanishValue, variant)) {
     throw new Error('Selected snapshot failed static validation.');
   }
-  const requiredCopyIds = manifestValue.entries.flatMap((entry) => [entry.copy.nameId, entry.copy.descriptionId].filter((id): id is string => Boolean(id)));
+  const requiredCopyIds = manifestValue.entries.flatMap((entry) => [
+    entry.copy.nameId,
+    entry.copy.descriptionId,
+    ...entry.facts.map((fact) => isCopyValue(fact.value) ? fact.value.copyId : undefined),
+  ].filter((id): id is string => Boolean(id)));
   if (requiredCopyIds.some((id) => !manifestValue.copy.en[id] || !spanishValue.copy[id])) {
     throw new Error('Selected snapshot contains unresolved public copy.');
   }
@@ -198,15 +240,27 @@ function categoryLabel(locale: Locale, category: CategoryId): string {
   return text(locale, `nav.${category}`);
 }
 
-function formatValue(value: unknown, locale: Locale): string {
+function isCopyValue(value: unknown): value is CopyValue {
+  return Boolean(value)
+    && typeof value === 'object'
+    && typeof (value as Partial<CopyValue>).copyId === 'string';
+}
+
+function formatValue(content: LoadedContent, value: unknown, locale: Locale): string {
+  if (isCopyValue(value)) return contentCopy(content, locale, value.copyId);
   if (typeof value === 'number') return new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', { maximumFractionDigits: 3 }).format(value);
   if (typeof value === 'string') return value;
   if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (Array.isArray(value)) return value.map((item) => formatValue(item, locale)).join(' · ');
+  if (Array.isArray(value)) return value.map((item) => formatValue(content, item, locale)).join(' · ');
+  if (value && typeof value === 'object') {
+    return Object.entries(value).map(([key, item]) => `${key}: ${formatValue(content, item, locale)}`).join(' · ');
+  }
   return JSON.stringify(value);
 }
 
-function humanize(key: string): string {
+function humanize(key: string, locale: Locale): string {
+  const translated = factLabels[locale][key];
+  if (translated) return translated;
   return key.replaceAll(/([a-z])([A-Z])/g, '$1 $2').replaceAll('-', ' ');
 }
 
@@ -218,7 +272,10 @@ function assetMarkup(content: LoadedContent, locale: Locale, entry: WikiEntry, c
   const name = escapeHtml(entryName(content, locale, entry));
   if (entry.visual.treatment === 'approved-asset') {
     const asset = entry.visual.assetRefs[0];
-    return `<div class="asset-frame ${compact ? 'asset-frame--compact' : ''}"><img src="/${encodeURI(asset)}" alt="${name}" /></div>`;
+    const categoryFrame = (entry.category === 'enemies' || entry.category === 'bosses')
+      ? ` asset-frame--${entry.category}`
+      : '';
+    return `<div class="asset-frame${categoryFrame}${compact ? ' asset-frame--compact' : ''}"><img src="/${encodeURI(asset)}" alt="${name}" /></div>`;
   }
   return `<div class="voxel-mark ${compact ? 'voxel-mark--compact' : ''}" aria-label="${name}" role="img"><span></span><span></span><span></span></div>`;
 }
@@ -260,7 +317,7 @@ function chrome(route: Route, content: LoadedContent): string {
 function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
-  return `<a class="entry-card" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key))}: ${escapeHtml(formatValue(item.value, route.locale))}`).join(' · ')}</span></div></a>`;
+  return `<a class="entry-card" href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatValue(content, item.value, route.locale))}`).join(' · ')}</span></div></a>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -278,7 +335,7 @@ function homePage(route: Route, content: LoadedContent): string {
 function cataloguePage(route: Route, content: LoadedContent, category: CategoryId): string {
   const entries = content.manifest.entries.filter((entry) => entry.category === category);
   const cards = entries.map((entry) => entryCard(route, content, entry)).join('');
-  const rows = entries.map((entry) => `<tr><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key))}</strong><span>${escapeHtml(formatValue(item.value, route.locale))}</span></div>`).join('')}</td></tr>`).join('');
+  const rows = entries.map((entry) => `<tr><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatValue(content, item.value, route.locale))}</span></div>`).join('')}</td></tr>`).join('');
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
   const body = route.view === 'table'
@@ -291,7 +348,7 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key))}</dt><dd>${escapeHtml(formatValue(item.value, route.locale))}</dd></div>`).join('')}</dl></section><p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout"><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section><p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
-  "sourceBuildVersion": "git:9aac39147c7812cac501551f3e6481c00d63825c",
+  "sourceBuildVersion": "git:59da536ca4bf2516b4d491926c4affa92648dd20",
   "sourceRef": "codex/demo-map1",
   "entries": [
     {
@@ -103,6 +103,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[6].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "BOSS.contactDamage"
           }
         }
       ],
@@ -210,6 +218,22 @@
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[7].capacity"
           }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 12,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "BOSS.contactDamage"
+          }
+        },
+        {
+          "key": "rawBurstProjectileDamage",
+          "value": 14,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "BOSS.tesla.projectileDamage"
+          }
         }
       ],
       "source": {
@@ -249,11 +273,99 @@
           }
         },
         {
-          "key": "signature",
-          "value": "Field Repair",
+          "key": "modelKey",
+          "value": "field-engineer",
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.modelKey"
+          }
+        },
+        {
+          "key": "stats",
+          "value": {
+            "damage": 0.95,
+            "attackSpeed": 1,
+            "critChance": 0.05,
+            "critDamage": 0.5,
+            "moveSpeed": 1,
+            "attackRange": 1,
+            "pickupRange": 4.5,
+            "projectileCount": 0,
+            "projectileSpeed": 1,
+            "area": 1,
+            "armor": 0.05,
+            "regen": 0,
+            "luck": 0,
+            "cursedDifficulty": 0,
+            "xpGain": 1,
+            "evasion": 0,
+            "thorns": 0,
+            "lifesteal": 0,
+            "duration": 1
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.stats"
+          }
+        },
+        {
+          "key": "signatureName",
+          "value": {
+            "copyId": "characters.character.field-engineer.signatureName"
+          },
           "source": {
             "file": "src/characters.ts",
             "symbol": "CHARACTER_REGISTRY.field-engineer.signature.name"
+          }
+        },
+        {
+          "key": "signatureDescription",
+          "value": {
+            "copyId": "characters.character.field-engineer.signatureDescription"
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.description"
+          }
+        },
+        {
+          "key": "signatureBadge",
+          "value": {
+            "copyId": "characters.character.field-engineer.signatureBadge"
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.badge"
+          }
+        },
+        {
+          "key": "tradeoff",
+          "value": {
+            "copyId": "characters.character.field-engineer.tradeoff"
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.tradeoff"
+          }
+        },
+        {
+          "key": "recommendedWeapon",
+          "value": {
+            "copyId": "weapons.weapon.bolt.name"
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
+          }
+        },
+        {
+          "key": "unlock",
+          "value": {
+            "kind": "default"
+          },
+          "source": {
+            "file": "src/characters.ts",
+            "symbol": "CHARACTER_REGISTRY.field-engineer.unlock"
           }
         }
       ],
@@ -1363,7 +1475,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-area.png"
         ]
       },
       "facts": [
@@ -1397,7 +1509,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-armor-v2.png"
         ]
       },
       "facts": [
@@ -1431,7 +1543,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-range.png"
         ]
       },
       "facts": [
@@ -1465,7 +1577,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-attack-speed.png"
         ]
       },
       "facts": [
@@ -1499,7 +1611,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-crit.png"
         ]
       },
       "facts": [
@@ -1533,7 +1645,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-crit-damage.png"
         ]
       },
       "facts": [
@@ -1567,7 +1679,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-cursed.png"
         ]
       },
       "facts": [
@@ -1601,7 +1713,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-damage.png"
         ]
       },
       "facts": [
@@ -1635,7 +1747,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-duration.png"
         ]
       },
       "facts": [
@@ -1669,7 +1781,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-evasion.png"
         ]
       },
       "facts": [
@@ -1703,18 +1815,18 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-lifesteal.png"
         ]
       },
       "facts": [
         {
           "key": "tierMagnitudes",
           "value": [
+            2,
             3,
             4,
-            6,
-            10,
-            14
+            7,
+            10
           ],
           "source": {
             "file": "src/upgrades.ts",
@@ -1737,7 +1849,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-luck.png"
         ]
       },
       "facts": [
@@ -1771,7 +1883,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-card-max-hp.png"
         ]
       },
       "facts": [
@@ -1805,7 +1917,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-move-speed.png"
         ]
       },
       "facts": [
@@ -1839,7 +1951,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-pickup.png"
         ]
       },
       "facts": [
@@ -1873,7 +1985,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-proj-speed.png"
         ]
       },
       "facts": [
@@ -1907,7 +2019,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-regen.png"
         ]
       },
       "facts": [
@@ -1918,7 +2030,7 @@
             2,
             3,
             4,
-            6
+            5
           ],
           "source": {
             "file": "src/upgrades.ts",
@@ -1941,7 +2053,7 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/orb-shell-gray-v1.png"
+          "assets/steam-demo/assets/2d/icon-stat-thorns.png"
         ]
       },
       "facts": [
@@ -2072,6 +2184,30 @@
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[5].capacity"
           }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
         }
       ],
       "source": {
@@ -2186,6 +2322,38 @@
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[4].capacity"
           }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        },
+        {
+          "key": "rawProjectileDamage",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "GUNNER.projectileDamage"
+          }
         }
       ],
       "source": {
@@ -2299,6 +2467,30 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[3].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
           }
         }
       ],
@@ -2422,6 +2614,30 @@
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[2].capacity"
           }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
         }
       ],
       "source": {
@@ -2536,6 +2752,30 @@
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].capacity"
           }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
         }
       ],
       "source": {
@@ -2649,6 +2889,30 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
           }
         }
       ],
@@ -3323,8 +3587,10 @@
         "descriptionId": "weapons.weapon.acid.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-acid-drum.png"
+        ]
       },
       "facts": [
         {
@@ -3414,8 +3680,10 @@
         "descriptionId": "weapons.weapon.blades.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-blades.png"
+        ]
       },
       "facts": [
         {
@@ -3497,8 +3765,10 @@
         "descriptionId": "weapons.weapon.bolt.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-bolt.png"
+        ]
       },
       "facts": [
         {
@@ -3588,8 +3858,10 @@
         "descriptionId": "weapons.weapon.dismantler.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-dismantler.png"
+        ]
       },
       "facts": [
         {
@@ -3663,8 +3935,10 @@
         "descriptionId": "weapons.weapon.press.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-press-v2.png"
+        ]
       },
       "facts": [
         {
@@ -3730,8 +4004,10 @@
         "descriptionId": "weapons.weapon.pulse.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-pulse.png"
+        ]
       },
       "facts": [
         {
@@ -3789,8 +4065,10 @@
         "descriptionId": "weapons.weapon.ricochet.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-ricochet-v3.png"
+        ]
       },
       "facts": [
         {
@@ -3888,8 +4166,10 @@
         "descriptionId": "weapons.weapon.tire.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-tire.png"
+        ]
       },
       "facts": [
         {
@@ -3971,8 +4251,10 @@
         "descriptionId": "weapons.weapon.turbine.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-turbine-v2.png"
+        ]
       },
       "facts": [
         {
@@ -4062,8 +4344,10 @@
         "descriptionId": "weapons.weapon.welder.description"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/icon-weapon-welder-v2.png"
+        ]
       },
       "facts": [
         {
@@ -4203,6 +4487,10 @@
       "mods.mod.foremans-whistle.description": "The scrapper visits twice as often and stocks one extra mod.",
       "mods.mod.magnetron-heart.name": "Magnetron Heart",
       "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
+      "characters.character.field-engineer.signatureName": "Field Repair",
+      "characters.character.field-engineer.signatureDescription": "Installing or upgrading a Core restores 6% of maximum HP.",
+      "characters.character.field-engineer.signatureBadge": "6% MAX HP / CORE UPGRADE",
+      "characters.character.field-engineer.tradeoff": "More durability and repair access, but 5% less damage.",
       "characters.character.field-engineer.name": "Field Engineer",
       "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into repairs.",
       "enemies.enemy.voltling.name": "Voltling",
@@ -4283,6 +4571,19 @@
       },
       "sourceOrigin": "game-worktree:public/assets/2d/ground-factory-floor.png",
       "sha256": "b25691599497e24b76eedcd3abcef96afa448451e55c215021e60b1158b57234"
+    },
+    {
+      "sourceRef": "assets/2d/icon-card-max-hp.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-card-max-hp.png",
+      "usedBy": [
+        "core.max-hp"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "CARD_ICON_IMAGES.max-hp"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-card-max-hp.png",
+      "sha256": "1993410f84a8ab5a2cf37d6efad446747c0ac3f204a2a20ac2391b6bd56590d2"
     },
     {
       "sourceRef": "assets/2d/icon-item-frenzy.png",
@@ -4493,6 +4794,214 @@
       "sha256": "5add42ac45acd7154804adc65981e4dd0e0a2fc92299bcd041d21ebdfd890cec"
     },
     {
+      "sourceRef": "assets/2d/icon-stat-area.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-area.png",
+      "usedBy": [
+        "core.area"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.area"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-area.png",
+      "sha256": "0c2ddaa4f0e6e8a457947514e1a8ae22e29f8c5f4deef80cb7696de94730d188"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-armor-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-armor-v2.png",
+      "usedBy": [
+        "core.armor"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.armor"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-armor-v2.png",
+      "sha256": "5190d694b1766791867a98576a9840540eabf332eb0de4c3b557c7fa5864f8c1"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-attack-speed.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-attack-speed.png",
+      "usedBy": [
+        "core.attack-speed"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.attackSpeed"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-attack-speed.png",
+      "sha256": "a022db08df5b3c173a8fe6176303e4ee6f3a16a09dfbfe8b38338fc420b68d6e"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-crit-damage.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-crit-damage.png",
+      "usedBy": [
+        "core.crit-damage"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.critDamage"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-crit-damage.png",
+      "sha256": "a4446f578e956029cf1c6152b0ec6c901f097bdedcb84d365a71a917f5aff801"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-crit.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-crit.png",
+      "usedBy": [
+        "core.crit-chance"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.critChance"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-crit.png",
+      "sha256": "0ba110421a398f09d08ab31b58cc6f21508114f9585af19da498acf8c6ac61e5"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-cursed.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-cursed.png",
+      "usedBy": [
+        "core.cursed"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.cursedDifficulty"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-cursed.png",
+      "sha256": "c08c884bb1be1d42afc53dd980c121613a5f0517058842dcd4f8cf1c9ee3673b"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-damage.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-damage.png",
+      "usedBy": [
+        "core.damage"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.damage"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-damage.png",
+      "sha256": "968f01b20c539e427bfcaaef9595a18584c7cfead3b15ab20f53177d78fe65f3"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-duration.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-duration.png",
+      "usedBy": [
+        "core.duration"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.duration"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-duration.png",
+      "sha256": "ec4cd112829d1d9e72cbf7e421792746776fac82ae712960b1bdee9e7530d287"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-evasion.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-evasion.png",
+      "usedBy": [
+        "core.evasion"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.evasion"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-evasion.png",
+      "sha256": "c09254175b77577d1b51912b2fa7f010e327d48db095494df0c597b8038b60c0"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-lifesteal.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-lifesteal.png",
+      "usedBy": [
+        "core.lifesteal"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.lifesteal"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-lifesteal.png",
+      "sha256": "1b831aea246e7058848eb14284702a922a397aa099bbfc8e19f88e840695a673"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-luck.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-luck.png",
+      "usedBy": [
+        "core.luck"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.luck"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-luck.png",
+      "sha256": "8c39f6d499ec40754031010ed3f626168e6f9a85f1493b60186fbd5b00394165"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-move-speed.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-move-speed.png",
+      "usedBy": [
+        "core.move-speed"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.moveSpeed"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-move-speed.png",
+      "sha256": "d4827dc9fa3535e7c243b692cec97652d3f3078022c384c2baf7b2fa362730de"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-pickup.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-pickup.png",
+      "usedBy": [
+        "core.pickup-range"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.pickupRange"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-pickup.png",
+      "sha256": "ac32dcf7bc72df71407480dc7b9b2b0646e302f387434b285c8c18dba35397d7"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-proj-speed.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-proj-speed.png",
+      "usedBy": [
+        "core.projectile-speed"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.projectileSpeed"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-proj-speed.png",
+      "sha256": "c5dc80ba4307a7bc13f9f6799e3b7335e74db0cb7539ad882fd57a5c570671a5"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-range.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-range.png",
+      "usedBy": [
+        "core.attack-range"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.attackRange"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-range.png",
+      "sha256": "df7308cec293dcb961de6774bfcd3da08d085675cd8be4b73c205c98d4746e2e"
+    },
+    {
+      "sourceRef": "assets/2d/icon-stat-regen.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-regen.png",
+      "usedBy": [
+        "core.regen"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.regen"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-regen.png",
+      "sha256": "cb965d81c23dcd5767f431135eab7e9454576c9d8dd02b43580cbda2c8f8c7a0"
+    },
+    {
       "sourceRef": "assets/2d/icon-stat-shield-v2.png",
       "outputRef": "assets/steam-demo/assets/2d/icon-stat-shield-v2.png",
       "usedBy": [
@@ -4506,34 +5015,147 @@
       "sha256": "4721a7f57fe47e141d3c96f124783259729c9be5d19b266b1e69a5679e3e15a3"
     },
     {
-      "sourceRef": "assets/2d/orb-shell-gray-v1.png",
-      "outputRef": "assets/steam-demo/assets/2d/orb-shell-gray-v1.png",
+      "sourceRef": "assets/2d/icon-stat-thorns.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-stat-thorns.png",
       "usedBy": [
-        "core.damage",
-        "core.attack-speed",
-        "core.crit-chance",
-        "core.crit-damage",
-        "core.move-speed",
-        "core.attack-range",
-        "core.pickup-range",
-        "core.projectile-speed",
-        "core.area",
-        "core.armor",
-        "core.regen",
-        "core.max-hp",
-        "core.evasion",
-        "core.thorns",
-        "core.lifesteal",
-        "core.duration",
-        "core.luck",
-        "core.cursed"
+        "core.thorns"
       ],
       "source": {
-        "file": "src/core-orbs.ts",
-        "symbol": "SHELL_URL"
+        "file": "src/hud.ts",
+        "symbol": "STAT_ICON_IMAGES.thorns"
       },
-      "sourceOrigin": "game-worktree:public/assets/2d/orb-shell-gray-v1.png",
-      "sha256": "3badb41c7c4c8f489b42523958e3b2281d9a142bfd02a67bd823b5fd9800694a"
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-stat-thorns.png",
+      "sha256": "48ef540438e588de4fab1acc6898eb387eb2d468957faaea34bf4ad30339f707"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-acid-drum.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-acid-drum.png",
+      "usedBy": [
+        "weapon.acid"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.acid"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-acid-drum.png",
+      "sha256": "b7ea829a4d69410a0cda26e60e90809d01139a32415e7abe068100669eb7ea68"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-blades.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-blades.png",
+      "usedBy": [
+        "weapon.blades"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.blades"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-blades.png",
+      "sha256": "5f201730bf31f78d095da1c0c19642765aa2d119153c54b2b59e0e3689f26526"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-bolt.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-bolt.png",
+      "usedBy": [
+        "weapon.bolt"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.bolt"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-bolt.png",
+      "sha256": "f1383c5108312bdfa4dd01296452a9dbcde408c9ec158bb6053304727327d60f"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-dismantler.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-dismantler.png",
+      "usedBy": [
+        "weapon.dismantler"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.dismantler"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-dismantler.png",
+      "sha256": "ea7a6e00cdc5b9f6721f3a43e19940cfbe01b00191a65d6ab4586afc64de331b"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-press-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-press-v2.png",
+      "usedBy": [
+        "weapon.press"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.press"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-press-v2.png",
+      "sha256": "8d3cb1533b4171efd69a5dbe721a99d74946cf9f73a1cf9ef3f477d3d2af6654"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-pulse.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-pulse.png",
+      "usedBy": [
+        "weapon.pulse"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.pulse"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-pulse.png",
+      "sha256": "93fc1b4e8e711f8196e79c7a652af1643f9b7f34cde982e0e2b3195a89409ffc"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-ricochet-v3.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-ricochet-v3.png",
+      "usedBy": [
+        "weapon.ricochet"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.ricochet"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-ricochet-v3.png",
+      "sha256": "00653dad5f99f1b661c74274524158e6033610d26cb76ad7761f8395f069168b"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-tire.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-tire.png",
+      "usedBy": [
+        "weapon.tire"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.tire"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-tire.png",
+      "sha256": "97a590a181f34570f51b164a5b87c0635c9f627a3da3f86c1eb0532214c135a6"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-turbine-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-turbine-v2.png",
+      "usedBy": [
+        "weapon.turbine"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.turbine"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-turbine-v2.png",
+      "sha256": "ecc34c2f022d45566bfedef5e44e5753dde4b8ce8babe886580b93f9aa8e3dd7"
+    },
+    {
+      "sourceRef": "assets/2d/icon-weapon-welder-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/icon-weapon-welder-v2.png",
+      "usedBy": [
+        "weapon.welder"
+      ],
+      "source": {
+        "file": "src/hud.ts",
+        "symbol": "WEAPON_ICON_IMAGES.welder"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/icon-weapon-welder-v2.png",
+      "sha256": "ae52ea1992920ddba8132e5db82ae8c766f93043dd655beab68e55c097e1bc4f"
     },
     {
       "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",

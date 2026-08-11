@@ -135,5 +135,9 @@
   "contracts.contract.endurance-2.name": "Resistencia II",
   "contracts.contract.endurance-2.description": "Sobrevive 4 minutos en una partida.",
   "contracts.contract.endurance-3.name": "Resistencia III",
-  "contracts.contract.endurance-3.description": "Sobrevive 6 minutos en una partida."
+  "contracts.contract.endurance-3.description": "Sobrevive 6 minutos en una partida.",
+  "characters.character.field-engineer.signatureName": "Reparación de campo",
+  "characters.character.field-engineer.signatureDescription": "Instalar o mejorar un Núcleo restaura el 6 % de la vida máxima.",
+  "characters.character.field-engineer.signatureBadge": "6 % DE VIDA MÁX. / MEJORA DE NÚCLEO",
+  "characters.character.field-engineer.tradeoff": "Más resistencia y reparaciones, pero un 5 % menos de daño."
 }

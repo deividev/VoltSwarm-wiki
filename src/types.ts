@@ -20,6 +20,10 @@ export interface SourceRef {
   symbol: string;
 }
 
+export interface CopyValue {
+  copyId: string;
+}
+
 export interface Fact {
   key: string;
   value: unknown;
@@ -45,6 +49,9 @@ export interface AssetInventoryItem {
   outputRef: string;
   usedBy: string[];
   source: SourceRef;
+  usageSources?: Array<{ entryId: string; source: SourceRef }>;
+  sourceOrigin: string;
+  sha256: string;
 }
 
 export interface WikiManifest {
