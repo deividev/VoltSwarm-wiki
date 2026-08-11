@@ -96,6 +96,76 @@ export interface CoreDetails {
   edgeNotes: SourcedCopy[];
 }
 
+export const characterStatSemanticKinds = [
+  'flat',
+  'multiplier',
+  'chance-fraction',
+  'fraction-percent',
+  'percentage-points',
+  'rating',
+  'world-units',
+  'hp-per-tick',
+] as const;
+export type CharacterStatSemanticKind = (typeof characterStatSemanticKinds)[number];
+
+export interface CharacterStatRow {
+  id: string;
+  label: CopyValue;
+  value: number;
+  baseline: number;
+  delta: number;
+  display: {
+    kind: CharacterStatSemanticKind;
+    unit?: string;
+  };
+  valueSources: SourceRef[];
+  baselineSources: SourceRef[];
+  meaning?: SourcedCopy;
+  formula?: SourcedCopy;
+}
+
+export interface CharacterDetails {
+  identity: {
+    registryId: string;
+    modelKey: string;
+    registrySources: SourceRef[];
+    modelSources: SourceRef[];
+  };
+  availability: {
+    registryActive: true;
+    unlockKind: 'default' | 'contract';
+    startingProfile: boolean;
+    summary: SourcedCopy;
+    registrySources: SourceRef[];
+    unlockSources: SourceRef[];
+    profileSources: SourceRef[];
+  };
+  stats: CharacterStatRow[];
+  signature: {
+    name: CopyValue;
+    badge: CopyValue;
+    trigger: SourcedCopy;
+    effect: SourcedCopy;
+    conditions: SourcedCopy[];
+    formula: SourcedCopy;
+    edgeNotes: SourcedCopy[];
+    repairFraction: number;
+    timing: 'post-upgrade';
+    cap: 'max-hp';
+    rounding: 'none';
+    sources: SourceRef[];
+  };
+  tradeoff: SourcedCopy;
+  recommendation: {
+    weaponId: string;
+    weaponName: CopyValue;
+    guidance: SourcedCopy;
+    labelOnly: true;
+    altersDraftPool: false;
+    sources: SourceRef[];
+  };
+}
+
 export interface WikiEntry {
   id: string;
   category: CategoryId;
@@ -108,6 +178,7 @@ export interface WikiEntry {
   };
   facts: Fact[];
   core?: CoreDetails;
+  character?: CharacterDetails;
   source: SourceRef;
 }
 

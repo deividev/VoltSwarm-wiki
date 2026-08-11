@@ -10,8 +10,8 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
-  'steam-demo': { ref: 'codex/demo-map1', label: 'Steam Demo' },
-  'full-game': { ref: 'codex/map-2', label: 'Full Game' },
+  'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
+  'full-game': { ref: 'fc0859cbb954a3a6c8fab4659d1211b54000fbc5', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
@@ -676,7 +676,7 @@ const CORE_DETAIL_SPECS = {
   },
 };
 
-function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, source }) {
+function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, character, source }) {
   const copy = { nameId: copyId(category, id, 'name') };
   const english = { [copy.nameId]: name };
   if (description) {
@@ -693,6 +693,7 @@ function makeEntry({ id, category, name, description, facts, visual, provisional
       visual,
       facts,
       ...(core ? { core } : {}),
+      ...(character ? { character } : {}),
       source,
     },
     english,
@@ -972,6 +973,9 @@ function importTranslations(variant, requiredCopyIds) {
     if (typeof catalog[id] !== 'string' || catalog[id].trim() === '') {
       fail(`VARIANT=${variant} COPY_ID=${id} ACTION=Provide a concise, faithful Spanish translation for this active public copy item.`);
     }
+    if (catalog[id].includes('?')) {
+      fail(`VARIANT=${variant} COPY_ID=${id} ACTION=Replace literal '?' corruption with valid Unicode Spanish copy.`);
+    }
   }
   return Object.fromEntries(requiredCopyIds.map((id) => [id, catalog[id]]));
 }
@@ -981,6 +985,221 @@ function collectCopyIds(value, output = new Set()) {
   if (!Array.isArray(value) && typeof value.copyId === 'string') output.add(value.copyId);
   for (const nested of Array.isArray(value) ? value : Object.values(value)) collectCopyIds(nested, output);
   return output;
+}
+
+const CHARACTER_STAT_PRESENTATION = {
+  damage: ['Damage', 'multiplier', 'x'],
+  attackSpeed: ['Attack speed', 'multiplier', 'x'],
+  critChance: ['Critical chance', 'chance-fraction', '%'],
+  critDamage: ['Critical damage bonus', 'fraction-percent', '% bonus'],
+  moveSpeed: ['Move speed multiplier', 'multiplier', 'x'],
+  attackRange: ['Attack range', 'multiplier', 'x'],
+  pickupRange: ['Pickup range', 'world-units', 'world units'],
+  projectileCount: ['Projectile count', 'flat', 'projectiles'],
+  projectileSpeed: ['Projectile speed', 'multiplier', 'x'],
+  area: ['Area size', 'multiplier', 'x'],
+  armor: ['Armor', 'rating', 'rating'],
+  regen: ['Regeneration', 'hp-per-tick', 'HP / 5 s tick'],
+  luck: ['Luck', 'rating', 'rarity-weight rating'],
+  cursedDifficulty: ['Cursed difficulty', 'fraction-percent', '%'],
+  xpGain: ['XP gain', 'multiplier', 'x'],
+  evasion: ['Evasion', 'rating', 'points'],
+  thorns: ['Thorns', 'flat', 'contact damage'],
+  lifesteal: ['Lifesteal chance', 'percentage-points', '%'],
+  duration: ['Effect duration', 'multiplier', 'x'],
+};
+
+function playerStatKeys(source) {
+  const record = source.module('src/stats.ts');
+  const declaration = record.source.statements.find((statement) =>
+    ts.isInterfaceDeclaration(statement) && statement.name.text === 'PlayerStats',
+  );
+  if (!declaration) fail('SOURCE=src/stats.ts:PlayerStats ACTION=Restore the canonical PlayerStats interface before syncing Characters.');
+  const keys = declaration.members.map((member) => {
+    if (!ts.isPropertySignature(member) || !member.name) fail('SOURCE=src/stats.ts:PlayerStats ACTION=Use required static property signatures for every comparison stat.');
+    return keyText(member.name);
+  });
+  if (new Set(keys).size !== keys.length || keys.some((key) => !CHARACTER_STAT_PRESENTATION[key])) {
+    fail(`SOURCE=src/stats.ts:PlayerStats ACTION=Define display semantics for the exact canonical stat keys (${keys.join(', ')}).`);
+  }
+  return keys;
+}
+
+function projectCharacterDetails(source, variant, characters, weapons, english) {
+  const profile = source.export('src/config.ts', 'PROFILE');
+  const player = source.export('src/config.ts', 'PLAYER');
+  const balance = source.export('src/config.ts', 'CHARACTER_BALANCE');
+  const defaultId = source.export('src/characters.ts', 'DEFAULT_CHARACTER_ID');
+  const defaults = source.callStaticFunction(source.export('src/stats.ts', 'defaultStats'), []);
+  const statKeys = playerStatKeys(source);
+  const characterIds = Object.keys(characters);
+  if (defaultId !== 'field-engineer' || characterIds.join('|') !== 'field-engineer' || profile.unlockedCharacters.join('|') !== 'field-engineer') {
+    fail(`VARIANT=${variant} CATEGORY=characters ACTION=The active registry, default character, and starting profile set must each resolve exactly to field-engineer.`);
+  }
+  if (Object.keys(defaults).join('|') !== statKeys.join('|')) {
+    fail(`VARIANT=${variant} CATEGORY=characters ACTION=defaultStats must resolve every PlayerStats key once and in canonical interface order.`);
+  }
+  const recognizedDefaults = {
+    damage: 1, attackSpeed: 1, critChance: 0.05, critDamage: 0.5,
+    moveSpeed: 1, attackRange: 1, pickupRange: 4.5, projectileCount: 0,
+    projectileSpeed: 1, area: 1, armor: 0, regen: 0, luck: 0,
+    cursedDifficulty: 0, xpGain: 1, evasion: 0, thorns: 0,
+    lifesteal: 0, duration: 1,
+  };
+  if (statKeys.some((key) => defaults[key] !== recognizedDefaults[key])) {
+    fail(`VARIANT=${variant} CATEGORY=characters ACTION=A recognized defaultStats value drifted; review comparison semantics and baselines before publishing.`);
+  }
+  const recognizedBalance = {
+    maxHp: 110, moveSpeed: 11, damage: 0.95, attackSpeed: 1,
+    critChance: 0.05, critDamage: 0.5, armor: 0.05, regen: 0,
+    luck: 0, fieldRepairFraction: 0.06,
+  };
+  if (Object.keys(balance.fieldEngineer ?? {}).join('|') !== Object.keys(recognizedBalance).join('|')
+    || Object.entries(recognizedBalance).some(([key, value]) => balance.fieldEngineer[key] !== value)) {
+    fail(`VARIANT=${variant} CATEGORY=characters ACTION=The recognized Field Engineer balance record drifted; update comparison and signature claims deliberately.`);
+  }
+  source.assertSymbolFragments('src/characters.ts', 'fieldRepairHp', [
+    "characterId !== DEFAULT_CHARACTER_ID", "context !== 'gameplay'",
+    'Math.min(maxHp, hp + maxHp * CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction)',
+  ]);
+  source.assertSymbolFragments('src/characters.ts', 'labelWeaponOptions', [
+    'options.map((id) => ({ id, recommended: isRecommendedWeapon(characterId, id) }))',
+  ]);
+  source.assertModuleFragments('src/game.ts', 'Game.applyUpgrade Field Repair call site', [
+    "const coreLevelBefore = card.draftKind === 'core' ? (this.coreLevels[card.id] ?? 0) : null",
+    'card.apply(',
+    'if (coreLevelBefore !== null && (this.coreLevels[card.id] ?? 0) > coreLevelBefore)',
+    'this.player.hp = fieldRepairHp(',
+    "'gameplay'",
+  ]);
+  source.assertModuleFragments('src/game.ts', 'Boss Lab Core replay excludes repair', [
+    'replayCoresOntoStats(this.stats, this.player, this.coreLevels)',
+    'this.player.hp = this.player.maxHp',
+  ]);
+  source.assertSymbolFragments('src/upgrades.ts', 'makeChaosCard', [
+    "cores['chaos'] = (cores['chaos'] ?? 0) + 1",
+  ]);
+
+  const addCopy = (id, value) => {
+    addEnglishCopy(english, id, value, variant);
+    return { copyId: id };
+  };
+  const sourced = (id, value, ...sources) => ({ copy: addCopy(id, value), sources });
+  const registrySource = sourceRef('src/characters.ts', 'CHARACTER_REGISTRY');
+  const profileSource = sourceRef('src/config.ts', 'PROFILE.unlockedCharacters');
+  const result = new Map();
+
+  for (const [id, character] of Object.entries(characters)) {
+    if (character.id !== id || character.modelKey !== id || character.portrait !== 'assets/2d/ref-field-engineer-front-v1.png') {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recognize the exact registry identity, model key, and portrait before publishing.`);
+    }
+    if (character.unlock?.kind !== 'default' || !profile.unlockedCharacters.includes(id)) {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Keep unlock.kind and starting-profile membership distinct and source-resolved.`);
+    }
+    if (Object.keys(character.stats).join('|') !== statKeys.join('|')) {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve the exact PlayerStats key set in canonical order.`);
+    }
+    const recognizedStats = { ...recognizedDefaults, damage: 0.95, armor: 0.05 };
+    if (statKeys.some((key) => character.stats[key] !== recognizedStats[key])) {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=The resolved Character stats drifted from the recognized canonical values.`);
+    }
+    if (!weapons[character.recommendedWeapon] || character.recommendedWeapon !== 'bolt') {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recommended weapon must resolve to active Bolt Cannon.`);
+    }
+    if (balance.fieldEngineer?.fieldRepairFraction !== 0.06 || character.maxHp !== 110 || player.maxHp !== 100 || character.moveSpeed !== 11 || player.moveSpeed !== 11) {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=A recognized Character balance/default value drifted; update the comparison projection deliberately.`);
+    }
+    for (const key of statKeys) {
+      if (!Number.isFinite(defaults[key]) || !Number.isFinite(character.stats[key])) fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Resolve finite character and baseline values.`);
+    }
+
+    const rows = [];
+    const row = (rowId, label, value, baseline, kind, unit, valueSources, baselineSources, meaning, formula) => {
+      const prefix = `characters.${id}.stat.${rowId}`;
+      rows.push({
+        id: rowId,
+        label: addCopy(`${prefix}.label`, label),
+        value,
+        baseline,
+        delta: Number((value - baseline).toPrecision(12)),
+        display: { kind, ...(unit ? { unit } : {}) },
+        valueSources,
+        baselineSources,
+        ...(meaning ? { meaning: sourced(`${prefix}.meaning`, meaning.text, ...meaning.sources) } : {}),
+        ...(formula ? { formula: sourced(`${prefix}.formula`, formula.text, ...formula.sources) } : {}),
+      });
+    };
+    row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.maxHp')], [sourceRef('src/config.ts', 'PLAYER.maxHp')], { text: 'The physical health cap on the player object.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/player.ts', 'Player.maxHp')] });
+    for (const key of statKeys) {
+      const [label, kind, unit] = CHARACTER_STAT_PRESENTATION[key];
+      const valueSources = [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats.${key}`)];
+      if (Object.prototype.hasOwnProperty.call(balance.fieldEngineer, key)) valueSources.push(sourceRef('src/config.ts', `CHARACTER_BALANCE.fieldEngineer.${key}`));
+      else valueSources.push(sourceRef('src/stats.ts', `defaultStats.${key}`));
+      let meaning;
+      let formula;
+      if (key === 'armor') {
+        meaning = { text: 'Armor is a rating, not a direct damage-reduction percentage.', sources: [sourceRef('src/stats.ts', 'PlayerStats.armor'), sourceRef('src/stats.ts', 'applyArmor')] };
+        formula = { text: 'Damage reduction fraction = armor / (armor + 1); incoming damage is then rounded with a minimum of 1.', sources: [sourceRef('src/stats.ts', 'applyArmor'), sourceRef('src/config.ts', 'STAT_RATING_UNITS.armorFullScale')] };
+      } else if (key === 'moveSpeed') {
+        meaning = { text: 'This is the stats move-speed multiplier; it is separate from the physical movement speed.', sources: [sourceRef('src/stats.ts', 'PlayerStats.moveSpeed'), sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`)] };
+      } else if (key === 'regen') {
+        meaning = { text: 'HP healed on each 5-second regeneration tick.', sources: [sourceRef('src/stats.ts', 'PlayerStats.regen'), sourceRef('src/config.ts', 'PLAYER.regenTickS')] };
+      } else if (key === 'luck') {
+        meaning = { text: 'Luck shifts Core rarity weights; it is not a direct drop-chance percentage.', sources: [sourceRef('src/stats.ts', 'PlayerStats.luck'), sourceRef('src/upgrades.ts', 'rollRarity')] };
+      } else if (key === 'evasion') {
+        meaning = { text: 'Evasion is a points rating with diminishing returns.', sources: [sourceRef('src/stats.ts', 'PlayerStats.evasion'), sourceRef('src/stats.ts', 'dodgeChance')] };
+        formula = { text: 'Dodge chance = evasion / (evasion + 100).', sources: [sourceRef('src/stats.ts', 'dodgeChance')] };
+      }
+      row(key.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), label, character.stats[key], defaults[key], kind, unit, valueSources, [sourceRef('src/stats.ts', `defaultStats.${key}`)], meaning, formula);
+    }
+    row('physical-move-speed', 'Physical move speed', character.moveSpeed, player.moveSpeed, 'world-units', 'world units / s', [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.moveSpeed')], [sourceRef('src/config.ts', 'PLAYER.moveSpeed')], { text: 'The physical speed assigned to the player; it is separate from stats.moveSpeed.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/player.ts', 'Player.moveSpeed')] });
+
+    const signatureName = addCopy(`characters.character.${id}.signatureName`, character.signature.name);
+    const signatureBadge = addCopy(`characters.character.${id}.signatureBadge`, character.signature.badge);
+    const gameApply = sourceRef('src/game.ts', 'Game.applyUpgrade');
+    const repair = sourceRef('src/characters.ts', 'fieldRepairHp');
+    const fraction = sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction');
+    result.set(id, {
+      identity: { registryId: id, modelKey: character.modelKey, registrySources: [registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.id`)], modelSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`), sourceRef('src/models/registry.ts', `VOXEL_MODELS.${character.modelKey}`)] },
+      availability: {
+        registryActive: true,
+        unlockKind: character.unlock.kind,
+        startingProfile: true,
+        summary: sourced(`characters.character.${id}.availability`, 'Active registry content with default unlock kind, and included in the starting unlocked-character profile.', registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`), profileSource),
+        registrySources: [registrySource], unlockSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`)], profileSources: [profileSource],
+      },
+      stats: rows,
+      signature: {
+        name: signatureName,
+        badge: signatureBadge,
+        trigger: sourced(`characters.character.${id}.signature.trigger`, 'After a gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
+        effect: sourced(`characters.character.${id}.signature.effect`, 'Restores 6% of post-upgrade maximum HP, capped at that maximum.', gameApply, repair, fraction),
+        conditions: [
+          sourced(`characters.character.${id}.signature.condition.install-repeat`, 'Covers both the first Core install and repeat Core upgrades.', gameApply),
+          sourced(`characters.character.${id}.signature.condition.chaos`, 'Chaos qualifies because it increments coreLevels["chaos"] after applying its selected stat.', gameApply, sourceRef('src/upgrades.ts', 'makeChaosCard')),
+          sourced(`characters.character.${id}.signature.condition.recording`, 'A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.', gameApply, sourceRef('src/upgrades.ts', 'rollUpgradeChoices.RECORDING')),
+          sourced(`characters.character.${id}.signature.condition.excluded`, 'Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
+        ],
+        formula: sourced(`characters.character.${id}.signature.formula`, 'new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.06)', gameApply, repair, fraction),
+        edgeNotes: [
+          sourced(`characters.character.${id}.signature.edge.max-hp-first`, 'A Max HP Core applies first, so Field Repair uses the new maximum HP.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+          sourced(`characters.character.${id}.signature.edge.no-rounding`, 'There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.', repair),
+          sourced(`characters.character.${id}.signature.edge.replay`, 'Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.', sourceRef('src/game.ts', 'Game.runBossLab'), sourceRef('src/upgrades.ts', 'replayCoresOntoStats'), repair),
+        ],
+        repairFraction: balance.fieldEngineer.fieldRepairFraction,
+        timing: 'post-upgrade', cap: 'max-hp', rounding: 'none', sources: [gameApply, repair, fraction],
+      },
+      tradeoff: sourced(`characters.character.${id}.tradeoff`, character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.damage'), sourceRef('src/stats.ts', 'defaultStats.damage')),
+      recommendation: {
+        weaponId: character.recommendedWeapon,
+        weaponName: { copyId: copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name') },
+        guidance: sourced(`characters.character.${id}.recommendation`, 'Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.', sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions'), sourceRef('src/upgrades.ts', 'rollUpgradeChoices')),
+        labelOnly: true, altersDraftPool: false,
+        sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions')],
+      },
+    });
+  }
+  return result;
 }
 
 function projectVariant(variant, includeTranslations = true) {
@@ -1023,6 +1242,7 @@ function projectVariant(variant, includeTranslations = true) {
   const entries = [];
   const english = {};
   const cores = projectCoreDetails(source, variant, english);
+  const characterDetails = projectCharacterDetails(source, variant, characters, weapons, english);
   const modTiers = projectModTierManifest(variant, mods, modTierColors);
   const assetInventory = new Map();
   const add = (item) => {
@@ -1101,44 +1321,15 @@ function projectVariant(variant, includeTranslations = true) {
     const entryId = `character.${id}`;
     const assets = character.portrait ? [character.portrait] : [];
     for (const asset of assets) registerAsset(entryId, asset, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.portrait`));
-    const characterCopyFact = (field, value, source, existingCopyId) => {
-      if (typeof value !== 'string' || value.trim() === '') {
-        fail(`VARIANT=${variant} ENTRY=${entryId} FACT=${field} ACTION=Provide a source string before projecting bilingual character copy.`);
-      }
-      const valueCopyId = existingCopyId ?? copyId('characters', entryId, field);
-      if (existingCopyId) {
-        if (typeof english[valueCopyId] !== 'string') {
-          fail(`VARIANT=${variant} COPY_ID=${valueCopyId} ACTION=Resolve the recommended weapon through the selected active weapon catalog.`);
-        }
-      } else {
-        if (english[valueCopyId] && english[valueCopyId] !== value) {
-          fail(`VARIANT=${variant} COPY_ID=${valueCopyId} ACTION=Keep one canonical English value for each public copy ID.`);
-        }
-        english[valueCopyId] = value;
-      }
-      return fact(field, { copyId: valueCopyId }, source);
-    };
-    const recommendedWeaponCopyId = copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name');
-    if (typeof english[recommendedWeaponCopyId] !== 'string') {
-      fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Project the recommended weapon from the selected active weapon catalog before projecting character facts.`);
-    }
+    const detail = characterDetails.get(id);
+    if (!detail) fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Project typed Character comparison details.`);
     add(makeEntry({
       id: entryId,
       category: 'characters',
       name: character.name,
       description: character.shortDescription,
-      facts: [
-        fact('maxHp', character.maxHp, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`)),
-        fact('moveSpeed', character.moveSpeed, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`)),
-        fact('modelKey', character.modelKey, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`)),
-        fact('stats', character.stats, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats`)),
-        characterCopyFact('signatureName', character.signature?.name, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)),
-        characterCopyFact('signatureDescription', character.signature?.description, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.description`)),
-        characterCopyFact('signatureBadge', character.signature?.badge, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.badge`)),
-        characterCopyFact('tradeoff', character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`)),
-        characterCopyFact('recommendedWeapon', character.recommendedWeapon, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), recommendedWeaponCopyId),
-        fact('unlock', character.unlock, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`)),
-      ],
+      facts: [fact('modelKey', character.modelKey, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`))],
+      character: detail,
       visual: visualFor(variant, entryId, assets),
       source: sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}`),
     }));

@@ -84,6 +84,21 @@ Mod card and table catalogues sort Gray â†’ Green â†’ Blue â†’ Pu
 - Character facts `signatureName`, `signatureDescription`, `signatureBadge`, `tradeoff`, and `recommendedWeapon` are copy-value objects. The first four use stable `characters.<entryId>.<field>` IDs; the recommended weapon resolves the existing `weapons.weapon.<weaponId>.name` ID. Both locale catalogs must resolve these IDs, Spanish may not duplicate the English source text, and numeric tokens remain unchanged.
 - Every generated fact carries its source file and symbol. A field that cannot be statically projected is rejected rather than inferred.
 - `tools/validate-content.mjs` verifies bilingual copy, localized character-fact copy values, character-completeness fields, raw-damage provenance/derivation, explicit Enemy/Boss model-key usage provenance, inventory origin/SHA-256, declared entry usage, and variant isolation.
+
+## Typed Character projection
+
+| Public field | Canonical source | Projection rule |
+|---|---|---|
+| Ordered stat rows | `src/stats.ts`: `PlayerStats`, `defaultStats()`; `src/characters.ts`: `CHARACTER_REGISTRY[id].stats` | Derive the exact stat-key order from source. Prepend physical Max HP and append physical move speed. Store raw value, baseline, delta, semantic/unit, and separate source arrays. |
+| Physical defaults | `src/config.ts`: `PLAYER.maxHp`, `PLAYER.moveSpeed` | Baselines for the two physical rows; never conflate physical move speed with the stats multiplier. |
+| Character balance | `src/config.ts`: `CHARACTER_BALANCE.fieldEngineer` | Resolve registry-backed overrides and the `0.06` repair fraction without executing a module. |
+| Availability | `CHARACTER_REGISTRY`, `CHARACTER_REGISTRY[id].unlock`, `PROFILE.unlockedCharacters` | Publish registry activity, unlock kind, and starting-profile membership as three distinct source-backed claims. |
+| Recommendation | `CHARACTER_REGISTRY[id].recommendedWeapon`, `labelWeaponOptions`, active weapon catalogue | The weapon must be active. Publish label-only guidance and explicitly exclude pool, order, weight, and loadout effects. |
+| Field Repair trigger | `src/game.ts`: `Game.applyUpgrade`; `src/upgrades.ts`: `makeChaosCard` | Require the recognized post-`card.apply` comparison where a Core increases its own recorded level. |
+| Field Repair effect | `src/characters.ts`: `fieldRepairHp`; `CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction` | `min(post-upgrade maxHp, hp + post-upgrade maxHp × 0.06)`, with no rounding, minimum, or overheal. |
+| Non-gameplay edges | `Game` Boss Lab/replay call site; `replayCoresOntoStats` | Repair is not invoked by replay/rebuild/Boss Lab; a later explicit HP top-up is documented separately. |
+
+Character synchronization is fail-closed: the active registry/default/profile set, model/portrait, complete stat-key set, values, unlock membership, active recommendation, and recognized repair AST/call-site fragments must all match. Unsupported syntax or drift stops synchronization rather than publishing an inferred partial record. Generated Character claims use `SourcedCopy` or explicit `SourceRef[]`; dense legacy `stats`/`unlock` facts are forbidden.
 - The sync stages all generated files before publishing them to `public/`; a missing selected-variant asset aborts the run with its variant, stable entry ID, source path, and corrective action. On Windows it copies a finalized staged asset directory into the public variant directory instead of renaming it, which avoids interrupting an active Vite watcher while preserving the staged content boundary.
 
 ## Manual refresh sequence

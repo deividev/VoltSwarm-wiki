@@ -60,6 +60,26 @@ const labels: Record<Locale, Record<string, string>> = {
     'core.formula': 'Formula',
     'core.edges': 'Edge notes',
     'core.unavailable': 'Not offered',
+    'character.overview': 'Chassis overview',
+    'character.stats': 'Complete base-stat comparison',
+    'character.signature': 'Signature',
+    'character.trigger': 'Trigger',
+    'character.effect': 'Effect',
+    'character.conditions': 'Conditions',
+    'character.edges': 'Edge notes',
+    'character.tradeoff': 'Tradeoff and recommendation',
+    'character.availability': 'Availability',
+    'character.model': 'Identity and model',
+    'character.value': 'Character value',
+    'character.baseline': 'Baseline',
+    'character.delta': 'Delta',
+    'character.meaning': 'Meaning / formula',
+    'character.maxHp': 'Max HP',
+    'character.damage': 'Damage',
+    'character.armor': 'Armor',
+    'character.moveSpeed': 'Move speed',
+    'character.recommended': 'Recommended weapon',
+    'character.availabilityColumn': 'Availability',
     'badge.provisional': 'Provisional',
     'error.title': 'Selected content is unavailable',
     'error.copy': 'This variant could not be loaded or did not pass its static manifest checks. No content from another variant is shown.',
@@ -111,6 +131,26 @@ const labels: Record<Locale, Record<string, string>> = {
     'core.formula': 'Fórmula',
     'core.edges': 'Notas y casos límite',
     'core.unavailable': 'No se ofrece',
+    'character.overview': 'Resumen del chasis',
+    'character.stats': 'Comparación completa de estadísticas base',
+    'character.signature': 'Habilidad distintiva',
+    'character.trigger': 'Activación',
+    'character.effect': 'Efecto',
+    'character.conditions': 'Condiciones',
+    'character.edges': 'Casos límite',
+    'character.tradeoff': 'Compensación y recomendación',
+    'character.availability': 'Disponibilidad',
+    'character.model': 'Identidad y modelo',
+    'character.value': 'Valor del personaje',
+    'character.baseline': 'Valor base',
+    'character.delta': 'Diferencia',
+    'character.meaning': 'Significado / fórmula',
+    'character.maxHp': 'PV máximos',
+    'character.damage': 'Daño',
+    'character.armor': 'Armadura',
+    'character.moveSpeed': 'Velocidad física',
+    'character.recommended': 'Arma recomendada',
+    'character.availabilityColumn': 'Disponibilidad',
     'badge.provisional': 'Provisional',
     'error.title': 'El contenido seleccionado no está disponible',
     'error.copy': 'Esta variante no se pudo cargar o no superó las comprobaciones de su manifiesto estático. No se muestra contenido de otra variante.',
@@ -416,6 +456,49 @@ function coreDetail(content: LoadedContent, locale: Locale, entry: WikiEntry): s
   return `<section class="core-detail"><h2>${escapeHtml(text(locale, 'core.tiers'))}</h2><div class="table-wrap core-detail-table-wrap"><table class="core-detail-table"><thead><tr>${core.tiers.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</th>`).join('')}</tr></thead><tbody><tr>${core.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><strong>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</strong>${sourceRefs([...tier.magnitudeSources, ...tier.availabilitySources])}</td>`).join('')}</tr></tbody></table></div><h2>${escapeHtml(text(locale, 'core.mechanics'))}</h2><dl class="core-mechanics">${mechanics.map(([label, item]) => `<div><dt>${escapeHtml(text(locale, label))}</dt><dd>${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}</dd></div>`).join('')}${core.edgeNotes.length ? `<div><dt>${escapeHtml(text(locale, 'core.edges'))}</dt><dd><ul>${core.edgeNotes.map((note) => `<li>${escapeHtml(contentCopy(content, locale, note.copy.copyId))}${sourceRefs(note.sources)}</li>`).join('')}</ul></dd></div>` : ''}</dl></section>`;
 }
 
+function characterRow(entry: WikiEntry, id: string) {
+  return entry.character?.stats.find((row) => row.id === id);
+}
+
+function characterNumber(locale: Locale, row: NonNullable<WikiEntry['character']>['stats'][number], field: 'value' | 'baseline' | 'delta'): string {
+  const raw = row[field];
+  const formatter = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', { maximumFractionDigits: 3, signDisplay: field === 'delta' ? 'always' : 'auto' });
+  if (field === 'delta' && row.display.kind === 'multiplier') return `${formatter.format(raw * 100)}%`;
+  if (row.display.kind === 'chance-fraction' || row.display.kind === 'fraction-percent') return `${formatter.format(raw * 100)}%`;
+  if (row.display.kind === 'percentage-points') return `${formatter.format(raw)}%`;
+  if (row.display.kind === 'multiplier') return `x${formatter.format(raw)}`;
+  return `${formatter.format(raw)}${row.display.unit ? ` ${row.display.unit}` : ''}`;
+}
+
+function sourcedCopy(content: LoadedContent, locale: Locale, item: NonNullable<WikiEntry['character']>['tradeoff']): string {
+  return `${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}`;
+}
+
+function characterCardFacts(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  if (!entry.character) return '';
+  const rows = ['physical-max-hp', 'damage', 'armor', 'physical-move-speed'].map((id) => characterRow(entry, id));
+  const labels = ['character.maxHp', 'character.damage', 'character.armor', 'character.moveSpeed'];
+  return `<div class="character-card-facts">${rows.map((row, index) => row ? `<span><b>${escapeHtml(text(locale, labels[index]))}</b>${escapeHtml(index === 1 ? characterNumber(locale, row, 'delta') : characterNumber(locale, row, 'value'))}</span>` : '').join('')}</div><span class="signature-badge">${escapeHtml(contentCopy(content, locale, entry.character.signature.badge.copyId))}</span>`;
+}
+
+function characterTable(route: Route, content: LoadedContent, entries: WikiEntry[]): string {
+  const cell = (entry: WikiEntry, id: string, field: 'value' | 'delta' = 'value') => {
+    const row = characterRow(entry, id);
+    return row ? escapeHtml(characterNumber(route.locale, row, field)) : '—';
+  };
+  return `<div class="table-wrap character-table-wrap"><table class="character-table"><thead><tr><th>${escapeHtml(text(route.locale, 'nav.characters'))}</th><th>${escapeHtml(text(route.locale, 'character.maxHp'))}</th><th>${escapeHtml(text(route.locale, 'character.damage'))}</th><th>${escapeHtml(text(route.locale, 'character.armor'))}</th><th>${escapeHtml(text(route.locale, 'character.moveSpeed'))}</th><th>${escapeHtml(text(route.locale, 'character.signature'))}</th><th>${escapeHtml(text(route.locale, 'character.recommended'))}</th><th>${escapeHtml(text(route.locale, 'character.availabilityColumn'))}</th></tr></thead><tbody>${entries.map((entry) => `<tr><td data-label="${escapeHtml(text(route.locale, 'nav.characters'))}"><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a></td><td data-label="${escapeHtml(text(route.locale, 'character.maxHp'))}">${cell(entry, 'physical-max-hp')}</td><td data-label="${escapeHtml(text(route.locale, 'character.damage'))}">${cell(entry, 'damage', 'delta')}</td><td data-label="${escapeHtml(text(route.locale, 'character.armor'))}">${cell(entry, 'armor')}</td><td data-label="${escapeHtml(text(route.locale, 'character.moveSpeed'))}">${cell(entry, 'physical-move-speed')}</td><td data-label="${escapeHtml(text(route.locale, 'character.signature'))}">${entry.character ? escapeHtml(contentCopy(content, route.locale, entry.character.signature.name.copyId)) : '—'}</td><td data-label="${escapeHtml(text(route.locale, 'character.recommended'))}">${entry.character ? escapeHtml(contentCopy(content, route.locale, entry.character.recommendation.weaponName.copyId)) : '—'}</td><td data-label="${escapeHtml(text(route.locale, 'character.availabilityColumn'))}">${entry.character ? escapeHtml(contentCopy(content, route.locale, entry.character.availability.summary.copy.copyId)) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function characterDetail(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  const character = entry.character;
+  if (!character) return '';
+  const stats = character.stats.map((row) => {
+    const explanation = [row.meaning ? sourcedCopy(content, locale, row.meaning) : '', row.formula ? sourcedCopy(content, locale, row.formula) : ''].filter(Boolean).join('<br>');
+    return `<tr><th scope="row">${escapeHtml(contentCopy(content, locale, row.label.copyId))}${sourceRefs(row.valueSources)}</th><td data-label="${escapeHtml(text(locale, 'character.value'))}">${escapeHtml(characterNumber(locale, row, 'value'))}</td><td data-label="${escapeHtml(text(locale, 'character.baseline'))}">${escapeHtml(characterNumber(locale, row, 'baseline'))}${sourceRefs(row.baselineSources)}</td><td data-label="${escapeHtml(text(locale, 'character.delta'))}">${escapeHtml(characterNumber(locale, row, 'delta'))}</td><td data-label="${escapeHtml(text(locale, 'character.meaning'))}">${explanation || '—'}</td></tr>`;
+  }).join('');
+  return `<section class="character-detail"><h2>${escapeHtml(text(locale, 'character.overview'))}</h2><div class="character-overview"><span class="signature-badge">${escapeHtml(contentCopy(content, locale, character.signature.badge.copyId))}</span><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><h2>${escapeHtml(text(locale, 'character.stats'))}</h2><div class="table-wrap character-stat-table-wrap"><table class="character-stat-table"><thead><tr><th>${escapeHtml(text(locale, 'table.entry'))}</th><th>${escapeHtml(text(locale, 'character.value'))}</th><th>${escapeHtml(text(locale, 'character.baseline'))}</th><th>${escapeHtml(text(locale, 'character.delta'))}</th><th>${escapeHtml(text(locale, 'character.meaning'))}</th></tr></thead><tbody>${stats}</tbody></table></div><h2>${escapeHtml(text(locale, 'character.signature'))}: ${escapeHtml(contentCopy(content, locale, character.signature.name.copyId))}</h2><dl class="character-mechanics"><div><dt>${escapeHtml(text(locale, 'character.trigger'))}</dt><dd>${sourcedCopy(content, locale, character.signature.trigger)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.effect'))}</dt><dd>${sourcedCopy(content, locale, character.signature.effect)}<p class="formula-callout">${sourcedCopy(content, locale, character.signature.formula)}</p></dd></div><div><dt>${escapeHtml(text(locale, 'character.conditions'))}</dt><dd><ul>${character.signature.conditions.map((item) => `<li>${sourcedCopy(content, locale, item)}</li>`).join('')}</ul></dd></div><div><dt>${escapeHtml(text(locale, 'character.edges'))}</dt><dd><ul>${character.signature.edgeNotes.map((item) => `<li>${sourcedCopy(content, locale, item)}</li>`).join('')}</ul></dd></div></dl><h2>${escapeHtml(text(locale, 'character.tradeoff'))}</h2><div class="character-split"><div><h3>${escapeHtml(text(locale, 'character.tradeoff'))}</h3><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><div><h3>${escapeHtml(text(locale, 'character.recommended'))}: ${escapeHtml(contentCopy(content, locale, character.recommendation.weaponName.copyId))}</h3><p>${sourcedCopy(content, locale, character.recommendation.guidance)}</p></div></div><h2>${escapeHtml(text(locale, 'character.availability'))}</h2><p>${sourcedCopy(content, locale, character.availability.summary)}</p>${sourceRefs([...character.availability.registrySources, ...character.availability.unlockSources, ...character.availability.profileSources])}<h2>${escapeHtml(text(locale, 'character.model'))}</h2><dl class="fact-list"><div><dt>ID</dt><dd><code>${escapeHtml(character.identity.registryId)}</code>${sourceRefs(character.identity.registrySources)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.model'))}</dt><dd><code>${escapeHtml(character.identity.modelKey)}</code>${sourceRefs(character.identity.modelSources)}</dd></div></dl></section>`;
+}
+
 function chrome(route: Route, content: LoadedContent): string {
   const { manifest } = content;
   const categoryLinks = categoryIds.map((category) => {
@@ -446,10 +529,12 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const modTier = modTierPresentation(content, entry);
-  const concise = entry.core
+  const concise = entry.character
+    ? characterCardFacts(content, route.locale, entry)
+    : entry.core
     ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
     : `<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatValue(content, item.value, route.locale))}`).join(' · ')}</span>`;
-  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
 }
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
@@ -476,7 +561,7 @@ function cataloguePage(route: Route, content: LoadedContent, category: CategoryI
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
   const body = route.view === 'table'
-    ? (category === 'cores' ? coreTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+    ? (category === 'cores' ? coreTable(route, content, entries) : category === 'characters' ? characterTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
     : `<div class="entry-grid">${cards || `<p class="empty-state">${escapeHtml(text(route.locale, 'empty.category'))}</p>`}</div>`;
   return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${body}</main>`;
 }
@@ -486,7 +571,7 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
   const modTier = modTierPresentation(content, entry);
-  const details = entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section>`;
+  const details = entry.character ? characterDetail(content, route.locale, entry) : entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatValue(content, item.value, route.locale))}</dd></div>`).join('')}</dl></section>`;
   return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
 }
 
@@ -502,7 +587,13 @@ function bindSearch(route: Route, content: LoadedContent): void {
     }
     const matches = content.manifest.entries.filter((entry) => {
       const nestedCopy = [...collectCopyIds(entry)].map((copyId) => contentCopy(content, route.locale, copyId));
-      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category), ...nestedCopy].join(' ').toLocaleLowerCase(route.locale);
+      const characterValues = entry.character?.stats.flatMap((row) => [
+        contentCopy(content, route.locale, row.label.copyId),
+        characterNumber(route.locale, row, 'value'),
+        characterNumber(route.locale, row, 'baseline'),
+        characterNumber(route.locale, row, 'delta'),
+      ]) ?? [];
+      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category), ...nestedCopy, ...characterValues].join(' ').toLocaleLowerCase(route.locale);
       return haystack.includes(query);
     });
     results.innerHTML = matches.length

@@ -237,43 +237,65 @@ function validateAssetSource(variant, entry, asset) {
 function validateCharacterFacts(entry, manifest, spanish) {
   if (entry.category !== 'characters') return;
   const characterId = entry.id.replace(/^character\./, '');
-  const source = (field) => ({ file: 'src/characters.ts', symbol: `CHARACTER_REGISTRY.${characterId}.${field}` });
-  for (const field of ['maxHp', 'moveSpeed', 'modelKey', 'stats', 'signatureName', 'signatureDescription', 'signatureBadge', 'tradeoff', 'recommendedWeapon', 'unlock']) {
-    const sourceField = {
-      signatureName: 'signature.name',
-      signatureDescription: 'signature.description',
-      signatureBadge: 'signature.badge',
-    }[field] ?? field;
-    assertFact(entry, field, source(sourceField));
+  if (characterId !== 'field-engineer') fail(`${entry.id}: active Character set must be exactly field-engineer.`);
+  if (entry.facts.length !== 1) fail(`${entry.id}: dense legacy stats/unlock facts must not duplicate typed Character details.`);
+  assertFact(entry, 'modelKey', { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.field-engineer.modelKey' });
+  const detail = entry.character;
+  if (!detail || detail.identity?.registryId !== characterId || detail.identity?.modelKey !== 'field-engineer') fail(`${entry.id}: missing canonical typed identity/model projection.`);
+  if (!hasSources(detail.identity.registrySources) || !hasSources(detail.identity.modelSources)) fail(`${entry.id}: identity and model claims require source arrays.`);
+  if (detail.availability?.registryActive !== true || detail.availability?.unlockKind !== 'default' || detail.availability?.startingProfile !== true) fail(`${entry.id}: registry activity, default unlock kind, and starting-profile membership must remain distinct and exact.`);
+  for (const [field, sources] of [['registrySources', detail.availability.registrySources], ['unlockSources', detail.availability.unlockSources], ['profileSources', detail.availability.profileSources]]) {
+    if (!hasSources(sources)) fail(`${entry.id}:availability.${field}: missing exact source array.`);
   }
-  if (typeof assertFact(entry, 'stats').value !== 'object' || Array.isArray(assertFact(entry, 'stats').value)) {
-    fail(`${entry.id}: character stats must remain the canonical structured registry value.`);
+  validateSourcedCopy(manifest.variant, entry, 'availability.summary', detail.availability.summary, manifest, spanish);
+
+  const expectedRows = [
+    ['physical-max-hp', 110, 100, 'flat', 'HP'],
+    ['damage', .95, 1, 'multiplier', 'x'], ['attack-speed', 1, 1, 'multiplier', 'x'],
+    ['crit-chance', .05, .05, 'chance-fraction', '%'], ['crit-damage', .5, .5, 'fraction-percent', '% bonus'],
+    ['move-speed', 1, 1, 'multiplier', 'x'], ['attack-range', 1, 1, 'multiplier', 'x'],
+    ['pickup-range', 4.5, 4.5, 'world-units', 'world units'], ['projectile-count', 0, 0, 'flat', 'projectiles'],
+    ['projectile-speed', 1, 1, 'multiplier', 'x'], ['area', 1, 1, 'multiplier', 'x'],
+    ['armor', .05, 0, 'rating', 'rating'], ['regen', 0, 0, 'hp-per-tick', 'HP / 5 s tick'],
+    ['luck', 0, 0, 'rating', 'rarity-weight rating'], ['cursed-difficulty', 0, 0, 'fraction-percent', '%'],
+    ['xp-gain', 1, 1, 'multiplier', 'x'], ['evasion', 0, 0, 'rating', 'points'],
+    ['thorns', 0, 0, 'flat', 'contact damage'], ['lifesteal', 0, 0, 'percentage-points', '%'],
+    ['duration', 1, 1, 'multiplier', 'x'], ['physical-move-speed', 11, 11, 'world-units', 'world units / s'],
+  ];
+  if (!Array.isArray(detail.stats) || detail.stats.length !== expectedRows.length || detail.stats.map((row) => row.id).join('|') !== expectedRows.map(([id]) => id).join('|')) {
+    fail(`${entry.id}: Character comparison rows must preserve the exact physical/defaultStats order (${expectedRows.length} rows).`);
   }
-  if (typeof assertFact(entry, 'unlock').value !== 'object' || Array.isArray(assertFact(entry, 'unlock').value)) {
-    fail(`${entry.id}: character unlock must remain the canonical structured registry value.`);
-  }
-  for (const field of ['signatureName', 'signatureDescription', 'signatureBadge', 'tradeoff', 'recommendedWeapon']) {
-    const value = assertFact(entry, field).value;
-    if (!isCopyValue(value)) fail(`${entry.id}:${field}: localized character text must use a stable copy ID, not a rendered source string.`);
-    const copyId = value.copyId;
-    const expectedCopyId = field === 'recommendedWeapon'
-      ? /^weapons\.weapon\.[a-z0-9-]+\.name$/
-      : `characters.${entry.id}.${field}`;
-    if (typeof expectedCopyId === 'string' ? copyId !== expectedCopyId : !expectedCopyId.test(copyId)) {
-      fail(`${entry.id}:${field}: copy ID does not identify the canonical bilingual source value.`);
-    }
-    const english = manifest.copy?.en?.[copyId];
-    const spanishValue = spanish.copy?.[copyId];
-    if (typeof english !== 'string' || typeof spanishValue !== 'string' || spanishValue.trim() === '') {
-      fail(`${entry.id}:${field}: copy ID '${copyId}' is unresolved in an active locale catalog.`);
-    }
-    if (english.trim() === spanishValue.trim()) {
-      fail(`${entry.id}:${field}: Spanish character facts must not render the English source string verbatim.`);
-    }
-    if (JSON.stringify(numericTokens(english)) !== JSON.stringify(numericTokens(spanishValue))) {
-      fail(`${entry.id}:${field}: localized character copy must preserve all source numbers exactly.`);
-    }
-  }
+  const sourceFiles = new Set(['src/characters.ts', 'src/config.ts', 'src/stats.ts', 'src/player.ts', 'src/upgrades.ts']);
+  detail.stats.forEach((row, index) => {
+    const [id, value, baseline, kind, unit] = expectedRows[index];
+    if (row.id !== id || row.value !== value || row.baseline !== baseline || Math.abs(row.delta - (row.value - row.baseline)) > 1e-12 || !Number.isFinite(row.value) || !Number.isFinite(row.baseline) || !Number.isFinite(row.delta)) fail(`${entry.id}:${id}: invalid value, baseline, or delta arithmetic.`);
+    if (row.display?.kind !== kind || row.display?.unit !== unit) fail(`${entry.id}:${id}: incorrect semantic kind or unit.`);
+    if (!isCopyValue(row.label) || !hasSources(row.valueSources) || !hasSources(row.baselineSources)) fail(`${entry.id}:${id}: stat label and value/baseline source arrays are required.`);
+    for (const source of [...row.valueSources, ...row.baselineSources]) if (!sourceFiles.has(source.file)) fail(`${entry.id}:${id}: source '${source.file}' is outside the Character stat allowlist.`);
+    if (row.meaning) validateSourcedCopy(manifest.variant, entry, `stats.${id}.meaning`, row.meaning, manifest, spanish);
+    if (row.formula) validateSourcedCopy(manifest.variant, entry, `stats.${id}.formula`, row.formula, manifest, spanish);
+  });
+  const armor = detail.stats.find((row) => row.id === 'armor');
+  if (!armor?.meaning || !armor?.formula || /5% damage reduction/i.test(manifest.copy.en[armor.meaning.copy.copyId] ?? '')) fail(`${entry.id}: armor .05 must remain a rating with its diminishing-returns formula, never a 5% reduction claim.`);
+  if (!detail.stats.find((row) => row.id === 'move-speed')?.meaning || !detail.stats.find((row) => row.id === 'physical-move-speed')?.meaning) fail(`${entry.id}: stats.moveSpeed multiplier and physical move speed require explicit distinct meanings.`);
+
+  const signature = detail.signature;
+  if (!isCopyValue(signature?.name) || !isCopyValue(signature?.badge) || signature.repairFraction !== .06 || signature.timing !== 'post-upgrade' || signature.cap !== 'max-hp' || signature.rounding !== 'none' || !hasSources(signature.sources)) fail(`${entry.id}: Field Repair fraction/order/cap/rounding projection is invalid.`);
+  validateSourcedCopy(manifest.variant, entry, 'signature.trigger', signature.trigger, manifest, spanish);
+  validateSourcedCopy(manifest.variant, entry, 'signature.effect', signature.effect, manifest, spanish);
+  validateSourcedCopy(manifest.variant, entry, 'signature.formula', signature.formula, manifest, spanish);
+  if (!Array.isArray(signature.conditions) || signature.conditions.length !== 4 || !Array.isArray(signature.edgeNotes) || signature.edgeNotes.length !== 3) fail(`${entry.id}: Field Repair must publish the recognized trigger conditions and runtime edges.`);
+  signature.conditions.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.conditions[${index}]`, item, manifest, spanish));
+  signature.edgeNotes.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.edgeNotes[${index}]`, item, manifest, spanish));
+  const signatureText = [signature.trigger, signature.effect, signature.formula, ...signature.conditions, ...signature.edgeNotes].map((item) => manifest.copy.en[item.copy.copyId]).join(' ');
+  for (const fragment of ['increases its own recorded Core level', 'first Core install', 'Chaos', 'recording-forced', 'Weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'no rounding, minimum heal, or overheal', 'Boss Lab']) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
+
+  validateSourcedCopy(manifest.variant, entry, 'tradeoff', detail.tradeoff, manifest, spanish);
+  const recommendation = detail.recommendation;
+  if (recommendation?.weaponId !== 'bolt' || recommendation?.weaponName?.copyId !== 'weapons.weapon.bolt.name' || recommendation?.labelOnly !== true || recommendation?.altersDraftPool !== false || !hasSources(recommendation.sources)) fail(`${entry.id}: recommended weapon must be active Bolt Cannon with label-only semantics.`);
+  validateSourcedCopy(manifest.variant, entry, 'recommendation.guidance', recommendation.guidance, manifest, spanish);
+  const recommendationText = manifest.copy.en[recommendation.guidance.copy.copyId];
+  if (!recommendationText.includes('label-only') || !recommendationText.includes('not a full loadout') || !recommendationText.includes('does not add, remove, reorder, or reweight')) fail(`${entry.id}: recommendation scope must explicitly exclude draft-pool and full-loadout semantics.`);
 }
 
 function validateCombatFacts(entry) {
@@ -358,6 +380,9 @@ function validateModTierData(variant, manifest) {
 function validateVariant(variant) {
   const manifest = readJson(join(root, 'public', 'content', `${variant}.json`));
   const spanish = readJson(join(root, 'public', 'content', `${variant}.es.json`));
+  for (const [copyId, value] of Object.entries(spanish.copy ?? {})) {
+    if (typeof value !== 'string' || value.includes('?')) fail(`${variant}:${copyId}: Spanish copy contains a literal '?' corruption marker; write valid Unicode accents instead.`);
+  }
   if (manifest.schemaVersion !== 1 || manifest.variant !== variant || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) fail(`${variant}: invalid manifest identity or exact source version.`);
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
   validateModTierData(variant, manifest);
@@ -424,6 +449,8 @@ function validateVariant(variant) {
   if (actualCoreIds.length !== 20 || actualCoreIds.join('|') !== [...coreIds].sort().join('|')) {
     fail(`${variant}: active Core set must be exactly the 20 ids in PROFILE.unlockedCores ∪ CORE_QUEUE.`);
   }
+  const actualCharacterIds = (manifest.entries ?? []).filter((entry) => entry.category === 'characters').map((entry) => entry.id.replace(/^character\./, ''));
+  if (actualCharacterIds.join('|') !== 'field-engineer') fail(`${variant}: active Character set must be exactly field-engineer.`);
   return manifest;
 }
 

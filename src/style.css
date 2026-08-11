@@ -78,3 +78,46 @@ main { padding: clamp(2rem, 5vw, 5rem) 0; } .hero { display: grid; grid-template
   .core-detail-table td { margin-bottom: .35rem; border: 1px solid #344853; }
   .core-mechanics > div { grid-template-columns: 1fr; gap: .35rem; }
 }
+
+.entry-card--character { grid-template-columns: minmax(8rem, .72fr) minmax(0, 1.28fr); }
+.entry-card--character .entry-card__body { min-width: 0; }
+.character-card-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: .8rem 0; }
+.character-card-facts span { display: grid; gap: .12rem; padding: .42rem .5rem; border-left: 2px solid #00dff6; background: rgba(0,223,246,.055); color: #eef9fb; font-family: monospace; font-size: .72rem; }
+.character-card-facts b { color: #83a5af; font-family: Arial, sans-serif; font-size: .56rem; letter-spacing: .06em; text-transform: uppercase; }
+.signature-badge { display: inline-block; border: 1px solid #f7b500; padding: .35rem .5rem; background: rgba(247,181,0,.08); color: #ffd36a; font-size: .64rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+.character-table { min-width: 82rem; table-layout: fixed; }
+.character-table th:first-child { width: 12rem; }
+.character-table th:last-child { width: 23rem; }
+.character-table td { font-size: .76rem; line-height: 1.45; }
+.character-overview { display: flex; align-items: start; gap: 1rem; padding: 1rem; border: 1px solid #344853; background: linear-gradient(100deg, rgba(0,223,246,.07), transparent); }
+.character-overview p { margin: 0; color: #d7e2e6; line-height: 1.55; }
+.character-stat-table { min-width: 74rem; table-layout: fixed; }
+.character-stat-table th:first-child { width: 17rem; }
+.character-stat-table th:last-child { width: 27rem; }
+.character-stat-table tbody th { padding: 1rem; border-top: 1px solid #2e414a; color: #e8f5f7; font-size: .82rem; text-align: left; }
+.character-stat-table td { font-family: monospace; font-size: .76rem; }
+.character-stat-table td:last-child { font-family: Arial, sans-serif; line-height: 1.5; }
+.character-mechanics { margin: 0; border-top: 1px solid #344853; }
+.character-mechanics > div { display: grid; grid-template-columns: minmax(9rem, .26fr) 1fr; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid #344853; }
+.character-mechanics dt { color: #81ddea; font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.character-mechanics dd { margin: 0; color: #d7e2e6; line-height: 1.55; }
+.character-mechanics ul { margin: 0; padding-left: 1.15rem; }
+.character-mechanics li + li { margin-top: .8rem; }
+.formula-callout { margin: .8rem 0 0; padding: .75rem; border-left: 2px solid #f7b500; background: rgba(247,181,0,.06); color: #f5dfa8; font-family: monospace; }
+.character-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.character-split > div { padding: 1rem; border: 1px solid #344853; background: rgba(10,20,26,.62); }
+.character-split h3 { color: #81ddea; font-size: 1rem; text-transform: uppercase; }
+.character-split p { margin: 0; color: #d0dde1; line-height: 1.55; }
+
+@media (max-width: 760px) {
+  .entry-card--character { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .character-overview, .character-split { display: grid; grid-template-columns: 1fr; }
+  .character-table-wrap, .character-stat-table-wrap { overflow: visible; border: 0; background: transparent; }
+  .character-table, .character-stat-table { min-width: 0; }
+  .character-table thead, .character-stat-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .character-table tbody, .character-table tr, .character-table td, .character-stat-table tbody, .character-stat-table tr, .character-stat-table td, .character-stat-table tbody th { display: block; width: 100%; }
+  .character-table tr, .character-stat-table tr { margin-bottom: 1rem; border: 1px solid #344853; background: rgba(8,15,20,.75); }
+  .character-table td, .character-stat-table td, .character-stat-table tbody th { padding: .7rem; border-top: 1px solid #2e414a; }
+  .character-table td::before, .character-stat-table td::before { content: attr(data-label); display: block; margin-bottom: .25rem; color: #81ddea; font-size: .62rem; font-family: Arial, sans-serif; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .character-mechanics > div { grid-template-columns: 1fr; gap: .35rem; }
+}

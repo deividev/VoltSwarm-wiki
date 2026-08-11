@@ -3,7 +3,7 @@
   "variant": "full-game",
   "variantLabel": "Full Game",
   "sourceBuildVersion": "git:fc0859cbb954a3a6c8fab4659d1211b54000fbc5",
-  "sourceRef": "codex/map-2",
+  "sourceRef": "fc0859cbb954a3a6c8fab4659d1211b54000fbc5",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -410,118 +410,1060 @@
       },
       "facts": [
         {
-          "key": "maxHp",
-          "value": 110,
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.maxHp"
-          }
-        },
-        {
-          "key": "moveSpeed",
-          "value": 11,
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
-          }
-        },
-        {
           "key": "modelKey",
           "value": "field-engineer",
           "source": {
             "file": "src/characters.ts",
             "symbol": "CHARACTER_REGISTRY.field-engineer.modelKey"
           }
-        },
-        {
-          "key": "stats",
-          "value": {
-            "damage": 0.95,
-            "attackSpeed": 1,
-            "critChance": 0.05,
-            "critDamage": 0.5,
-            "moveSpeed": 1,
-            "attackRange": 1,
-            "pickupRange": 4.5,
-            "projectileCount": 0,
-            "projectileSpeed": 1,
-            "area": 1,
-            "armor": 0.05,
-            "regen": 0,
-            "luck": 0,
-            "cursedDifficulty": 0,
-            "xpGain": 1,
-            "evasion": 0,
-            "thorns": 0,
-            "lifesteal": 0,
-            "duration": 1
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.stats"
-          }
-        },
-        {
-          "key": "signatureName",
-          "value": {
-            "copyId": "characters.character.field-engineer.signatureName"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.name"
-          }
-        },
-        {
-          "key": "signatureDescription",
-          "value": {
-            "copyId": "characters.character.field-engineer.signatureDescription"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.description"
-          }
-        },
-        {
-          "key": "signatureBadge",
-          "value": {
-            "copyId": "characters.character.field-engineer.signatureBadge"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.signature.badge"
-          }
-        },
-        {
-          "key": "tradeoff",
-          "value": {
-            "copyId": "characters.character.field-engineer.tradeoff"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.tradeoff"
-          }
-        },
-        {
-          "key": "recommendedWeapon",
-          "value": {
-            "copyId": "weapons.weapon.bolt.name"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
-          }
-        },
-        {
-          "key": "unlock",
-          "value": {
-            "kind": "default"
-          },
-          "source": {
-            "file": "src/characters.ts",
-            "symbol": "CHARACTER_REGISTRY.field-engineer.unlock"
-          }
         }
       ],
+      "character": {
+        "identity": {
+          "registryId": "field-engineer",
+          "modelKey": "field-engineer",
+          "registrySources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY"
+            },
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.id"
+            }
+          ],
+          "modelSources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.modelKey"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.field-engineer"
+            }
+          ]
+        },
+        "availability": {
+          "registryActive": true,
+          "unlockKind": "default",
+          "startingProfile": true,
+          "summary": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.availability"
+            },
+            "sources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY"
+              },
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.unlock"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "PROFILE.unlockedCharacters"
+              }
+            ]
+          },
+          "registrySources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY"
+            }
+          ],
+          "unlockSources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.unlock"
+            }
+          ],
+          "profileSources": [
+            {
+              "file": "src/config.ts",
+              "symbol": "PROFILE.unlockedCharacters"
+            }
+          ]
+        },
+        "stats": [
+          {
+            "id": "physical-max-hp",
+            "label": {
+              "copyId": "characters.field-engineer.stat.physical-max-hp.label"
+            },
+            "value": 110,
+            "baseline": 100,
+            "delta": 10.0,
+            "display": {
+              "kind": "flat",
+              "unit": "HP"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.maxHp"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.maxHp"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "PLAYER.maxHp"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.physical-max-hp.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "CHARACTER_REGISTRY.field-engineer.maxHp"
+                },
+                {
+                  "file": "src/player.ts",
+                  "symbol": "Player.maxHp"
+                }
+              ]
+            }
+          },
+          {
+            "id": "damage",
+            "label": {
+              "copyId": "characters.field-engineer.stat.damage.label"
+            },
+            "value": 0.95,
+            "baseline": 1,
+            "delta": -0.05,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.damage"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.damage"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.damage"
+              }
+            ]
+          },
+          {
+            "id": "attack-speed",
+            "label": {
+              "copyId": "characters.field-engineer.stat.attack-speed.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.attackSpeed"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.attackSpeed"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.attackSpeed"
+              }
+            ]
+          },
+          {
+            "id": "crit-chance",
+            "label": {
+              "copyId": "characters.field-engineer.stat.crit-chance.label"
+            },
+            "value": 0.05,
+            "baseline": 0.05,
+            "delta": 0.0,
+            "display": {
+              "kind": "chance-fraction",
+              "unit": "%"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.critChance"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.critChance"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.critChance"
+              }
+            ]
+          },
+          {
+            "id": "crit-damage",
+            "label": {
+              "copyId": "characters.field-engineer.stat.crit-damage.label"
+            },
+            "value": 0.5,
+            "baseline": 0.5,
+            "delta": 0.0,
+            "display": {
+              "kind": "fraction-percent",
+              "unit": "% bonus"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.critDamage"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.critDamage"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.critDamage"
+              }
+            ]
+          },
+          {
+            "id": "move-speed",
+            "label": {
+              "copyId": "characters.field-engineer.stat.move-speed.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.moveSpeed"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.moveSpeed"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.moveSpeed"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.move-speed.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "PlayerStats.moveSpeed"
+                },
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
+                }
+              ]
+            }
+          },
+          {
+            "id": "attack-range",
+            "label": {
+              "copyId": "characters.field-engineer.stat.attack-range.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.attackRange"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.attackRange"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.attackRange"
+              }
+            ]
+          },
+          {
+            "id": "pickup-range",
+            "label": {
+              "copyId": "characters.field-engineer.stat.pickup-range.label"
+            },
+            "value": 4.5,
+            "baseline": 4.5,
+            "delta": 0.0,
+            "display": {
+              "kind": "world-units",
+              "unit": "world units"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.pickupRange"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.pickupRange"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.pickupRange"
+              }
+            ]
+          },
+          {
+            "id": "projectile-count",
+            "label": {
+              "copyId": "characters.field-engineer.stat.projectile-count.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "flat",
+              "unit": "projectiles"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.projectileCount"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.projectileCount"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.projectileCount"
+              }
+            ]
+          },
+          {
+            "id": "projectile-speed",
+            "label": {
+              "copyId": "characters.field-engineer.stat.projectile-speed.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.projectileSpeed"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.projectileSpeed"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.projectileSpeed"
+              }
+            ]
+          },
+          {
+            "id": "area",
+            "label": {
+              "copyId": "characters.field-engineer.stat.area.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.area"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.area"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.area"
+              }
+            ]
+          },
+          {
+            "id": "armor",
+            "label": {
+              "copyId": "characters.field-engineer.stat.armor.label"
+            },
+            "value": 0.05,
+            "baseline": 0,
+            "delta": 0.05,
+            "display": {
+              "kind": "rating",
+              "unit": "rating"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.armor"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.armor"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.armor"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.armor.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "PlayerStats.armor"
+                },
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "applyArmor"
+                }
+              ]
+            },
+            "formula": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.armor.formula"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "applyArmor"
+                },
+                {
+                  "file": "src/config.ts",
+                  "symbol": "STAT_RATING_UNITS.armorFullScale"
+                }
+              ]
+            }
+          },
+          {
+            "id": "regen",
+            "label": {
+              "copyId": "characters.field-engineer.stat.regen.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "hp-per-tick",
+              "unit": "HP / 5 s tick"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.regen"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.regen"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.regen"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.regen.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "PlayerStats.regen"
+                },
+                {
+                  "file": "src/config.ts",
+                  "symbol": "PLAYER.regenTickS"
+                }
+              ]
+            }
+          },
+          {
+            "id": "luck",
+            "label": {
+              "copyId": "characters.field-engineer.stat.luck.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "rating",
+              "unit": "rarity-weight rating"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.luck"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.luck"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.luck"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.luck.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "PlayerStats.luck"
+                },
+                {
+                  "file": "src/upgrades.ts",
+                  "symbol": "rollRarity"
+                }
+              ]
+            }
+          },
+          {
+            "id": "cursed-difficulty",
+            "label": {
+              "copyId": "characters.field-engineer.stat.cursed-difficulty.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "fraction-percent",
+              "unit": "%"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.cursedDifficulty"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.cursedDifficulty"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.cursedDifficulty"
+              }
+            ]
+          },
+          {
+            "id": "xp-gain",
+            "label": {
+              "copyId": "characters.field-engineer.stat.xp-gain.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.xpGain"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.xpGain"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.xpGain"
+              }
+            ]
+          },
+          {
+            "id": "evasion",
+            "label": {
+              "copyId": "characters.field-engineer.stat.evasion.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "rating",
+              "unit": "points"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.evasion"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.evasion"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.evasion"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.evasion.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "PlayerStats.evasion"
+                },
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "dodgeChance"
+                }
+              ]
+            },
+            "formula": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.evasion.formula"
+              },
+              "sources": [
+                {
+                  "file": "src/stats.ts",
+                  "symbol": "dodgeChance"
+                }
+              ]
+            }
+          },
+          {
+            "id": "thorns",
+            "label": {
+              "copyId": "characters.field-engineer.stat.thorns.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "flat",
+              "unit": "contact damage"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.thorns"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.thorns"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.thorns"
+              }
+            ]
+          },
+          {
+            "id": "lifesteal",
+            "label": {
+              "copyId": "characters.field-engineer.stat.lifesteal.label"
+            },
+            "value": 0,
+            "baseline": 0,
+            "delta": 0.0,
+            "display": {
+              "kind": "percentage-points",
+              "unit": "%"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.lifesteal"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.lifesteal"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.lifesteal"
+              }
+            ]
+          },
+          {
+            "id": "duration",
+            "label": {
+              "copyId": "characters.field-engineer.stat.duration.label"
+            },
+            "value": 1,
+            "baseline": 1,
+            "delta": 0.0,
+            "display": {
+              "kind": "multiplier",
+              "unit": "x"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.stats.duration"
+              },
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.duration"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/stats.ts",
+                "symbol": "defaultStats.duration"
+              }
+            ]
+          },
+          {
+            "id": "physical-move-speed",
+            "label": {
+              "copyId": "characters.field-engineer.stat.physical-move-speed.label"
+            },
+            "value": 11,
+            "baseline": 11,
+            "delta": 0.0,
+            "display": {
+              "kind": "world-units",
+              "unit": "world units / s"
+            },
+            "valueSources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.moveSpeed"
+              }
+            ],
+            "baselineSources": [
+              {
+                "file": "src/config.ts",
+                "symbol": "PLAYER.moveSpeed"
+              }
+            ],
+            "meaning": {
+              "copy": {
+                "copyId": "characters.field-engineer.stat.physical-move-speed.meaning"
+              },
+              "sources": [
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
+                },
+                {
+                  "file": "src/player.ts",
+                  "symbol": "Player.moveSpeed"
+                }
+              ]
+            }
+          }
+        ],
+        "signature": {
+          "name": {
+            "copyId": "characters.character.field-engineer.signatureName"
+          },
+          "badge": {
+            "copyId": "characters.character.field-engineer.signatureBadge"
+          },
+          "trigger": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.signature.trigger"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.applyUpgrade"
+              }
+            ]
+          },
+          "effect": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.signature.effect"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.applyUpgrade"
+              },
+              {
+                "file": "src/characters.ts",
+                "symbol": "fieldRepairHp"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
+              }
+            ]
+          },
+          "conditions": [
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.condition.install-repeat"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.applyUpgrade"
+                }
+              ]
+            },
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.condition.chaos"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.applyUpgrade"
+                },
+                {
+                  "file": "src/upgrades.ts",
+                  "symbol": "makeChaosCard"
+                }
+              ]
+            },
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.condition.recording"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.applyUpgrade"
+                },
+                {
+                  "file": "src/upgrades.ts",
+                  "symbol": "rollUpgradeChoices.RECORDING"
+                }
+              ]
+            },
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.condition.excluded"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.applyUpgrade"
+                }
+              ]
+            }
+          ],
+          "formula": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.signature.formula"
+            },
+            "sources": [
+              {
+                "file": "src/game.ts",
+                "symbol": "Game.applyUpgrade"
+              },
+              {
+                "file": "src/characters.ts",
+                "symbol": "fieldRepairHp"
+              },
+              {
+                "file": "src/config.ts",
+                "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
+              }
+            ]
+          },
+          "edgeNotes": [
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.edge.max-hp-first"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.applyUpgrade"
+                },
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "fieldRepairHp"
+                },
+                {
+                  "file": "src/upgrades.ts",
+                  "symbol": "STAT_CARDS.max-hp.apply"
+                }
+              ]
+            },
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.edge.no-rounding"
+              },
+              "sources": [
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "fieldRepairHp"
+                }
+              ]
+            },
+            {
+              "copy": {
+                "copyId": "characters.character.field-engineer.signature.edge.replay"
+              },
+              "sources": [
+                {
+                  "file": "src/game.ts",
+                  "symbol": "Game.runBossLab"
+                },
+                {
+                  "file": "src/upgrades.ts",
+                  "symbol": "replayCoresOntoStats"
+                },
+                {
+                  "file": "src/characters.ts",
+                  "symbol": "fieldRepairHp"
+                }
+              ]
+            }
+          ],
+          "repairFraction": 0.06,
+          "timing": "post-upgrade",
+          "cap": "max-hp",
+          "rounding": "none",
+          "sources": [
+            {
+              "file": "src/game.ts",
+              "symbol": "Game.applyUpgrade"
+            },
+            {
+              "file": "src/characters.ts",
+              "symbol": "fieldRepairHp"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
+            }
+          ]
+        },
+        "tradeoff": {
+          "copy": {
+            "copyId": "characters.character.field-engineer.tradeoff"
+          },
+          "sources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.tradeoff"
+            },
+            {
+              "file": "src/config.ts",
+              "symbol": "CHARACTER_BALANCE.fieldEngineer.damage"
+            },
+            {
+              "file": "src/stats.ts",
+              "symbol": "defaultStats.damage"
+            }
+          ]
+        },
+        "recommendation": {
+          "weaponId": "bolt",
+          "weaponName": {
+            "copyId": "weapons.weapon.bolt.name"
+          },
+          "guidance": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.recommendation"
+            },
+            "sources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
+              },
+              {
+                "file": "src/characters.ts",
+                "symbol": "labelWeaponOptions"
+              },
+              {
+                "file": "src/upgrades.ts",
+                "symbol": "rollUpgradeChoices"
+              }
+            ]
+          },
+          "labelOnly": true,
+          "altersDraftPool": false,
+          "sources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
+            },
+            {
+              "file": "src/characters.ts",
+              "symbol": "labelWeaponOptions"
+            }
+          ]
+        }
+      },
       "source": {
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer"
@@ -9477,6 +10419,51 @@
       "cores.core.chaos.consumers": "Whichever eligible stat card is selected; all eligible candidates are sampled with equal array-index probability.",
       "cores.core.chaos.formula": "Selected magnitude = chosen stat card magnitudes[rolled rarity index].",
       "cores.core.chaos.edge.1": "The internal Chaos selection does not filter candidates by profile unlock state; do not treat this as a locked-profile filter.",
+      "characters.field-engineer.stat.physical-max-hp.label": "Max HP",
+      "characters.field-engineer.stat.physical-max-hp.meaning": "The physical health cap on the player object.",
+      "characters.field-engineer.stat.damage.label": "Damage",
+      "characters.field-engineer.stat.attack-speed.label": "Attack speed",
+      "characters.field-engineer.stat.crit-chance.label": "Critical chance",
+      "characters.field-engineer.stat.crit-damage.label": "Critical damage bonus",
+      "characters.field-engineer.stat.move-speed.label": "Move speed multiplier",
+      "characters.field-engineer.stat.move-speed.meaning": "This is the stats move-speed multiplier; it is separate from the physical movement speed.",
+      "characters.field-engineer.stat.attack-range.label": "Attack range",
+      "characters.field-engineer.stat.pickup-range.label": "Pickup range",
+      "characters.field-engineer.stat.projectile-count.label": "Projectile count",
+      "characters.field-engineer.stat.projectile-speed.label": "Projectile speed",
+      "characters.field-engineer.stat.area.label": "Area size",
+      "characters.field-engineer.stat.armor.label": "Armor",
+      "characters.field-engineer.stat.armor.meaning": "Armor is a rating, not a direct damage-reduction percentage.",
+      "characters.field-engineer.stat.armor.formula": "Damage reduction fraction = armor / (armor + 1); incoming damage is then rounded with a minimum of 1.",
+      "characters.field-engineer.stat.regen.label": "Regeneration",
+      "characters.field-engineer.stat.regen.meaning": "HP healed on each 5-second regeneration tick.",
+      "characters.field-engineer.stat.luck.label": "Luck",
+      "characters.field-engineer.stat.luck.meaning": "Luck shifts Core rarity weights; it is not a direct drop-chance percentage.",
+      "characters.field-engineer.stat.cursed-difficulty.label": "Cursed difficulty",
+      "characters.field-engineer.stat.xp-gain.label": "XP gain",
+      "characters.field-engineer.stat.evasion.label": "Evasion",
+      "characters.field-engineer.stat.evasion.meaning": "Evasion is a points rating with diminishing returns.",
+      "characters.field-engineer.stat.evasion.formula": "Dodge chance = evasion / (evasion + 100).",
+      "characters.field-engineer.stat.thorns.label": "Thorns",
+      "characters.field-engineer.stat.lifesteal.label": "Lifesteal chance",
+      "characters.field-engineer.stat.duration.label": "Effect duration",
+      "characters.field-engineer.stat.physical-move-speed.label": "Physical move speed",
+      "characters.field-engineer.stat.physical-move-speed.meaning": "The physical speed assigned to the player; it is separate from stats.moveSpeed.",
+      "characters.character.field-engineer.signatureName": "Field Repair",
+      "characters.character.field-engineer.signatureBadge": "6% MAX HP / CORE UPGRADE",
+      "characters.character.field-engineer.availability": "Active registry content with default unlock kind, and included in the starting unlocked-character profile.",
+      "characters.character.field-engineer.signature.trigger": "After a gameplay Core draft card applies and increases its own recorded Core level.",
+      "characters.character.field-engineer.signature.effect": "Restores 6% of post-upgrade maximum HP, capped at that maximum.",
+      "characters.character.field-engineer.signature.condition.install-repeat": "Covers both the first Core install and repeat Core upgrades.",
+      "characters.character.field-engineer.signature.condition.chaos": "Chaos qualifies because it increments coreLevels[\"chaos\"] after applying its selected stat.",
+      "characters.character.field-engineer.signature.condition.recording": "A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.",
+      "characters.character.field-engineer.signature.condition.excluded": "Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.",
+      "characters.character.field-engineer.signature.formula": "new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.06)",
+      "characters.character.field-engineer.signature.edge.max-hp-first": "A Max HP Core applies first, so Field Repair uses the new maximum HP.",
+      "characters.character.field-engineer.signature.edge.no-rounding": "There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.",
+      "characters.character.field-engineer.signature.edge.replay": "Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.",
+      "characters.character.field-engineer.tradeoff": "More durability and repair access, but 5% less damage.",
+      "characters.character.field-engineer.recommendation": "Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.",
       "weapons.weapon.bolt.name": "Bolt Cannon",
       "weapons.weapon.bolt.description": "Fires bolts at the nearest enemy.",
       "weapons.weapon.pulse.name": "Volt Pulse",
@@ -9571,10 +10558,6 @@
       "mods.mod.foremans-whistle.description": "The scrapper visits twice as often and stocks one extra mod.",
       "mods.mod.magnetron-heart.name": "Magnetron Heart",
       "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
-      "characters.character.field-engineer.signatureName": "Field Repair",
-      "characters.character.field-engineer.signatureDescription": "Installing or upgrading a Core restores 6% of maximum HP.",
-      "characters.character.field-engineer.signatureBadge": "6% MAX HP / CORE UPGRADE",
-      "characters.character.field-engineer.tradeoff": "More durability and repair access, but 5% less damage.",
       "characters.character.field-engineer.name": "Field Engineer",
       "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into repairs.",
       "enemies.enemy.voltling.name": "Voltling",
@@ -10323,7 +11306,7 @@
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
       },
-      "sourceOrigin": "git:codex/map-2:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:fc0859cbb954a3a6c8fab4659d1211b54000fbc5:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {
