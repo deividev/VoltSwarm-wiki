@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
-  "sourceBuildVersion": "git:59da536ca4bf2516b4d491926c4affa92648dd20",
+  "sourceBuildVersion": "git:f8efa1f01cdfd4b963120a3a72716ed58bb584cb",
   "sourceRef": "codex/demo-map1",
   "entries": [
     {
@@ -13,8 +13,10 @@
         "nameId": "bosses.boss.crusher-king.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-crusher-king-front-v2.png"
+        ]
       },
       "facts": [
         {
@@ -23,6 +25,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[6].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "crusher-king",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].modelKey"
           }
         },
         {
@@ -127,8 +137,10 @@
         "nameId": "bosses.boss.tesla-titan.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-tesla-titan-front-v2.png"
+        ]
       },
       "facts": [
         {
@@ -137,6 +149,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[7].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "tesla-titan",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].modelKey"
           }
         },
         {
@@ -2085,8 +2105,10 @@
         "nameId": "enemies.enemy.drone.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-drone-front.png"
+        ]
       },
       "facts": [
         {
@@ -2095,6 +2117,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[5].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
           }
         },
         {
@@ -2223,8 +2253,10 @@
         "nameId": "enemies.enemy.gunner.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-gunner-front.png"
+        ]
       },
       "facts": [
         {
@@ -2233,6 +2265,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[4].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].modelKey"
           }
         },
         {
@@ -2369,8 +2409,10 @@
         "nameId": "enemies.enemy.roller.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-roller-front.png"
+        ]
       },
       "facts": [
         {
@@ -2379,6 +2421,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[3].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].modelKey"
           }
         },
         {
@@ -2507,8 +2557,10 @@
         "nameId": "enemies.enemy.rustbrute.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-rustbrute-front-v2.png"
+        ]
       },
       "facts": [
         {
@@ -2517,6 +2569,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[2].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "rustbrute",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].modelKey"
           }
         },
         {
@@ -2653,8 +2713,10 @@
         "nameId": "enemies.enemy.sparkrunner.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-sparkrunner-front-v6.png"
+        ]
       },
       "facts": [
         {
@@ -2663,6 +2725,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].modelKey"
           }
         },
         {
@@ -2791,8 +2861,10 @@
         "nameId": "enemies.enemy.voltling.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/steam-demo/assets/2d/ref-voltling-front.png"
+        ]
       },
       "facts": [
         {
@@ -2801,6 +2873,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].modelKey"
           }
         },
         {
@@ -5158,6 +5238,50 @@
       "sha256": "ae52ea1992920ddba8132e5db82ae8c766f93043dd655beab68e55c097e1bc4f"
     },
     {
+      "sourceRef": "assets/2d/ref-crusher-king-front-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-crusher-king-front-v2.png",
+      "usedBy": [
+        "boss.crusher-king"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.crusher-king.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "boss.crusher-king",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[6].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-crusher-king-front-v2.png",
+      "sha256": "80e0400982f0c2dcff59973ca820c0b2cb6c0479566a0f2b9a280eab145f38eb"
+    },
+    {
+      "sourceRef": "assets/2d/ref-drone-front.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-drone-front.png",
+      "usedBy": [
+        "enemy.drone"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.drone.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-drone-front.png",
+      "sha256": "11ecf0dc5db039381f1c71dd2cefd0d7323a625db747d755c2950b912bc2cba1"
+    },
+    {
       "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",
       "outputRef": "assets/steam-demo/assets/2d/ref-field-engineer-front-v1.png",
       "usedBy": [
@@ -5169,6 +5293,138 @@
       },
       "sourceOrigin": "git:codex/demo-map1:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
+    },
+    {
+      "sourceRef": "assets/2d/ref-gunner-front.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-gunner-front.png",
+      "usedBy": [
+        "enemy.gunner"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.gunner.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-gunner-front.png",
+      "sha256": "74ddbb67880ec44262ab3df86cd1eddf508da17c3e96996c1609509c5fea4bb7"
+    },
+    {
+      "sourceRef": "assets/2d/ref-roller-front.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-roller-front.png",
+      "usedBy": [
+        "enemy.roller"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.roller.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-roller-front.png",
+      "sha256": "58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd"
+    },
+    {
+      "sourceRef": "assets/2d/ref-rustbrute-front-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-rustbrute-front-v2.png",
+      "usedBy": [
+        "enemy.rustbrute"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.rustbrute.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.rustbrute",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-rustbrute-front-v2.png",
+      "sha256": "dd8d947e73e2c645114f8ff31bae214f089c06a2dda7b31463ae2cdedd4bc7d6"
+    },
+    {
+      "sourceRef": "assets/2d/ref-sparkrunner-front-v6.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-sparkrunner-front-v6.png",
+      "usedBy": [
+        "enemy.sparkrunner"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.sparkrunner.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-sparkrunner-front-v6.png",
+      "sha256": "be0b366f29ae27996878f629722c326da84692754e4d32a8e63695d24a7fe6af"
+    },
+    {
+      "sourceRef": "assets/2d/ref-tesla-titan-front-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-tesla-titan-front-v2.png",
+      "usedBy": [
+        "boss.tesla-titan"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.tesla-titan.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "boss.tesla-titan",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[7].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-tesla-titan-front-v2.png",
+      "sha256": "45deb9413da768f5d8e7f8cf8a78d562237c467f61011b216d926757ea7653d1"
+    },
+    {
+      "sourceRef": "assets/2d/ref-voltling-front.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-voltling-front.png",
+      "usedBy": [
+        "enemy.voltling"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.voltling.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "game-worktree:public/assets/2d/ref-voltling-front.png",
+      "sha256": "9f9af9a425ba14b13cae315b6834035abceacf4f0e9f285a2953142988b35a22"
     }
   ]
 }
