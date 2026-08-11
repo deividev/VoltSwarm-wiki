@@ -907,6 +907,9 @@ function projectCoreDetails(source, variant, english) {
         effectText = `Uses the selected eligible stat card’s ${tier[0].toUpperCase() + tier.slice(1)} magnitude.`;
       } else if (!available) {
         effectText = 'Not offered in ordinary drafts.';
+      } else if (coreId === 'regen') {
+        const hpPerMinute = (magnitude * 60) / player.regenTickS;
+        effectText = `+${magnitude} HP per ${player.regenTickS} s tick (+${hpPerMinute} HP/min)`;
       } else {
         effectText = source.callStaticFunction(card.describe, [magnitude]);
       }

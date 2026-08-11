@@ -167,6 +167,13 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
       if (!tier.available && numericTokens(english).length !== 0) fail(`${variant}:${entry.id}:${tier.tier}: unavailable Ammo Feeder tiers must not display a usable magnitude.`);
       return;
     }
+    if (coreId === 'regen') {
+      const expected = [String(tier.magnitude), '5', String((tier.magnitude * 60) / 5)];
+      if (!tier.available || JSON.stringify(numericTokens(english)) !== JSON.stringify(expected)) {
+        fail(`${variant}:${entry.id}:${tier.tier}: Nanobot Swarm must display both canonical HP per 5-second tick and derived HP/min.`);
+      }
+      return;
+    }
     if (!tier.available || numericTokens(english)[0] !== expectedMagnitudeToken(coreId, tier.magnitude)) {
       fail(`${variant}:${entry.id}:${tier.tier}: magnitude and localized display are not numerically equivalent.`);
     }
