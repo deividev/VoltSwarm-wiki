@@ -247,8 +247,14 @@ function validateAssetSource(variant, entry, asset) {
       fail(`${variant}:${entry.id}: enemy/boss asset must record the exact ENEMY_TYPES[index].modelKey relationship that authorizes it.`);
     }
   } else if (entry.category === 'maps') {
-    if (source.file !== 'src/config.ts' || source.symbol !== 'VISUAL.ground.aiTextureUrl') {
-      fail(`${variant}:${entry.id}: map art must be declared by VISUAL.ground.aiTextureUrl.`);
+    const expectedSources = {
+      'map.scrapyard': { symbol: 'VISUAL.ground.aiTextureUrl' },
+      'map.megafactory': { symbol: 'MEGAFACTORY_MAP.aiTextureUrl', sourceRef: 'assets/2d/ground-megafactory-floor-v14.png' },
+    };
+    const expected = expectedSources[entry.id];
+    if (!expected || source.file !== 'src/config.ts' || source.symbol !== expected.symbol
+      || (expected.sourceRef && asset.sourceRef !== expected.sourceRef)) {
+      fail(`${variant}:${entry.id}: map art must preserve its exact src/config.ts texture declaration and canonical asset path.`);
     }
   } else {
     fail(`${variant}:${entry.id}: ${entry.category} cannot publish an approved raster asset.`);
@@ -432,7 +438,12 @@ function validateVariant(variant) {
   for (const [copyId, value] of Object.entries(spanish.copy ?? {})) {
     if (typeof value !== 'string' || value.includes('?')) fail(`${variant}:${copyId}: Spanish copy contains a literal '?' corruption marker; write valid Unicode accents instead.`);
   }
-  if (manifest.schemaVersion !== 1 || manifest.variant !== variant || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) fail(`${variant}: invalid manifest identity or exact source version.`);
+  if (manifest.schemaVersion !== 1 || manifest.variant !== variant
+    || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.gameVersion)
+    || manifest.gameVersionSource?.file !== 'package.json' || manifest.gameVersionSource?.symbol !== 'version'
+    || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) {
+    fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
+  }
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
   validateModTierData(variant, manifest);
   const seenEntries = new Set();
@@ -475,6 +486,12 @@ function validateVariant(variant) {
     const refs = entry.visual?.assetRefs ?? [];
     if (entry.visual?.treatment === 'industrial-voxel-ui' && refs.length !== 0) fail(`${variant}:${entry.id}: industrial treatment cannot use visual assets.`);
     if (entry.visual?.treatment === 'approved-asset' && refs.length === 0) fail(`${variant}:${entry.id}: approved-asset treatment needs a synchronized source asset.`);
+    if (variant === 'full-game' && entry.id === 'map.megafactory') {
+      const expectedRef = 'assets/full-game/assets/2d/ground-megafactory-floor-v14.png';
+      if (entry.visual?.treatment !== 'approved-asset' || refs.length !== 1 || refs[0] !== expectedRef) {
+        fail(`${variant}:${entry.id}: Swarm Foundry must use the canonical MEGAFACTORY_MAP.aiTextureUrl asset.`);
+      }
+    }
     for (const ref of refs) {
       const asset = inventory.get(ref);
       if (!ref.startsWith(`assets/${variant}/`) || !asset) fail(`${variant}:${entry.id}: asset is absent, untracked, or crosses a variant boundary: ${ref}.`);
@@ -506,6 +523,7 @@ function validateVariant(variant) {
 try {
   const manifests = variants.map(validateVariant);
   if (manifests[0].sourceBuildVersion === manifests[1].sourceBuildVersion) fail('Variant source build versions must remain independent.');
+  if (manifests[0].gameVersion === manifests[1].gameVersion) fail('Variant game versions must remain independently source-projected.');
   console.log(`Validated ${manifests.map((manifest) => `${manifest.variant} (${manifest.entries.length} entries)`).join(' and ')}.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

@@ -20,6 +20,14 @@ try {
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
     if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
+  for (const variant of ['steam-demo', 'full-game']) {
+    const manifest = JSON.parse(readFileSync(join(dist, 'content', `${variant}.json`), 'utf8'));
+    if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.gameVersion)
+      || manifest.gameVersionSource?.file !== 'package.json'
+      || manifest.gameVersionSource?.symbol !== 'version') {
+      fail(`${variant}: static bundle does not contain a canonical source-projected game version.`);
+    }
+  }
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;
   for (const file of allFiles(join(dist, 'assets')).filter((candidate) => candidate.endsWith('.js'))) {
     if (forbidden.test(readFileSync(file, 'utf8'))) fail(`Browser bundle contains a prohibited game-runtime reference: ${file}.`);

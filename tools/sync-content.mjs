@@ -79,6 +79,20 @@ function sourceBuildVersion(ref) {
   return `git:${git(['rev-parse', `${ref}^{commit}`]).trim()}`;
 }
 
+function sourceGameVersion(ref) {
+  let packageManifest;
+  try {
+    packageManifest = JSON.parse(sourceText(ref, 'package.json'));
+  } catch (error) {
+    fail(`Unable to read the canonical game version from ${ref}:package.json: ${error.message}`);
+  }
+  if (typeof packageManifest.version !== 'string'
+    || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(packageManifest.version)) {
+    fail(`REF=${ref} SOURCE=package.json:version ACTION=Declare a canonical semantic game version.`);
+  }
+  return packageManifest.version;
+}
+
 function sourcePathFromSpecifier(fromFile, specifier) {
   if (!specifier.startsWith('.')) fail(`Unsupported non-local source import '${specifier}' from ${fromFile}.`);
   const candidate = normalize(join(dirname(fromFile), specifier)).replaceAll('\\', '/');
@@ -1427,6 +1441,9 @@ function projectVariant(variant, includeTranslations = true) {
       return [source.export('src/game.ts', 'SCRAPYARD_MAP')];
     }
   })();
+  const megafactoryMap = maps.some((map) => map.id === 'megafactory')
+    ? source.export(config, 'MEGAFACTORY_MAP')
+    : null;
   const contracts = source.export('src/contracts.ts', 'ACTIVE_CONTRACTS');
   const finalBossIndex = (() => {
     try { return source.export(config, 'FINAL_BOSS_TYPE_INDEX'); } catch { return null; }
@@ -1602,8 +1619,13 @@ function projectVariant(variant, includeTranslations = true) {
 
   for (const map of maps) {
     const entryId = `map.${map.id}`;
-    const assets = map.id === 'scrapyard' && visual?.ground?.aiTextureUrl ? [visual.ground.aiTextureUrl] : [];
-    for (const asset of assets) registerAsset(entryId, asset, sourceRef(config, 'VISUAL.ground.aiTextureUrl'));
+    const resolvedVisual = map.id === 'scrapyard' && visual?.ground?.aiTextureUrl
+      ? { asset: visual.ground.aiTextureUrl, source: sourceRef(config, 'VISUAL.ground.aiTextureUrl') }
+      : map.id === 'megafactory' && megafactoryMap?.aiTextureUrl
+        ? { asset: megafactoryMap.aiTextureUrl, source: sourceRef(config, 'MEGAFACTORY_MAP.aiTextureUrl') }
+        : null;
+    const assets = resolvedVisual ? [resolvedVisual.asset] : [];
+    if (resolvedVisual) registerAsset(entryId, resolvedVisual.asset, resolvedVisual.source);
     add(makeEntry({
       id: entryId,
       category: 'maps',
@@ -1646,6 +1668,8 @@ function projectVariant(variant, includeTranslations = true) {
       schemaVersion: 1,
       variant,
       variantLabel: definition.label,
+      gameVersion: sourceGameVersion(definition.ref),
+      gameVersionSource: sourceRef('package.json', 'version'),
       sourceBuildVersion: sourceBuildVersion(definition.ref),
       sourceRef: definition.ref,
       entries,
@@ -1658,8 +1682,11 @@ function projectVariant(variant, includeTranslations = true) {
 }
 
 function validateProjectedVariant(variant, manifest, spanish) {
-  if (manifest.schemaVersion !== 1 || manifest.variant !== variant || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) {
-    fail(`VARIANT=${variant} ACTION=Repair required manifest identity and exact git source build version.`);
+  if (manifest.schemaVersion !== 1 || manifest.variant !== variant
+    || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.gameVersion)
+    || manifest.gameVersionSource?.file !== 'package.json' || manifest.gameVersionSource?.symbol !== 'version'
+    || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) {
+    fail(`VARIANT=${variant} ACTION=Repair required manifest identity, canonical game version, and exact git source build version.`);
   }
   if (
     manifest.modTiers?.registrySource?.file !== 'src/mods.ts'
@@ -1834,7 +1861,7 @@ function main() {
   if (printed) return;
   for (const [variant, result] of results) publishStage(variant, stageOutputs(variant, result.manifest, result.spanish));
   for (const [variant, result] of results) {
-    console.log(`Synced ${variant}: ${result.manifest.entries.length} active entries, ${result.manifest.assetInventory.length} approved assets, ${result.manifest.sourceBuildVersion}.`);
+    console.log(`Synced ${variant}: ${result.manifest.entries.length} active entries, ${result.manifest.assetInventory.length} approved assets, game ${result.manifest.gameVersion}, ${result.manifest.sourceBuildVersion}.`);
   }
 }
 

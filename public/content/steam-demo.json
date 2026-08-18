@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
+  "gameVersion": "0.13.28-demo",
+  "gameVersionSource": {
+    "file": "package.json",
+    "symbol": "version"
+  },
   "sourceBuildVersion": "git:83e2c603d4b9411ea10914b53f15a8c32ba87e49",
   "sourceRef": "83e2c603d4b9411ea10914b53f15a8c32ba87e49",
   "entries": [

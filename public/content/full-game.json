@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
+  "gameVersion": "0.13.58",
+  "gameVersionSource": {
+    "file": "package.json",
+    "symbol": "version"
+  },
   "sourceBuildVersion": "git:6408445ed6e98b61ea093e433c636f319ef01c4c",
   "sourceRef": "6408445ed6e98b61ea093e433c636f319ef01c4c",
   "entries": [
@@ -8684,8 +8689,10 @@
         "nameId": "maps.map.megafactory.name"
       },
       "visual": {
-        "treatment": "industrial-voxel-ui",
-        "assetRefs": []
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ground-megafactory-floor-v14.png"
+        ]
       },
       "facts": [
         {
@@ -10861,6 +10868,19 @@
       },
       "sourceOrigin": "game-worktree:public/assets/2d/ground-factory-floor.png",
       "sha256": "b25691599497e24b76eedcd3abcef96afa448451e55c215021e60b1158b57234"
+    },
+    {
+      "sourceRef": "assets/2d/ground-megafactory-floor-v14.png",
+      "outputRef": "assets/full-game/assets/2d/ground-megafactory-floor-v14.png",
+      "usedBy": [
+        "map.megafactory"
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "MEGAFACTORY_MAP.aiTextureUrl"
+      },
+      "sourceOrigin": "game-worktree:public/assets/2d/ground-megafactory-floor-v14.png",
+      "sha256": "fe871e8e3dccccf00ba2ae0624cdce84d6c8deb75ee2656cd28b98a1dadbd540"
     },
     {
       "sourceRef": "assets/2d/icon-card-chaos.png",

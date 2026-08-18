@@ -86,7 +86,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'error.copy': 'This variant could not be loaded or did not pass its static manifest checks. No content from another variant is shown.',
     'error.retry': 'Retry selected build',
     'empty.category': 'No active entries are available in this category.',
-    'chrome.build': 'Source build',
+    'chrome.version': 'Game version',
     'chrome.static': 'Static snapshot',
     'table.entry': 'Entry',
     'table.facts': 'Facts',
@@ -157,7 +157,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'error.copy': 'Esta variante no se pudo cargar o no superó las comprobaciones de su manifiesto estático. No se muestra contenido de otra variante.',
     'error.retry': 'Reintentar la build seleccionada',
     'empty.category': 'No hay entradas activas en esta categoría.',
-    'chrome.build': 'Build de origen',
+    'chrome.version': 'Versión del juego',
     'chrome.static': 'Instantánea estática',
     'table.entry': 'Entrada',
     'table.facts': 'Datos',
@@ -260,6 +260,10 @@ function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
   const manifest = value as Partial<WikiManifest>;
   const baseValid = manifest.schemaVersion === 1
     && manifest.variant === variant
+    && typeof manifest.gameVersion === 'string'
+    && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.gameVersion)
+    && manifest.gameVersionSource?.file === 'package.json'
+    && manifest.gameVersionSource.symbol === 'version'
     && typeof manifest.sourceBuildVersion === 'string'
     && /^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)
     && Array.isArray(manifest.entries)
@@ -537,7 +541,7 @@ function chrome(route: Route, content: LoadedContent): string {
       <div class="topline"><span>${escapeHtml(text(route.locale, 'site.kicker'))}</span><span>${escapeHtml(text(route.locale, 'chrome.static'))}</span></div>
       <div class="brand-row">
         <a class="brand" href="${href({ ...route, category: undefined, entryId: undefined })}"><span class="brand-spark">◈</span><span>${escapeHtml(text(route.locale, 'site.title'))}</span></a>
-        <div class="build-readout"><span>${escapeHtml(text(route.locale, 'variant.label'))}: <strong>${escapeHtml(manifest.variantLabel)}</strong></span><span>${escapeHtml(text(route.locale, 'chrome.build'))}: <code>${escapeHtml(manifest.sourceBuildVersion)}</code></span></div>
+        <div class="build-readout"><span>${escapeHtml(text(route.locale, 'variant.label'))}: <strong>${escapeHtml(manifest.variantLabel)}</strong></span><span>${escapeHtml(text(route.locale, 'chrome.version'))}: <code>${escapeHtml(manifest.gameVersion)}</code></span></div>
       </div>
       <div class="control-row">
         <div class="variant-switch" aria-label="${escapeHtml(text(route.locale, 'variant.switch'))}">${variantLinks}</div>

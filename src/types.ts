@@ -205,6 +205,8 @@ export interface WikiManifest {
   schemaVersion: 1;
   variant: VariantId;
   variantLabel: string;
+  gameVersion: string;
+  gameVersionSource: SourceRef;
   sourceBuildVersion: string;
   sourceRef: string;
   entries: WikiEntry[];
