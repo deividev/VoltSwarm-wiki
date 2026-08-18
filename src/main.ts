@@ -224,7 +224,7 @@ function text(locale: Locale, key: string): string {
 function parseRoute(): Route {
   const segments = window.location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
   const requestedVariant = segments[0];
-  const variant = variantIds.includes(requestedVariant as VariantId) ? requestedVariant as VariantId : 'steam-demo';
+  const variant = variantIds.includes(requestedVariant as VariantId) ? requestedVariant as VariantId : 'full-game';
   const requestedCategory = segments[1];
   const category = categoryIds.includes(requestedCategory as CategoryId) ? requestedCategory as CategoryId : undefined;
   const requestedLocale = new URLSearchParams(window.location.search).get('lang');

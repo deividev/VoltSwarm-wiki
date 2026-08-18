@@ -168,9 +168,10 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
       return;
     }
     if (coreId === 'regen') {
-      const expected = [String(tier.magnitude), '5', String((tier.magnitude * 60) / 5)];
+      const tickSeconds = variant === 'steam-demo' ? 5 : 10;
+      const expected = [String(tier.magnitude), String(tickSeconds), String((tier.magnitude * 60) / tickSeconds)];
       if (!tier.available || JSON.stringify(numericTokens(english)) !== JSON.stringify(expected)) {
-        fail(`${variant}:${entry.id}:${tier.tier}: Nanobot Swarm must display both canonical HP per 5-second tick and derived HP/min.`);
+        fail(`${variant}:${entry.id}:${tier.tier}: Nanobot Swarm must display both canonical HP per ${tickSeconds}-second tick and derived HP/min.`);
       }
       return;
     }
@@ -279,7 +280,7 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
     ['move-speed', 1, 1, 'multiplier', 'x', statVisual('moveSpeed', 'icon-stat-move-speed.png')], ['attack-range', 1, 1, 'multiplier', 'x', statVisual('attackRange', 'icon-stat-range.png')],
     ['pickup-range', 4.5, 4.5, 'world-units', 'world units', statVisual('pickupRange', 'icon-stat-pickup.png')], ['projectile-count', 0, 0, 'flat', 'projectiles', statVisual('projectileCount', 'icon-stat-projectiles-v2.png')],
     ['projectile-speed', 1, 1, 'multiplier', 'x', statVisual('projectileSpeed', 'icon-stat-proj-speed.png')], ['area', 1, 1, 'multiplier', 'x', statVisual('area', 'icon-stat-area.png')],
-    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', 'HP / 5 s tick', statVisual('regen', 'icon-stat-regen.png')],
+    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', `HP / ${manifest.variant === 'steam-demo' ? 5 : 10} s tick`, statVisual('regen', 'icon-stat-regen.png')],
     ['luck', 0, 0, 'rating', 'rarity-weight rating', statVisual('luck', 'icon-stat-luck.png')], ['cursed-difficulty', 0, 0, 'fraction-percent', '%', statVisual('cursedDifficulty', 'icon-stat-cursed.png')],
     ['xp-gain', 1, 1, 'multiplier', 'x', statVisual('xpGain', 'icon-stat-xp-gain-v2.png')], ['evasion', 0, 0, 'rating', 'points', statVisual('evasion', 'icon-stat-evasion.png')],
     ['thorns', 0, 0, 'flat', 'contact damage', statVisual('thorns', 'icon-stat-thorns.png')], ['lifesteal', 0, 0, 'percentage-points', '%', statVisual('lifesteal', 'icon-stat-lifesteal.png')],
@@ -310,7 +311,8 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
   if (!detail.stats.find((row) => row.id === 'move-speed')?.meaning || !detail.stats.find((row) => row.id === 'physical-move-speed')?.meaning) fail(`${entry.id}: stats.moveSpeed multiplier and physical move speed require explicit distinct meanings.`);
 
   const signature = detail.signature;
-  if (!isCopyValue(signature?.name) || !isCopyValue(signature?.badge) || signature.repairFraction !== .06 || signature.timing !== 'post-upgrade' || signature.cap !== 'max-hp' || signature.rounding !== 'none' || !hasSources(signature.sources)) fail(`${entry.id}: Field Repair fraction/order/cap/rounding projection is invalid.`);
+  const expectedRepairFraction = manifest.variant === 'steam-demo' ? .06 : .01;
+  if (!isCopyValue(signature?.name) || !isCopyValue(signature?.badge) || signature.repairFraction !== expectedRepairFraction || signature.timing !== 'post-upgrade' || signature.cap !== 'max-hp' || signature.rounding !== 'none' || !hasSources(signature.sources)) fail(`${entry.id}: Field Repair fraction/order/cap/rounding projection is invalid.`);
   validateSourcedCopy(manifest.variant, entry, 'signature.trigger', signature.trigger, manifest, spanish);
   validateSourcedCopy(manifest.variant, entry, 'signature.effect', signature.effect, manifest, spanish);
   validateSourcedCopy(manifest.variant, entry, 'signature.formula', signature.formula, manifest, spanish);
@@ -318,7 +320,10 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
   signature.conditions.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.conditions[${index}]`, item, manifest, spanish));
   signature.edgeNotes.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.edgeNotes[${index}]`, item, manifest, spanish));
   const signatureText = [signature.trigger, signature.effect, signature.formula, ...signature.conditions, ...signature.edgeNotes].map((item) => manifest.copy.en[item.copy.copyId]).join(' ');
-  for (const fragment of ['increases its own recorded Core level', 'first Core install', 'Chaos', 'recording-forced', 'Weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'no rounding, minimum heal, or overheal', 'Boss Lab']) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
+  const expectedSignatureFragments = manifest.variant === 'steam-demo'
+    ? ['increases its own recorded Core level', 'first Core install', 'Chaos', 'recording-forced', 'Weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'no rounding, minimum heal, or overheal', 'Boss Lab']
+    : ['increases its own recorded Core level', 'first install', 'except Max HP', 'Chaos', 'recording-forced', 'Max HP, weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'explicitly excluded', 'no rounding, minimum heal, or overheal', 'Boss Lab'];
+  for (const fragment of expectedSignatureFragments) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
   validateCharacterVisual(manifest.variant, entry, 'signature.visual', signature.visual, { file: 'assets/2d/icon-item-repair.png', relationship: 'signature', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.signature.icon' } }, inventory);
 
   validateSourcedCopy(manifest.variant, entry, 'tradeoff', detail.tradeoff, manifest, spanish);

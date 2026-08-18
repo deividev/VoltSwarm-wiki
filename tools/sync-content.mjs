@@ -11,7 +11,7 @@ const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megab
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
   'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
-  'full-game': { ref: 'fc0859cbb954a3a6c8fab4659d1211b54000fbc5', label: 'Full Game' },
+  'full-game': { ref: '6408445ed6e98b61ea093e433c636f319ef01c4c', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
@@ -335,6 +335,7 @@ class StaticSourceProjector {
         case ts.SyntaxKind.MinusToken: return left - right;
         case ts.SyntaxKind.AsteriskToken: return left * right;
         case ts.SyntaxKind.SlashToken: return left / right;
+        case ts.SyntaxKind.PercentToken: return left % right;
         case ts.SyntaxKind.EqualsEqualsEqualsToken: return left === right;
         case ts.SyntaxKind.ExclamationEqualsEqualsToken: return left !== right;
         case ts.SyntaxKind.LessThanToken: return left < right;
@@ -367,13 +368,15 @@ class StaticSourceProjector {
     if (!ts.isPropertyAccessExpression(node.expression)) fail(`Unsupported call syntax in ${record.file}: ${node.getText()}`);
     const target = this.expression(node.expression.expression, record, locals);
     const method = node.expression.name.text;
-    if (target === Math && ['round', 'min', 'max', 'ceil'].includes(method)) return Math[method](...args);
+    if (target === Math && ['round', 'min', 'max', 'ceil', 'floor'].includes(method)) return Math[method](...args);
     if (target === Object && method === 'keys') return Object.keys(args[0]);
     if (target === Object && method === 'values') return Object.values(args[0]);
     if (target instanceof Set && method === 'has') return target.has(args[0]);
     if (Array.isArray(target) && method === 'map') return target.map((item, index) => this.callStaticFunction(args[0], [item, index, target]));
     if (Array.isArray(target) && method === 'filter') return target.filter((item, index) => this.callStaticFunction(args[0], [item, index, target]));
     if (Array.isArray(target) && method === 'includes') return target.includes(args[0]);
+    if (Array.isArray(target) && method === 'join') return target.join(args[0]);
+    if (Array.isArray(target) && method === 'push') return target.push(...args);
     if (typeof target === 'number' && method === 'toLocaleString') return target.toLocaleString(...args);
     fail(`Unsupported source method ${method} in ${record.file}.`);
   }
@@ -383,7 +386,10 @@ class StaticSourceProjector {
     const callLocals = new Map(fn.locals);
     fn.node.parameters.forEach((parameter, index) => {
       if (!ts.isIdentifier(parameter.name)) fail(`Unsupported non-identifier parameter in ${fn.record.file}.`);
-      callLocals.set(parameter.name.text, args[index]);
+      const value = args[index] === undefined && parameter.initializer
+        ? this.expression(parameter.initializer, fn.record, callLocals)
+        : args[index];
+      callLocals.set(parameter.name.text, value);
     });
     const body = fn.node.body;
     if (ts.isBlock(body)) return this.block(body, fn.record, callLocals);
@@ -400,11 +406,34 @@ class StaticSourceProjector {
         continue;
       }
       if (ts.isReturnStatement(statement)) return this.expression(statement.expression, record, locals);
+      if (ts.isExpressionStatement(statement)) {
+        this.expression(statement.expression, record, locals);
+        continue;
+      }
       if (ts.isIfStatement(statement)) {
         if (this.expression(statement.expression, record, locals)) {
           if (ts.isReturnStatement(statement.thenStatement)) return this.expression(statement.thenStatement.expression, record, locals);
           if (ts.isBlock(statement.thenStatement)) return this.block(statement.thenStatement, record, locals);
+          if (ts.isExpressionStatement(statement.thenStatement)) {
+            this.expression(statement.thenStatement.expression, record, locals);
+            continue;
+          }
           fail(`Unsupported conditional statement in ${record.file}.`);
+        }
+        continue;
+      }
+      if (ts.isSwitchStatement(statement)) {
+        const discriminant = this.expression(statement.expression, record, locals);
+        for (const clause of statement.caseBlock.clauses) {
+          const matches = ts.isDefaultClause(clause)
+            || discriminant === this.expression(clause.expression, record, locals);
+          if (!matches) continue;
+          for (const caseStatement of clause.statements) {
+            if (ts.isReturnStatement(caseStatement)) return this.expression(caseStatement.expression, record, locals);
+            if (ts.isBreakStatement(caseStatement)) break;
+            fail(`Unsupported switch case statement in ${record.file}: ${caseStatement.getText()}`);
+          }
+          break;
         }
         continue;
       }
@@ -867,14 +896,16 @@ function projectCoreDetails(source, variant, english) {
   const player = source.export('src/config.ts', 'PLAYER');
   const ratingUnits = source.export('src/config.ts', 'STAT_RATING_UNITS');
   const characterBalance = source.export('src/config.ts', 'CHARACTER_BALANCE');
+  const expectedRegenTickS = variant === 'steam-demo' ? 5 : 10;
+  const expectedFieldRepairFraction = variant === 'steam-demo' ? 0.06 : 0.01;
   if (
     coreBalance.cursedXpGainMultiplier !== 1.6
     || coreBalance.probabilityCaps?.critChance !== 1
     || coreBalance.probabilityCaps?.lifestealPercent !== 100
-    || player.regenTickS !== 5
+    || player.regenTickS !== expectedRegenTickS
     || player.lifestealCooldownS !== 1
     || ratingUnits.armorFullScale !== 1
-    || characterBalance.fieldEngineer?.fieldRepairFraction !== 0.06
+    || characterBalance.fieldEngineer?.fieldRepairFraction !== expectedFieldRepairFraction
   ) {
     fail(`VARIANT=${variant} CATEGORY=cores ACTION=A recognized Core cap, conversion, or Field Engineer repair constant drifted; update sourced Core mechanics before publishing.`);
   }
@@ -891,8 +922,25 @@ function projectCoreDetails(source, variant, english) {
   for (const tier of CORE_TIER_ORDER) addEnglishCopy(english, `cores.tier.${tier}.name`, tier[0].toUpperCase() + tier.slice(1), variant);
 
   return ACTIVE_CORE_ORDER.map((coreId) => {
-    const spec = CORE_DETAIL_SPECS[coreId];
+    let spec = CORE_DETAIL_SPECS[coreId];
     if (!spec || !CORE_BEHAVIOR_KINDS.has(spec.kind)) fail(`VARIANT=${variant} CORE=${coreId} ACTION=Use one recognized Core behavior kind.`);
+    if (coreId === 'regen') {
+      spec = {
+        ...spec,
+        formula: claim(`A tick occurs every ${player.regenTickS} seconds; HP/min = HP per tick × 60 ÷ ${player.regenTickS}.`, ref('src/config.ts', 'PLAYER.regenTickS'), ref('src/upgrades.ts', 'regenHpPerMinute'), ref('src/game.ts', 'Game.update')),
+      };
+    } else if (coreId === 'max-hp') {
+      const repairPercent = characterBalance.fieldEngineer.fieldRepairFraction * 100;
+      spec = {
+        ...spec,
+        edges: [claim(
+          variant === 'steam-demo'
+            ? `A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring ${repairPercent}% of maximum HP up to the cap.`
+            : 'Max HP Core upgrades do not trigger Field Engineer repair; all other successful Core installs and upgrades do.',
+          ref('src/game.ts', 'Game.applyUpgrade'), ref('src/characters.ts', 'fieldRepairHp'), ref('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'),
+        )],
+      };
+    }
     const statCard = statCards.find((card) => card.id === coreId);
     const card = coreId === 'projectile-count' ? projectileCard : coreId === 'chaos' ? chaosCard : statCard;
     const rawMagnitudes = coreId === 'chaos' ? null : magnitudes[coreId];
@@ -1106,14 +1154,31 @@ function characterModuleIconDeclarations(source, variant, weaponIconImages) {
   visitCall(method.body);
   if (calls.length !== 3) fail(`VARIANT=${variant} SOURCE=src/hud.ts:renderCharacterRoster ACTION=Declare exactly signature, recommendation, and tradeoff Character module tiles.`);
   const sourceValue = (object, expectedLiteral, relationship) => {
+    if (!object) fail(`VARIANT=${variant} MODULE=${relationship} ACTION=Declare one exact HUD module tile.`);
     const property = object.properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
     if (!property) fail(`VARIANT=${variant} MODULE=${relationship} ACTION=Declare one exact HUD module src.`);
     const value = unwrapStaticExpression(property.initializer);
     if (!ts.isStringLiteral(value) || value.text !== expectedLiteral) fail(`VARIANT=${variant} MODULE=${relationship} ACTION=Keep the exact literal HUD Character module icon declaration.`);
     return value.text;
   };
-  const signature = sourceValue(calls[0], 'assets/2d/icon-item-repair.png', 'signature');
-  const recommendedProperty = calls[1].properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
+  const sourceInitializer = (object) => {
+    const property = object.properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
+    return property && unwrapStaticExpression(property.initializer);
+  };
+  const signatureCall = calls.find((object) => {
+    const value = sourceInitializer(object);
+    return value && ts.isStringLiteral(value) && value.text === 'assets/2d/icon-item-repair.png';
+  });
+  const recommendedCall = calls.find((object) => {
+    const value = sourceInitializer(object);
+    return value && ts.isIdentifier(value) && value.text === 'recommendedWeaponIcon';
+  });
+  const tradeoffCall = calls.find((object) => {
+    const value = sourceInitializer(object);
+    return value && ts.isStringLiteral(value) && value.text === 'assets/2d/icon-stat-damage.png';
+  });
+  const signature = sourceValue(signatureCall, 'assets/2d/icon-item-repair.png', 'signature');
+  const recommendedProperty = recommendedCall?.properties.find((item) => ts.isPropertyAssignment(item) && keyText(item.name) === 'src');
   const recommendedValue = recommendedProperty && unwrapStaticExpression(recommendedProperty.initializer);
   if (!recommendedValue || !ts.isIdentifier(recommendedValue) || recommendedValue.text !== 'recommendedWeaponIcon') {
     fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Resolve the HUD module through recommendedWeaponIcon.`);
@@ -1125,7 +1190,7 @@ function characterModuleIconDeclarations(source, variant, weaponIconImages) {
   }
   const recommendation = weaponIconImages.bolt;
   if (typeof recommendation !== 'string') fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Declare WEAPON_ICON_IMAGES.bolt.`);
-  const tradeoff = sourceValue(calls[2], 'assets/2d/icon-stat-damage.png', 'tradeoff');
+  const tradeoff = sourceValue(tradeoffCall, 'assets/2d/icon-stat-damage.png', 'tradeoff');
   return { signature, recommendation, tradeoff };
 }
 
@@ -1158,7 +1223,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
   const recognizedBalance = {
     maxHp: 110, moveSpeed: 11, damage: 0.95, attackSpeed: 1,
     critChance: 0.05, critDamage: 0.5, armor: 0.05, regen: 0,
-    luck: 0, fieldRepairFraction: 0.06,
+    luck: 0, fieldRepairFraction: variant === 'steam-demo' ? 0.06 : 0.01,
   };
   if (Object.keys(balance.fieldEngineer ?? {}).join('|') !== Object.keys(recognizedBalance).join('|')
     || Object.entries(recognizedBalance).some(([key, value]) => balance.fieldEngineer[key] !== value)) {
@@ -1174,7 +1239,9 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
   source.assertModuleFragments('src/game.ts', 'Game.applyUpgrade Field Repair call site', [
     "const coreLevelBefore = card.draftKind === 'core' ? (this.coreLevels[card.id] ?? 0) : null",
     'card.apply(',
-    'if (coreLevelBefore !== null && (this.coreLevels[card.id] ?? 0) > coreLevelBefore)',
+    ...(variant === 'steam-demo'
+      ? ['if (coreLevelBefore !== null && (this.coreLevels[card.id] ?? 0) > coreLevelBefore)']
+      : ["coreLevelBefore !== null", "card.id !== 'max-hp'", '&& (this.coreLevels[card.id] ?? 0) > coreLevelBefore']),
     'this.player.hp = fieldRepairHp(',
     "'gameplay'",
   ]);
@@ -1212,7 +1279,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
     if (!weapons[character.recommendedWeapon] || character.recommendedWeapon !== 'bolt') {
       fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recommended weapon must resolve to active Bolt Cannon.`);
     }
-    if (balance.fieldEngineer?.fieldRepairFraction !== 0.06 || character.maxHp !== 110 || player.maxHp !== 100 || character.moveSpeed !== 11 || player.moveSpeed !== 11) {
+    if (balance.fieldEngineer?.fieldRepairFraction !== recognizedBalance.fieldRepairFraction || character.maxHp !== 110 || player.maxHp !== 100 || character.moveSpeed !== 11 || player.moveSpeed !== 11) {
       fail(`VARIANT=${variant} CHARACTER=${id} ACTION=A recognized Character balance/default value drifted; update the comparison projection deliberately.`);
     }
     for (const key of statKeys) {
@@ -1243,7 +1310,8 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
     };
     row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', characterVisual(physicalIcons.get('max-hp'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.max-hp.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.maxHp')], [sourceRef('src/config.ts', 'PLAYER.maxHp')], { text: 'The physical health cap on the player object.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/player.ts', 'Player.maxHp')] });
     for (const key of statKeys) {
-      const [label, kind, unit] = CHARACTER_STAT_PRESENTATION[key];
+      const [label, kind, presentationUnit] = CHARACTER_STAT_PRESENTATION[key];
+      const unit = key === 'regen' ? `HP / ${player.regenTickS} s tick` : presentationUnit;
       const icon = statIconImages[key];
       if (typeof icon !== 'string') fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Declare the exact STAT_ICON_IMAGES.${key} icon.`);
       const valueSources = [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats.${key}`)];
@@ -1257,7 +1325,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
       } else if (key === 'moveSpeed') {
         meaning = { text: 'This is the stats move-speed multiplier; it is separate from the physical movement speed.', sources: [sourceRef('src/stats.ts', 'PlayerStats.moveSpeed'), sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`)] };
       } else if (key === 'regen') {
-        meaning = { text: 'HP healed on each 5-second regeneration tick.', sources: [sourceRef('src/stats.ts', 'PlayerStats.regen'), sourceRef('src/config.ts', 'PLAYER.regenTickS')] };
+        meaning = { text: `HP healed on each ${player.regenTickS}-second regeneration tick.`, sources: [sourceRef('src/stats.ts', 'PlayerStats.regen'), sourceRef('src/config.ts', 'PLAYER.regenTickS')] };
       } else if (key === 'luck') {
         meaning = { text: 'Luck shifts Core rarity weights; it is not a direct drop-chance percentage.', sources: [sourceRef('src/stats.ts', 'PlayerStats.luck'), sourceRef('src/upgrades.ts', 'rollRarity')] };
       } else if (key === 'evasion') {
@@ -1273,6 +1341,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
     const gameApply = sourceRef('src/game.ts', 'Game.applyUpgrade');
     const repair = sourceRef('src/characters.ts', 'fieldRepairHp');
     const fraction = sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction');
+    const repairPercent = balance.fieldEngineer.fieldRepairFraction * 100;
     result.set(id, {
       identity: { registryId: id, modelKey: character.modelKey, registrySources: [registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.id`)], modelSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`), sourceRef('src/models/registry.ts', `VOXEL_MODELS.${character.modelKey}`)] },
       availability: {
@@ -1286,17 +1355,25 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
       signature: {
         name: signatureName,
         badge: signatureBadge,
-        trigger: sourced(`characters.character.${id}.signature.trigger`, 'After a gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
-        effect: sourced(`characters.character.${id}.signature.effect`, 'Restores 6% of post-upgrade maximum HP, capped at that maximum.', gameApply, repair, fraction),
+        trigger: sourced(`characters.character.${id}.signature.trigger`, variant === 'steam-demo'
+          ? 'After a gameplay Core draft card applies and increases its own recorded Core level.'
+          : 'After an eligible gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
+        effect: sourced(`characters.character.${id}.signature.effect`, `Restores ${repairPercent}% of post-upgrade maximum HP, capped at that maximum.`, gameApply, repair, fraction),
         conditions: [
-          sourced(`characters.character.${id}.signature.condition.install-repeat`, 'Covers both the first Core install and repeat Core upgrades.', gameApply),
+          sourced(`characters.character.${id}.signature.condition.install-repeat`, variant === 'steam-demo'
+            ? 'Covers both the first Core install and repeat Core upgrades.'
+            : 'Covers both the first install and repeat upgrades of every Core except Max HP.', gameApply),
           sourced(`characters.character.${id}.signature.condition.chaos`, 'Chaos qualifies because it increments coreLevels["chaos"] after applying its selected stat.', gameApply, sourceRef('src/upgrades.ts', 'makeChaosCard')),
           sourced(`characters.character.${id}.signature.condition.recording`, 'A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.', gameApply, sourceRef('src/upgrades.ts', 'rollUpgradeChoices.RECORDING')),
-          sourced(`characters.character.${id}.signature.condition.excluded`, 'Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
+          sourced(`characters.character.${id}.signature.condition.excluded`, variant === 'steam-demo'
+            ? 'Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.'
+            : 'Max HP, weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
         ],
-        formula: sourced(`characters.character.${id}.signature.formula`, 'new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.06)', gameApply, repair, fraction),
+        formula: sourced(`characters.character.${id}.signature.formula`, `new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × ${balance.fieldEngineer.fieldRepairFraction})`, gameApply, repair, fraction),
         edgeNotes: [
-          sourced(`characters.character.${id}.signature.edge.max-hp-first`, 'A Max HP Core applies first, so Field Repair uses the new maximum HP.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+          sourced(`characters.character.${id}.signature.edge.max-hp-first`, variant === 'steam-demo'
+            ? 'A Max HP Core applies first, so Field Repair uses the new maximum HP.'
+            : 'Max HP Core upgrades are explicitly excluded from Field Repair.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
           sourced(`characters.character.${id}.signature.edge.no-rounding`, 'There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.', repair),
           sourced(`characters.character.${id}.signature.edge.replay`, 'Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.', sourceRef('src/game.ts', 'Game.runBossLab'), sourceRef('src/upgrades.ts', 'replayCoresOntoStats'), repair),
         ],
