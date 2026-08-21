@@ -357,6 +357,8 @@
     "enemies.enemy.rustbrute.name": "Brutóxido",
     "enemies.enemy.sparkrunner.name": "Correcorriente",
     "enemies.enemy.voltling.name": "Voltling",
+    "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Fundición del Enjambre",
+    "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",
     "maps.map.megafactory.name": "Fundición del Enjambre",
     "maps.map.scrapyard.name": "Desguace",
     "mods.mod.barrier-cell.description": "Bloquea golpes completos y amplía tu escudo recargable.",

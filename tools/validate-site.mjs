@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -26,6 +27,15 @@ try {
       || manifest.gameVersionSource?.file !== 'package.json'
       || manifest.gameVersionSource?.symbol !== 'version') {
       fail(`${variant}: static bundle does not contain a canonical source-projected game version.`);
+    }
+    for (const asset of manifest.assetInventory ?? []) {
+      const file = join(dist, asset.outputRef);
+      if (!existsSync(file) || createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) {
+        fail(`${variant}: static bundle asset is missing or differs from its synchronized hash: ${asset.outputRef}.`);
+      }
+    }
+    if (variant === 'full-game' && /arc[- ]courier/i.test(JSON.stringify(manifest))) {
+      fail('full-game: Arc Courier is not part of the immutable active registry and reached the static bundle.');
     }
   }
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;

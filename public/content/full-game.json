@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
-  "gameVersion": "0.13.58",
+  "gameVersion": "0.23.1",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:6408445ed6e98b61ea093e433c636f319ef01c4c",
-  "sourceRef": "6408445ed6e98b61ea093e433c636f319ef01c4c",
+  "sourceBuildVersion": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f",
+  "sourceRef": "ec9cb3808cdfaf3b5a4579fd1233969d7121500f",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -122,7 +122,7 @@
         },
         {
           "key": "rawContactDamage",
-          "value": 12,
+          "value": 16,
           "source": {
             "file": "src/config.ts",
             "symbol": "BOSS.contactDamage"
@@ -138,7 +138,6 @@
       "id": "boss.hazard-marshal",
       "category": "bosses",
       "availability": "active",
-      "provisional": true,
       "copy": {
         "nameId": "bosses.boss.hazard-marshal.name"
       },
@@ -175,7 +174,7 @@
         },
         {
           "key": "hp",
-          "value": 7200,
+          "value": 100000,
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[8].hp"
@@ -183,7 +182,7 @@
         },
         {
           "key": "speed",
-          "value": 3.2,
+          "value": 4.8,
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[8].speed"
@@ -203,6 +202,14 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[8].radius"
+          }
+        },
+        {
+          "key": "contactRadius",
+          "value": 2.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[8].contactRadius"
           }
         },
         {
@@ -254,11 +261,11 @@
           }
         },
         {
-          "key": "rawBurstProjectileDamage",
-          "value": 16,
+          "key": "dischargeDamageMaxHpFraction",
+          "value": 0.2,
           "source": {
             "file": "src/config.ts",
-            "symbol": "FINAL_BOSS_PROVISIONAL.projectileDamage"
+            "symbol": "FINAL_BOSS.discharge.projectileDamagePct"
           }
         }
       ],
@@ -379,7 +386,7 @@
         },
         {
           "key": "rawContactDamage",
-          "value": 12,
+          "value": 16,
           "source": {
             "file": "src/config.ts",
             "symbol": "BOSS.contactDamage"
@@ -7787,7 +7794,9 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/full-game/assets/2d/ref-drone-front.png"
+          "assets/full-game/assets/2d/ref-drone-front-v2.png",
+          "assets/full-game/assets/2d/ref-drone-side-v2.png",
+          "assets/full-game/assets/2d/ref-drone-back-v2.png"
         ]
       },
       "facts": [
@@ -8564,6 +8573,16 @@
           }
         },
         {
+          "key": "mapModelKeys",
+          "value": {
+            "megafactory": "furnace-mite"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys"
+          }
+        },
+        {
           "key": "behavior",
           "value": "chase",
           "source": {
@@ -8676,6 +8695,46 @@
           }
         }
       ],
+      "enemyVisualVariants": [
+        {
+          "mapId": "megafactory",
+          "mapName": {
+            "copyId": "enemies.enemy.voltling.visual-variant.megafactory.map-name"
+          },
+          "name": {
+            "copyId": "enemies.enemy.voltling.visual-variant.megafactory.name"
+          },
+          "modelKey": "furnace-mite",
+          "assetRefs": [
+            "assets/full-game/assets/2d/ref-furnace-mite-front-v1.png",
+            "assets/full-game/assets/2d/ref-furnace-mite-side-v1.png",
+            "assets/full-game/assets/2d/ref-furnace-mite-back-v1.png",
+            "assets/full-game/assets/2d/ref-furnace-mite-top-v1.png"
+          ],
+          "modelKeySource": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          },
+          "assetSources": [
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.furnace-mite.ref"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.furnace-mite.sideProfileRef"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.furnace-mite.backPaintRef"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.furnace-mite.topPaintRef"
+            }
+          ]
+        }
+      ],
       "source": {
         "file": "src/config.ts",
         "symbol": "ENEMY_TYPES[0]"
@@ -8712,11 +8771,39 @@
           }
         },
         {
-          "key": "difficultyOffsetS",
-          "value": 240,
+          "key": "difficulty",
+          "value": {
+            "floor": 0.7,
+            "peak": 1.15,
+            "rampS": 600
+          },
           "source": {
             "file": "src/config.ts",
-            "symbol": "megafactory.difficultyOffsetS"
+            "symbol": "megafactory.difficulty"
+          }
+        },
+        {
+          "key": "contactDamageMult",
+          "value": 1.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "megafactory.contactDamageMult"
+          }
+        },
+        {
+          "key": "bossContactDamageMult",
+          "value": 1.25,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "megafactory.bossContactDamageMult"
+          }
+        },
+        {
+          "key": "rosterSpeed",
+          "value": 2.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "megafactory.rosterSpeed"
           }
         },
         {
@@ -8767,11 +8854,39 @@
           }
         },
         {
-          "key": "difficultyOffsetS",
-          "value": 0,
+          "key": "difficulty",
+          "value": {
+            "floor": 0,
+            "peak": 1,
+            "rampS": 480
+          },
           "source": {
             "file": "src/config.ts",
-            "symbol": "scrapyard.difficultyOffsetS"
+            "symbol": "scrapyard.difficulty"
+          }
+        },
+        {
+          "key": "contactDamageMult",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "scrapyard.contactDamageMult"
+          }
+        },
+        {
+          "key": "bossContactDamageMult",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "scrapyard.bossContactDamageMult"
+          }
+        },
+        {
+          "key": "rosterSpeed",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "scrapyard.rosterSpeed"
           }
         },
         {
@@ -10788,6 +10903,8 @@
       "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
       "characters.character.field-engineer.name": "Field Engineer",
       "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into small repairs.",
+      "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Swarm Foundry",
+      "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",
       "enemies.enemy.voltling.name": "Voltling",
       "enemies.enemy.sparkrunner.name": "Sparkrunner",
       "enemies.enemy.rustbrute.name": "Rustbrute",
@@ -11762,8 +11879,30 @@
       "sha256": "80e0400982f0c2dcff59973ca820c0b2cb6c0479566a0f2b9a280eab145f38eb"
     },
     {
-      "sourceRef": "assets/2d/ref-drone-front.png",
-      "outputRef": "assets/full-game/assets/2d/ref-drone-front.png",
+      "sourceRef": "assets/2d/ref-drone-back-v2.png",
+      "outputRef": "assets/full-game/assets/2d/ref-drone-back-v2.png",
+      "usedBy": [
+        "enemy.drone"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.drone.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-back-v2.png",
+      "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
+    },
+    {
+      "sourceRef": "assets/2d/ref-drone-front-v2.png",
+      "outputRef": "assets/full-game/assets/2d/ref-drone-front-v2.png",
       "usedBy": [
         "enemy.drone"
       ],
@@ -11780,8 +11919,30 @@
           }
         }
       ],
-      "sourceOrigin": "game-worktree:public/assets/2d/ref-drone-front.png",
-      "sha256": "11ecf0dc5db039381f1c71dd2cefd0d7323a625db747d755c2950b912bc2cba1"
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-front-v2.png",
+      "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
+    },
+    {
+      "sourceRef": "assets/2d/ref-drone-side-v2.png",
+      "outputRef": "assets/full-game/assets/2d/ref-drone-side-v2.png",
+      "usedBy": [
+        "enemy.drone"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.drone.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-side-v2.png",
+      "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
       "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",
@@ -11793,8 +11954,96 @@
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
       },
-      "sourceOrigin": "git:6408445ed6e98b61ea093e433c636f319ef01c4c:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
+    },
+    {
+      "sourceRef": "assets/2d/ref-furnace-mite-back-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-back-v1.png",
+      "usedBy": [
+        "enemy.voltling"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.furnace-mite.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-back-v1.png",
+      "sha256": "baccfbd2e8601f4d177fe356d65571061015d8711e5d1bc52cf6b1d52eb42b89"
+    },
+    {
+      "sourceRef": "assets/2d/ref-furnace-mite-front-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-front-v1.png",
+      "usedBy": [
+        "enemy.voltling"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.furnace-mite.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-front-v1.png",
+      "sha256": "eec38c89aaa28e8fa830c51e9000b62444b24b4a3beace3b0f2d502b1b26d9c3"
+    },
+    {
+      "sourceRef": "assets/2d/ref-furnace-mite-side-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-side-v1.png",
+      "usedBy": [
+        "enemy.voltling"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.furnace-mite.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-side-v1.png",
+      "sha256": "0e4366776bede81ed66051baf486a15c2c7a56eac494dea10216cb7c5bc9769e"
+    },
+    {
+      "sourceRef": "assets/2d/ref-furnace-mite-top-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-top-v1.png",
+      "usedBy": [
+        "enemy.voltling"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.furnace-mite.topPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.voltling",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-top-v1.png",
+      "sha256": "33c48bde0cfd927e5f4629fd07547e6e125cde00d314861c12af5ad5790be863"
     },
     {
       "sourceRef": "assets/2d/ref-gunner-front.png",

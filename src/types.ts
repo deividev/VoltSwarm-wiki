@@ -188,7 +188,18 @@ export interface WikiEntry {
   facts: Fact[];
   core?: CoreDetails;
   character?: CharacterDetails;
+  enemyVisualVariants?: EnemyVisualVariant[];
   source: SourceRef;
+}
+
+export interface EnemyVisualVariant {
+  mapId: string;
+  mapName: CopyValue;
+  name: CopyValue;
+  modelKey: string;
+  assetRefs: string[];
+  modelKeySource: SourceRef;
+  assetSources: SourceRef[];
 }
 
 export interface AssetInventoryItem {

@@ -11,7 +11,7 @@ const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megab
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
   'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
-  'full-game': { ref: '6408445ed6e98b61ea093e433c636f319ef01c4c', label: 'Full Game' },
+  'full-game': { ref: 'ec9cb3808cdfaf3b5a4579fd1233969d7121500f', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
@@ -57,10 +57,10 @@ function selectedAsset(ref, sourceRelative) {
       sha256: createHash('sha256').update(buffer).digest('hex'),
     };
   } catch {
-    // The actual local game asset is an allowed manual-sync source only when
-    // its exact public path is declared by the selected immutable code ref.
-    // It is copied, fingerprinted, and committed with the wiki snapshot; the
-    // game repository itself remains untouched.
+    // Some legacy canonical assets are intentionally stored outside Git. The
+    // immutable ref must still declare this exact public path before the
+    // read-only worktree can supply its bytes; local registry/config changes
+    // are never evaluated and therefore cannot add assets to the snapshot.
     const workingTreePath = join(sourceRepository, 'public', sourceRelative);
     try {
       const buffer = readFileSync(workingTreePath);
@@ -70,7 +70,7 @@ function selectedAsset(ref, sourceRelative) {
         sha256: createHash('sha256').update(buffer).digest('hex'),
       };
     } catch (error) {
-      fail(`Unable to resolve selected-variant asset '${sourceRelative}' from ${gitPath} or the read-only game working tree: ${error.message}`);
+      fail(`Unable to resolve selected-variant asset '${sourceRelative}' declared by immutable source ${ref} from ${gitPath} or its exact read-only public path: ${error.message}`);
     }
   }
 }
@@ -719,7 +719,7 @@ const CORE_DETAIL_SPECS = {
   },
 };
 
-function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, character, source }) {
+function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, character, enemyVisualVariants, source }) {
   const copy = { nameId: copyId(category, id, 'name') };
   const english = { [copy.nameId]: name };
   if (description) {
@@ -737,6 +737,7 @@ function makeEntry({ id, category, name, description, facts, visual, provisional
       facts,
       ...(core ? { core } : {}),
       ...(character ? { character } : {}),
+      ...(enemyVisualVariants?.length ? { enemyVisualVariants } : {}),
       source,
     },
     english,
@@ -1022,6 +1023,17 @@ function configuredModelRef(source, modelKey) {
   if (!modelKey) return null;
   const ref = source.objectMember('src/models/registry.ts', 'VOXEL_MODELS', modelKey, 'ref');
   return typeof ref === 'string' ? ref : null;
+}
+
+function configuredModelVisualAssets(source, modelKey) {
+  if (!modelKey) return [];
+  const fields = ['ref', 'sideProfileRef', 'backPaintRef', 'topPaintRef'];
+  return fields.flatMap((field) => {
+    const asset = source.objectMember('src/models/registry.ts', 'VOXEL_MODELS', modelKey, field);
+    return typeof asset === 'string'
+      ? [{ asset, source: sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.${field}`) }]
+      : [];
+  });
 }
 
 function importTranslations(variant, requiredCopyIds) {
@@ -1448,8 +1460,8 @@ function projectVariant(variant, includeTranslations = true) {
   const finalBossIndex = (() => {
     try { return source.export(config, 'FINAL_BOSS_TYPE_INDEX'); } catch { return null; }
   })();
-  const finalBossProvisional = (() => {
-    try { return source.export(config, 'FINAL_BOSS_PROVISIONAL'); } catch { return null; }
+  const finalBoss = (() => {
+    try { return source.export(config, 'FINAL_BOSS'); } catch { return null; }
   })();
   const visual = source.export(config, 'VISUAL');
   const entries = [];
@@ -1563,15 +1575,15 @@ function projectVariant(variant, includeTranslations = true) {
     const category = isBoss ? 'bosses' : 'enemies';
     const entryId = `${isBoss ? 'boss' : 'enemy'}.${String(enemy.name).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`;
     const modelKey = explicitModelKey(enemy);
-    const modelRef = configuredModelRef(source, modelKey);
-    const assets = modelRef ? [modelRef] : [];
+    const modelVisualAssets = enemy.name === 'Drone'
+      ? configuredModelVisualAssets(source, modelKey)
+      : (() => {
+          const asset = configuredModelRef(source, modelKey);
+          return asset ? [{ asset, source: sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.ref`) }] : [];
+        })();
+    const assets = modelVisualAssets.map((item) => item.asset);
     const modelKeySource = modelKey ? sourceRef(config, `ENEMY_TYPES[${index}].modelKey`) : null;
-    for (const asset of assets) registerAsset(
-      entryId,
-      asset,
-      sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.ref`),
-      modelKeySource,
-    );
+    for (const item of modelVisualAssets) registerAsset(entryId, item.asset, item.source, modelKeySource);
     const combatFacts = [
       fact(
         'rawContactDamage',
@@ -1596,10 +1608,37 @@ function projectVariant(variant, includeTranslations = true) {
       combatFacts.push(fact('rawBurstProjectileDamage', boss.tesla?.projectileDamage, sourceRef(config, 'BOSS.tesla.projectileDamage')));
     }
     if (finalBossIndex === index) {
-      if (finalBossProvisional?.projectileDamage === undefined) {
-        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Provide FINAL_BOSS_PROVISIONAL.projectileDamage for the configured final boss.`);
+      if (finalBoss?.discharge?.projectileDamagePct === undefined) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Provide FINAL_BOSS.discharge.projectileDamagePct for the configured final boss.`);
       }
-      combatFacts.push(fact('rawBurstProjectileDamage', finalBossProvisional.projectileDamage, sourceRef(config, 'FINAL_BOSS_PROVISIONAL.projectileDamage')));
+      combatFacts.push(fact('dischargeDamageMaxHpFraction', finalBoss.discharge.projectileDamagePct, sourceRef(config, 'FINAL_BOSS.discharge.projectileDamagePct')));
+    }
+    const enemyVisualVariants = [];
+    for (const [mapId, variantModelKey] of Object.entries(enemy.mapModelKeys ?? {})) {
+      if (typeof variantModelKey !== 'string' || !/^[a-z0-9-]+$/.test(variantModelKey)) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Declare a valid visual-only map model key.`);
+      }
+      const map = maps.find((candidate) => candidate.id === mapId);
+      if (!map) fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Map visual variant must target an active canonical map.`);
+      const variantAssets = configuredModelVisualAssets(source, variantModelKey);
+      if (variantAssets.length === 0 || variantAssets[0].source.symbol !== `VOXEL_MODELS.${variantModelKey}.ref`) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Map visual variant must declare a canonical front ref.`);
+      }
+      const relationshipSource = sourceRef(config, `ENEMY_TYPES[${index}].mapModelKeys.${mapId}`);
+      for (const item of variantAssets) registerAsset(entryId, item.asset, item.source, relationshipSource);
+      const mapNameId = `enemies.${entryId}.visual-variant.${mapId}.map-name`;
+      const variantNameId = `enemies.${entryId}.visual-variant.${mapId}.name`;
+      addEnglishCopy(english, mapNameId, map.title, variant);
+      addEnglishCopy(english, variantNameId, variantModelKey.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' '), variant);
+      enemyVisualVariants.push({
+        mapId,
+        mapName: { copyId: mapNameId },
+        name: { copyId: variantNameId },
+        modelKey: variantModelKey,
+        assetRefs: variantAssets.map((item) => approvedAsset(variant, item.asset, entryId)),
+        modelKeySource: relationshipSource,
+        assetSources: variantAssets.map((item) => item.source),
+      });
     }
     add(makeEntry({
       id: entryId,
@@ -1612,7 +1651,7 @@ function projectVariant(variant, includeTranslations = true) {
         ...combatFacts,
       ],
       visual: visualFor(variant, entryId, assets),
-      provisional: isBoss && finalBossIndex === index,
+      ...(enemyVisualVariants.length > 0 ? { enemyVisualVariants } : {}),
       source: sourceRef(config, `ENEMY_TYPES[${index}]`),
     }));
   });
