@@ -52,13 +52,15 @@ try {
       }
     }
     if (variant === 'steam-demo') {
-      if (manifest.gameVersion !== '0.13.40-demo' || manifest.sourceRef !== '62e25812b254a5f32e74551900082ec6ed6fb5c5') fail('steam-demo: static bundle identity drifted from the immutable 0.13.40-demo source.');
+      if (manifest.gameVersion !== '0.13.41-demo' || manifest.sourceRef !== '640790ea83e4c290ba4da1fb754074b672806be6') fail('steam-demo: static bundle identity drifted from the immutable 0.13.41-demo source.');
       const byId = (id) => manifest.entries.find((entry) => entry.id === id);
       if (byId('core.regen')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6].join('|')) fail('steam-demo: static Regen tiers drifted.');
       if (byId('core.lifesteal')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== '0.1|0.5|1|1.5|2') fail('steam-demo: static Lifesteal tiers drifted.');
       if (byId('character.field-engineer')?.character?.signature?.repairFraction !== 0.01) fail('steam-demo: static Field Repair fraction drifted.');
       const droneRefs = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/steam-demo/assets/2d/ref-drone-${view}.png`);
       if (byId('enemy.drone')?.visual?.assetRefs?.join('|') !== droneRefs.join('|') || /ref-drone-front\.png/.test(JSON.stringify(manifest))) fail('steam-demo: static Drone must use only the canonical v2 views.');
+      const demoEnemies = manifest.entries.filter((entry) => entry.category === 'enemies');
+      if (demoEnemies.length !== 6 || demoEnemies.some((entry) => entry.visual?.assetRefs?.length !== 3)) fail('steam-demo: all six active enemies require canonical front/side/back views.');
       const scrapyard = byId('map.scrapyard');
       if (scrapyard?.visual?.assetRefs?.[1] !== 'assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png' || scrapyard.facts?.find((fact) => fact.key === 'playHalfSize')?.value !== 89) fail('steam-demo: static Scrapyard wall or playable boundary drifted.');
       const contracts = manifest.entries.filter((entry) => entry.category === 'contracts');

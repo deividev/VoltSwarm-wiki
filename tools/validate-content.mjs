@@ -520,6 +520,23 @@ function validateEnemyVisualVariants(variant, entry, manifest, inventory) {
 }
 
 function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, inventory) {
+  if (variant === 'steam-demo' && entry.category === 'enemies') {
+    const expectedViews = {
+      'enemy.voltling': [['ref-voltling-front.png', 'ca89f17e81145f0523c108ed3950509e6714160806b2c4f6d4e0a5356370dc95'], ['ref-voltling-side-v1.png', 'a2aebd1dd5d3f85025cdfeb82ade30866574fd02389536133542d57a7d27f8e5'], ['ref-voltling-back-v1.png', '4e7aec18f7dafffae1c6899ddac1201819f23decb7935227c878e86089968ebf']],
+      'enemy.sparkrunner': [['ref-sparkrunner-front-v6.png', 'be0b366f29ae27996878f629722c326da84692754e4d32a8e63695d24a7fe6af'], ['ref-sparkrunner-side-v6.png', 'f548c8de214735de73c5738c8306f94e1786f1b1a18bc82e835952e72cdcb513'], ['ref-sparkrunner-back-v6.png', 'a2c5aeb926711df5df67ae9fa2b8f4f68f437e9cb165f42b8426b849553f8b34']],
+      'enemy.rustbrute': [['ref-rustbrute-front-v2.png', 'dd8d947e73e2c645114f8ff31bae214f089c06a2dda7b31463ae2cdedd4bc7d6'], ['ref-rustbrute-side-v2.png', 'b2a71a9a7ea7b6524b90ca9ee7180d129c4a33ed70456b4267dacd993df66903'], ['ref-rustbrute-back-v1.png', '8b5b9d261fb71d8f8655bf098cffc517f91d6f522388007757b2be9f7269819b']],
+      'enemy.roller': [['ref-roller-front.png', '58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd'], ['ref-roller-side-v1.png', 'dd298e7323077f777d69a9a1a6481c96395951fbd83d5e8aa37c76d5d62b7654'], ['ref-roller-back-v1.png', '58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd']],
+      'enemy.gunner': [['ref-gunner-front.png', '74ddbb67880ec44262ab3df86cd1eddf508da17c3e96996c1609509c5fea4bb7'], ['ref-gunner-side-v1.png', '6361fc1148105ccf489c83153ea3e0604bad1bedb2f32a8bcc6771fceb0f0404'], ['ref-gunner-back-v1.png', '56b084ff6de46431db18a7d147ff0e23e279f507b6f526eae444050f4e5d649a']],
+      'enemy.drone': [['ref-drone-front-v2.png', '81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402'], ['ref-drone-side-v2.png', '0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa'], ['ref-drone-back-v2.png', '9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c']],
+    }[entry.id];
+    if (!expectedViews) fail(`${variant}:${entry.id}: unexpected active enemy identity.`);
+    const expectedRefs = expectedViews.map(([file]) => `assets/${variant}/assets/2d/${file}`);
+    if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail(`${variant}:${entry.id}: every active enemy requires exact canonical front/side/back views.`);
+    expectedRefs.forEach((ref, index) => {
+      const asset = inventory.get(ref);
+      if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}` || asset.sha256 !== expectedViews[index][1]) fail(`${variant}:${entry.id}: canonical view lacks immutable Git provenance or exact hash: ${ref}.`);
+    });
+  }
   if (entry.id === 'enemy.drone') {
     const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/${variant}/assets/2d/ref-drone-${view}.png`);
     const expectedHashes = ['81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402', '0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa', '9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c'];
@@ -632,7 +649,7 @@ function validateVariant(variant) {
   }
   const expectedIdentity = variant === 'full-game'
     ? { sourceRef: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', gameVersion: '0.25.0' }
-    : { sourceRef: '62e25812b254a5f32e74551900082ec6ed6fb5c5', gameVersion: '0.13.40-demo' };
+    : { sourceRef: '640790ea83e4c290ba4da1fb754074b672806be6', gameVersion: '0.13.41-demo' };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
   }

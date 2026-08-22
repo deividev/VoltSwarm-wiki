@@ -10,7 +10,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
-  'steam-demo': { ref: '62e25812b254a5f32e74551900082ec6ed6fb5c5', label: 'Steam Demo' },
+  'steam-demo': { ref: '640790ea83e4c290ba4da1fb754074b672806be6', label: 'Steam Demo' },
   'full-game': { ref: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', label: 'Full Game' },
 };
 const categories = new Set([
@@ -1596,7 +1596,7 @@ function projectVariant(variant, includeTranslations = true) {
     const category = isBoss ? 'bosses' : 'enemies';
     const entryId = `${isBoss ? 'boss' : 'enemy'}.${String(enemy.name).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`;
     const modelKey = explicitModelKey(enemy);
-    const modelVisualAssets = enemy.name === 'Drone'
+    const modelVisualAssets = (variant === 'steam-demo' && !isBoss) || enemy.name === 'Drone'
       ? configuredModelVisualAssets(source, modelKey)
       : (() => {
           const asset = configuredModelRef(source, modelKey);
