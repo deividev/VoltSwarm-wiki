@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
-  "gameVersion": "0.24.0",
+  "gameVersion": "0.25.0",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8",
-  "sourceRef": "ba95b5b9f07f9e599c9fad8e3907ce121566d2c8",
+  "sourceBuildVersion": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9",
+  "sourceRef": "39b36ddcd61b5252b1c9dff1ba7880edcedb48c9",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -7785,6 +7785,168 @@
       }
     },
     {
+      "id": "enemy.axle-runner",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.axle-runner.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
+          "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
+          "assets/full-game/assets/2d/ref-axle-runner-back-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "gameplayIdentity",
+          "value": {
+            "copyId": "enemies.enemy.sparkrunner.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].name"
+          }
+        },
+        {
+          "key": "mapName",
+          "value": {
+            "copyId": "maps.map.megafactory.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "MAPS[1].title"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "axle-runner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 8.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 3073758,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 225,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 112,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+      }
+    },
+    {
       "id": "enemy.drone",
       "category": "enemies",
       "availability": "active",
@@ -7932,6 +8094,169 @@
       "source": {
         "file": "src/config.ts",
         "symbol": "ENEMY_TYPES[5]"
+      }
+    },
+    {
+      "id": "enemy.furnace-mite",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.furnace-mite.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-furnace-mite-front-v1.png",
+          "assets/full-game/assets/2d/ref-furnace-mite-side-v1.png",
+          "assets/full-game/assets/2d/ref-furnace-mite-back-v1.png",
+          "assets/full-game/assets/2d/ref-furnace-mite-top-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "gameplayIdentity",
+          "value": {
+            "copyId": "enemies.enemy.voltling.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].name"
+          }
+        },
+        {
+          "key": "mapName",
+          "value": {
+            "copyId": "maps.map.megafactory.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "MAPS[1].title"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "furnace-mite",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 15,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 5.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 0.9,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.55,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16757760,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 0,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 288,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[0].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
       }
     },
     {
@@ -8395,6 +8720,278 @@
       }
     },
     {
+      "id": "enemy.slagcaster",
+      "category": "enemies",
+      "availability": "active",
+      "provisional": true,
+      "copy": {
+        "nameId": "enemies.enemy.slagcaster.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-slagcaster-deployed-front-v1.png",
+          "assets/full-game/assets/2d/ref-slagcaster-deployed-side-v1.png",
+          "assets/full-game/assets/2d/ref-slagcaster-deployed-back-v1.png",
+          "assets/full-game/assets/2d/ref-slagcaster-closed-front-v1.png",
+          "assets/full-game/assets/2d/ref-slagcaster-closed-side-v1.png",
+          "assets/full-game/assets/2d/ref-slagcaster-closed-back-v1.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "gameplayIdentity",
+          "value": {
+            "copyId": "enemies.enemy.gunner.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].name"
+          }
+        },
+        {
+          "key": "mapName",
+          "value": {
+            "copyId": "maps.map.megafactory.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "MAPS[1].title"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.65,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 8247626,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 315,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        },
+        {
+          "key": "rawProjectileDamage",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "GUNNER.projectileDamage"
+          }
+        },
+        {
+          "key": "slagcaster.preferredDist",
+          "value": 14,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.preferredDist"
+          }
+        },
+        {
+          "key": "slagcaster.deployDurationS",
+          "value": 0.72,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.deployDurationS"
+          }
+        },
+        {
+          "key": "slagcaster.retractDurationS",
+          "value": 0.48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.retractDurationS"
+          }
+        },
+        {
+          "key": "slagcaster.fullyDeployedProgress",
+          "value": 0.999,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.fullyDeployedProgress"
+          }
+        },
+        {
+          "key": "slagcaster.firstShotDelayS",
+          "value": 0.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.firstShotDelayS"
+          }
+        },
+        {
+          "key": "slagcaster.rollingRadius",
+          "value": 0.61,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.rollingRadius"
+          }
+        },
+        {
+          "key": "slagcaster.projectile",
+          "value": {
+            "visualDiameter": 1.05,
+            "collisionRadius": 0.42,
+            "height": 1,
+            "spinRate": 5.5,
+            "mantleColor": 16738816,
+            "emberColor": 16753951,
+            "hotCoreColor": 16765802
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.projectile"
+          }
+        },
+        {
+          "key": "slagcaster.transform",
+          "value": {
+            "stagger": {
+              "shell": [
+                0,
+                0.58
+              ],
+              "anchors": [
+                0.08,
+                0.76
+              ],
+              "crucible": [
+                0.2,
+                0.88
+              ],
+              "cannon": [
+                0.34,
+                1
+              ]
+            },
+            "semantic": {
+              "anchorMaxY": -0.16,
+              "anchorMinAbsX": 0.24,
+              "cannonMaxX": -0.34,
+              "cannonMinY": -0.12,
+              "crucibleMinY": 0.58
+            }
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "SLAGCASTER.transform"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+      }
+    },
+    {
       "id": "enemy.sparkrunner",
       "category": "enemies",
       "availability": "active",
@@ -8422,16 +9019,6 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].modelKey"
-          }
-        },
-        {
-          "key": "mapModelKeys",
-          "value": {
-            "megafactory": "axle-runner"
-          },
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].mapModelKeys"
           }
         },
         {
@@ -8547,41 +9134,6 @@
           }
         }
       ],
-      "enemyVisualVariants": [
-        {
-          "mapId": "megafactory",
-          "mapName": {
-            "copyId": "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name"
-          },
-          "name": {
-            "copyId": "enemies.enemy.sparkrunner.visual-variant.megafactory.name"
-          },
-          "modelKey": "axle-runner",
-          "assetRefs": [
-            "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
-            "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
-            "assets/full-game/assets/2d/ref-axle-runner-back-v1.png"
-          ],
-          "modelKeySource": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
-          },
-          "assetSources": [
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.axle-runner.ref"
-            },
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.axle-runner.sideProfileRef"
-            },
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.axle-runner.backPaintRef"
-            }
-          ]
-        }
-      ],
       "source": {
         "file": "src/config.ts",
         "symbol": "ENEMY_TYPES[1]"
@@ -8615,16 +9167,6 @@
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].modelKey"
-          }
-        },
-        {
-          "key": "mapModelKeys",
-          "value": {
-            "megafactory": "furnace-mite"
-          },
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].mapModelKeys"
           }
         },
         {
@@ -8738,46 +9280,6 @@
             "file": "src/game.ts",
             "symbol": "Game.resolvePlayerContact"
           }
-        }
-      ],
-      "enemyVisualVariants": [
-        {
-          "mapId": "megafactory",
-          "mapName": {
-            "copyId": "enemies.enemy.voltling.visual-variant.megafactory.map-name"
-          },
-          "name": {
-            "copyId": "enemies.enemy.voltling.visual-variant.megafactory.name"
-          },
-          "modelKey": "furnace-mite",
-          "assetRefs": [
-            "assets/full-game/assets/2d/ref-furnace-mite-front-v1.png",
-            "assets/full-game/assets/2d/ref-furnace-mite-side-v1.png",
-            "assets/full-game/assets/2d/ref-furnace-mite-back-v1.png",
-            "assets/full-game/assets/2d/ref-furnace-mite-top-v1.png"
-          ],
-          "modelKeySource": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
-          },
-          "assetSources": [
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.furnace-mite.ref"
-            },
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.furnace-mite.sideProfileRef"
-            },
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.furnace-mite.backPaintRef"
-            },
-            {
-              "file": "src/models/registry.ts",
-              "symbol": "VOXEL_MODELS.furnace-mite.topPaintRef"
-            }
-          ]
         }
       ],
       "source": {
@@ -10948,21 +11450,20 @@
       "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
       "characters.character.field-engineer.name": "Field Engineer",
       "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into small repairs.",
-      "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Swarm Foundry",
-      "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",
       "enemies.enemy.voltling.name": "Voltling",
-      "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name": "Swarm Foundry",
-      "enemies.enemy.sparkrunner.visual-variant.megafactory.name": "Axle Runner",
+      "maps.map.megafactory.name": "Swarm Foundry",
+      "enemies.enemy.furnace-mite.name": "Furnace Mite",
       "enemies.enemy.sparkrunner.name": "Sparkrunner",
+      "enemies.enemy.axle-runner.name": "Axle Runner",
       "enemies.enemy.rustbrute.name": "Rustbrute",
       "enemies.enemy.roller.name": "Roller",
       "enemies.enemy.gunner.name": "Gunner",
+      "enemies.enemy.slagcaster.name": "Slagcaster",
       "enemies.enemy.drone.name": "Drone",
       "bosses.boss.crusher-king.name": "Crusher King",
       "bosses.boss.tesla-titan.name": "Tesla Titan",
       "bosses.boss.hazard-marshal.name": "Hazard Marshal",
       "maps.map.scrapyard.name": "Scrapyard",
-      "maps.map.megafactory.name": "Swarm Foundry",
       "contracts.contract.first-blood.name": "First Blood",
       "contracts.contract.first-blood.description": "Defeat 1 boss across your career.",
       "contracts.contract.second-wind.name": "Second Wind",
@@ -11907,7 +12408,7 @@
       "sourceRef": "assets/2d/ref-axle-runner-back-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-axle-runner-back-v1.png",
       "usedBy": [
-        "enemy.sparkrunner"
+        "enemy.axle-runner"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -11915,21 +12416,21 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.sparkrunner",
+          "entryId": "enemy.axle-runner",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-back-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-axle-runner-back-v1.png",
       "sha256": "a4c5462429964f57f46d7df5f3ec7ad3b496bb172bc763fb384ff89e8ca7241e"
     },
     {
       "sourceRef": "assets/2d/ref-axle-runner-front-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
       "usedBy": [
-        "enemy.sparkrunner"
+        "enemy.axle-runner"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -11937,21 +12438,21 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.sparkrunner",
+          "entryId": "enemy.axle-runner",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-front-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-axle-runner-front-v1.png",
       "sha256": "b29a2158261f5ddf6c5457a91a764a5f8bae6bb941bfd93862cca887631264f9"
     },
     {
       "sourceRef": "assets/2d/ref-axle-runner-side-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
       "usedBy": [
-        "enemy.sparkrunner"
+        "enemy.axle-runner"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -11959,14 +12460,14 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.sparkrunner",
+          "entryId": "enemy.axle-runner",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-side-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-axle-runner-side-v1.png",
       "sha256": "648c65c3013f53082693ee52985ed2463f22b2e5d487a690c206eff2c2b67cef"
     },
     {
@@ -12010,7 +12511,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-back-v2.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-drone-back-v2.png",
       "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
     },
     {
@@ -12032,7 +12533,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-front-v2.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-drone-front-v2.png",
       "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
     },
     {
@@ -12054,7 +12555,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-side-v2.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-drone-side-v2.png",
       "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
@@ -12067,14 +12568,14 @@
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
       },
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {
       "sourceRef": "assets/2d/ref-furnace-mite-back-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-back-v1.png",
       "usedBy": [
-        "enemy.voltling"
+        "enemy.furnace-mite"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -12082,21 +12583,21 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.voltling",
+          "entryId": "enemy.furnace-mite",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-back-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-furnace-mite-back-v1.png",
       "sha256": "baccfbd2e8601f4d177fe356d65571061015d8711e5d1bc52cf6b1d52eb42b89"
     },
     {
       "sourceRef": "assets/2d/ref-furnace-mite-front-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-front-v1.png",
       "usedBy": [
-        "enemy.voltling"
+        "enemy.furnace-mite"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -12104,21 +12605,21 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.voltling",
+          "entryId": "enemy.furnace-mite",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-front-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-furnace-mite-front-v1.png",
       "sha256": "eec38c89aaa28e8fa830c51e9000b62444b24b4a3beace3b0f2d502b1b26d9c3"
     },
     {
       "sourceRef": "assets/2d/ref-furnace-mite-side-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-side-v1.png",
       "usedBy": [
-        "enemy.voltling"
+        "enemy.furnace-mite"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -12126,21 +12627,21 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.voltling",
+          "entryId": "enemy.furnace-mite",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-side-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-furnace-mite-side-v1.png",
       "sha256": "0e4366776bede81ed66051baf486a15c2c7a56eac494dea10216cb7c5bc9769e"
     },
     {
       "sourceRef": "assets/2d/ref-furnace-mite-top-v1.png",
       "outputRef": "assets/full-game/assets/2d/ref-furnace-mite-top-v1.png",
       "usedBy": [
-        "enemy.voltling"
+        "enemy.furnace-mite"
       ],
       "source": {
         "file": "src/models/registry.ts",
@@ -12148,14 +12649,14 @@
       },
       "usageSources": [
         {
-          "entryId": "enemy.voltling",
+          "entryId": "enemy.furnace-mite",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[0].mapModelKeys.megafactory"
           }
         }
       ],
-      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-top-v1.png",
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-furnace-mite-top-v1.png",
       "sha256": "33c48bde0cfd927e5f4629fd07547e6e125cde00d314861c12af5ad5790be863"
     },
     {
@@ -12245,6 +12746,138 @@
       ],
       "sourceOrigin": "game-worktree:public/assets/2d/ref-rustbrute-front-v2.png",
       "sha256": "dd8d947e73e2c645114f8ff31bae214f089c06a2dda7b31463ae2cdedd4bc7d6"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-closed-back-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-closed-back-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster-closed.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-closed-back-v1.png",
+      "sha256": "f533c46f78875db8ce17865bd8f3717b4dc8c117d083cba670f3838c5a4e6dcb"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-closed-front-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-closed-front-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster-closed.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-closed-front-v1.png",
+      "sha256": "8b554a1824aaf04f42e0fce68d40db31f63d98978ef750238d53e532fc2abbb0"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-closed-side-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-closed-side-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster-closed.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-closed-side-v1.png",
+      "sha256": "edb6f01d48e87a07da972ba83e16515772f55cc8c42f6b2da53909d8e2a275bd"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-deployed-back-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-deployed-back-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-deployed-back-v1.png",
+      "sha256": "a0bc57bd6adb0c67f0d452acbe2601f7c2fc7023adc8e55b076f315b29bc700d"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-deployed-front-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-deployed-front-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-deployed-front-v1.png",
+      "sha256": "673b3286da6055a05e0fc4575bc7263433de63bbf83c46d5ef7438bbcf4afb17"
+    },
+    {
+      "sourceRef": "assets/2d/ref-slagcaster-deployed-side-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-slagcaster-deployed-side-v1.png",
+      "usedBy": [
+        "enemy.slagcaster"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.slagcaster.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.slagcaster",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:39b36ddcd61b5252b1c9dff1ba7880edcedb48c9:public/assets/2d/ref-slagcaster-deployed-side-v1.png",
+      "sha256": "af6548e60419967997a49597374adabb5461a78d7b01db5778a651f05101bed6"
     },
     {
       "sourceRef": "assets/2d/ref-sparkrunner-front-v6.png",

@@ -20,16 +20,14 @@ try {
   if (!existsSync(join(dist, 'index.html'))) fail('Static build is missing dist/index.html.');
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
   for (const fragment of [
-    '${concise}${enemyVisualVariantStrip(content, route.locale, entry)}',
-    '${badge(entry, route.locale)}${enemyVisualVariantStrip(content, route.locale, entry)}</td>',
-    "const variants = enemyVisualVariantLabel(content, route.locale, entry);",
-    "category === 'enemies' && route.variant === 'full-game'",
     "${category === 'enemies' ? searchMarkup(route) : ''}${body}",
-    "'enemy.playableIdentities'",
-    "'enemy.foundryVisualVariants'",
+    'entries.map((entry) => entryCard',
+    'entries.map((entry) => catalogueRow',
+    'matches.map((entry) =>',
   ]) {
-    if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes its required card/table/search/summary projection: ${fragment}`);
+    if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes independent entries in card/table/search projection: ${fragment}`);
   }
+  if (/enemyVisualVariants|enemyVisualVariant/.test(uiSource)) fail('Enemy catalogue UI still contains a nested enemy visual variant projection.');
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
     if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
@@ -46,8 +44,13 @@ try {
         fail(`${variant}: static bundle asset is missing or differs from its synchronized hash: ${asset.outputRef}.`);
       }
     }
-    if (variant === 'full-game' && /(?:arc[- ]courier|forge[- ]dart|slagcaster|enemy\.axle-runner)/i.test(JSON.stringify(manifest))) {
-      fail('full-game: preproduction content or an independent Axle Runner identity reached the static bundle.');
+    if (variant === 'full-game') {
+      const serialized = JSON.stringify(manifest);
+      if (/(?:arc[- ]courier|forge[- ]dart|enemyVisualVariants)/i.test(serialized)) fail('full-game: forbidden preproduction or nested enemy content reached the static bundle.');
+      const ids = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id).sort();
+      const expected = ['enemy.axle-runner', 'enemy.drone', 'enemy.furnace-mite', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.slagcaster', 'enemy.sparkrunner', 'enemy.voltling'];
+      if (ids.join('|') !== expected.join('|')) fail('full-game: static bundle must contain exactly nine independent enemy identities.');
+      if (manifest.entries.find((entry) => entry.id === 'enemy.slagcaster')?.provisional !== true) fail('full-game: Slagcaster must remain explicitly provisional.');
     }
   }
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;

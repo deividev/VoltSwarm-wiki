@@ -11,7 +11,7 @@ const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megab
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
   'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
-  'full-game': { ref: 'ba95b5b9f07f9e599c9fad8e3907ce121566d2c8', label: 'Full Game' },
+  'full-game': { ref: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
@@ -719,7 +719,7 @@ const CORE_DETAIL_SPECS = {
   },
 };
 
-function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, character, enemyVisualVariants, source }) {
+function makeEntry({ id, category, name, description, facts, visual, provisional = false, core, character, source }) {
   const copy = { nameId: copyId(category, id, 'name') };
   const english = { [copy.nameId]: name };
   if (description) {
@@ -737,7 +737,6 @@ function makeEntry({ id, category, name, description, facts, visual, provisional
       facts,
       ...(core ? { core } : {}),
       ...(character ? { character } : {}),
-      ...(enemyVisualVariants?.length ? { enemyVisualVariants } : {}),
       source,
     },
     english,
@@ -1444,6 +1443,9 @@ function projectVariant(variant, includeTranslations = true) {
   const player = source.export(config, 'PLAYER');
   const elites = source.export(config, 'ELITES');
   const gunner = source.export(config, 'GUNNER');
+  const slagcaster = (() => {
+    try { return source.export(config, 'SLAGCASTER'); } catch { return null; }
+  })();
   const boss = source.export(config, 'BOSS');
   const maps = (() => {
     try {
@@ -1613,47 +1615,66 @@ function projectVariant(variant, includeTranslations = true) {
       }
       combatFacts.push(fact('dischargeDamageMaxHpFraction', finalBoss.discharge.projectileDamagePct, sourceRef(config, 'FINAL_BOSS.discharge.projectileDamagePct')));
     }
-    const enemyVisualVariants = [];
-    for (const [mapId, variantModelKey] of Object.entries(enemy.mapModelKeys ?? {})) {
-      if (typeof variantModelKey !== 'string' || !/^[a-z0-9-]+$/.test(variantModelKey)) {
-        fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Declare a valid visual-only map model key.`);
-      }
-      const map = maps.find((candidate) => candidate.id === mapId);
-      if (!map) fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Map visual variant must target an active canonical map.`);
-      const variantAssets = configuredModelVisualAssets(source, variantModelKey);
-      if (variantAssets.length === 0 || variantAssets[0].source.symbol !== `VOXEL_MODELS.${variantModelKey}.ref`) {
-        fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Map visual variant must declare a canonical front ref.`);
-      }
-      const relationshipSource = sourceRef(config, `ENEMY_TYPES[${index}].mapModelKeys.${mapId}`);
-      for (const item of variantAssets) registerAsset(entryId, item.asset, item.source, relationshipSource);
-      const mapNameId = `enemies.${entryId}.visual-variant.${mapId}.map-name`;
-      const variantNameId = `enemies.${entryId}.visual-variant.${mapId}.name`;
-      addEnglishCopy(english, mapNameId, map.title, variant);
-      addEnglishCopy(english, variantNameId, variantModelKey.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' '), variant);
-      enemyVisualVariants.push({
-        mapId,
-        mapName: { copyId: mapNameId },
-        name: { copyId: variantNameId },
-        modelKey: variantModelKey,
-        assetRefs: variantAssets.map((item) => approvedAsset(variant, item.asset, entryId)),
-        modelKeySource: relationshipSource,
-        assetSources: variantAssets.map((item) => item.source),
-      });
-    }
     add(makeEntry({
       id: entryId,
       category,
       name: enemy.name,
       facts: [
         ...Object.entries(enemy)
-          .filter(([key]) => key !== 'isBoss')
+          .filter(([key]) => !['isBoss', 'mapModelKeys'].includes(key))
           .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
         ...combatFacts,
       ],
       visual: visualFor(variant, entryId, assets),
-      ...(enemyVisualVariants.length > 0 ? { enemyVisualVariants } : {}),
       source: sourceRef(config, `ENEMY_TYPES[${index}]`),
     }));
+
+    if (!isBoss && variant === 'full-game') {
+      for (const [mapId, variantModelKey] of Object.entries(enemy.mapModelKeys ?? {})) {
+        if (typeof variantModelKey !== 'string' || !/^[a-z0-9-]+$/.test(variantModelKey)) {
+          fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Declare a valid map-specific enemy model key.`);
+        }
+        const map = maps.find((candidate) => candidate.id === mapId);
+        if (!map) fail(`VARIANT=${variant} ENTRY=${entryId} MAP=${mapId} ACTION=Map-specific enemy must target an active canonical map.`);
+        const derivedEntryId = `enemy.${variantModelKey}`;
+        const derivedName = variantModelKey.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ');
+        const relationshipSource = sourceRef(config, `ENEMY_TYPES[${index}].mapModelKeys.${mapId}`);
+        const variantAssets = [
+          ...configuredModelVisualAssets(source, variantModelKey),
+          ...(variantModelKey === 'slagcaster' ? configuredModelVisualAssets(source, 'slagcaster-closed') : []),
+        ];
+        if (variantAssets.length === 0 || variantAssets[0].source.symbol !== `VOXEL_MODELS.${variantModelKey}.ref`) {
+          fail(`VARIANT=${variant} ENTRY=${derivedEntryId} ACTION=Map-specific enemy must declare a canonical front ref.`);
+        }
+        if (variantModelKey === 'slagcaster' && (!slagcaster || variantAssets.length !== 6)) {
+          fail(`VARIANT=${variant} ENTRY=${derivedEntryId} ACTION=Slagcaster requires SLAGCASTER behavior and six committed runtime views.`);
+        }
+        for (const item of variantAssets) registerAsset(derivedEntryId, item.asset, item.source, relationshipSource);
+        const derivedCombatFacts = combatFacts.map((item) => ({ ...item }));
+        const mapNameCopy = addEnglishCopy(english, copyId('maps', `map.${mapId}`, 'name'), map.title, variant);
+        const derivedFacts = [
+          fact('gameplayIdentity', addEnglishCopy(english, copyId('enemies', entryId, 'name'), enemy.name, variant), sourceRef(config, `ENEMY_TYPES[${index}].name`)),
+          fact('mapName', mapNameCopy, sourceRef(config, 'MAPS[1].title')),
+          fact('modelKey', variantModelKey, relationshipSource),
+          ...Object.entries(enemy)
+            .filter(([key]) => !['name', 'modelKey', 'mapModelKeys', 'isBoss'].includes(key))
+            .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
+          ...derivedCombatFacts,
+          ...(variantModelKey === 'slagcaster'
+            ? Object.entries(slagcaster).map(([key, value]) => fact(`slagcaster.${key}`, value, sourceRef(config, `SLAGCASTER.${key}`)))
+            : []),
+        ];
+        add(makeEntry({
+          id: derivedEntryId,
+          category: 'enemies',
+          name: derivedName,
+          facts: derivedFacts,
+          visual: visualFor(variant, derivedEntryId, variantAssets.map((item) => item.asset)),
+          provisional: variantModelKey === 'slagcaster',
+          source: relationshipSource,
+        }));
+      }
+    }
   });
 
   for (const map of maps) {

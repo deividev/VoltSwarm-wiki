@@ -226,44 +226,40 @@ function validateAssetSource(variant, entry, asset) {
       fail(`${variant}:${entry.id}: character art must be declared by its CHARACTER_REGISTRY portrait field.`);
     }
   } else if (entry.category === 'enemies' || entry.category === 'bosses') {
-    const visualVariant = entry.enemyVisualVariants?.find((variant) => variant.assetRefs?.includes(asset.outputRef));
-    if (visualVariant) {
-      if (
-        entry.category !== 'enemies'
-        || visualVariant.modelKeySource?.file !== 'src/config.ts'
-        || !/^ENEMY_TYPES\[\d+\]\.mapModelKeys\.[a-z0-9-]+$/.test(visualVariant.modelKeySource?.symbol ?? '')
-        || asset.source?.file !== 'src/models/registry.ts'
-        || ![`VOXEL_MODELS.${visualVariant.modelKey}.ref`, `VOXEL_MODELS.${visualVariant.modelKey}.sideProfileRef`, `VOXEL_MODELS.${visualVariant.modelKey}.backPaintRef`, `VOXEL_MODELS.${visualVariant.modelKey}.topPaintRef`].includes(asset.source?.symbol)
-      ) fail(`${variant}:${entry.id}: map visual variant asset lacks exact mapModelKeys and registry provenance.`);
-      const relationships = asset.usageSources?.filter((usage) => usage.entryId === entry.id) ?? [];
-      if (relationships.length !== 1 || relationships[0].source?.file !== visualVariant.modelKeySource.file
-        || relationships[0].source?.symbol !== visualVariant.modelKeySource.symbol) {
-        fail(`${variant}:${entry.id}: map visual variant asset must record its exact ENEMY_TYPES mapModelKeys relationship.`);
-      }
-      return;
-    }
     const modelKey = assertFact(entry, 'modelKey');
+    const derived = {
+      'enemy.furnace-mite': { slot: 0, modelKey: 'furnace-mite', assetModels: ['furnace-mite'] },
+      'enemy.axle-runner': { slot: 1, modelKey: 'axle-runner', assetModels: ['axle-runner'] },
+      'enemy.slagcaster': { slot: 4, modelKey: 'slagcaster', assetModels: ['slagcaster', 'slagcaster-closed'] },
+    }[entry.id];
+    const relationshipSource = derived
+      ? { file: 'src/config.ts', symbol: `ENEMY_TYPES[${derived.slot}].mapModelKeys.megafactory` }
+      : modelKey.source;
     if (
       typeof modelKey.value !== 'string'
       || !/^[a-z0-9-]+$/.test(modelKey.value)
       || modelKey.source?.file !== 'src/config.ts'
-      || !/^ENEMY_TYPES\[\d+\]\.modelKey$/.test(modelKey.source?.symbol ?? '')
+      || (derived
+        ? modelKey.value !== derived.modelKey || modelKey.source?.symbol !== relationshipSource.symbol
+        : !/^ENEMY_TYPES\[\d+\]\.modelKey$/.test(modelKey.source?.symbol ?? ''))
     ) {
-      fail(`${variant}:${entry.id}: enemy/boss art requires an explicit ENEMY_TYPES[index].modelKey fact; inferred name mappings are forbidden.`);
+      fail(`${variant}:${entry.id}: enemy/boss art requires an exact ENEMY_TYPES model relationship; inferred name mappings are forbidden.`);
     }
-    if (source.file !== 'src/models/registry.ts' || ![
-      `VOXEL_MODELS.${modelKey.value}.ref`,
-      `VOXEL_MODELS.${modelKey.value}.sideProfileRef`,
-      `VOXEL_MODELS.${modelKey.value}.backPaintRef`,
-      `VOXEL_MODELS.${modelKey.value}.topPaintRef`,
-    ].includes(source.symbol)) {
+    const assetModels = derived?.assetModels ?? [modelKey.value];
+    const allowedSymbols = assetModels.flatMap((assetModel) => [
+      `VOXEL_MODELS.${assetModel}.ref`,
+      `VOXEL_MODELS.${assetModel}.sideProfileRef`,
+      `VOXEL_MODELS.${assetModel}.backPaintRef`,
+      `VOXEL_MODELS.${assetModel}.topPaintRef`,
+    ]);
+    if (source.file !== 'src/models/registry.ts' || !allowedSymbols.includes(source.symbol)) {
       fail(`${variant}:${entry.id}: enemy/boss asset must be a declared visual ref of its explicit model key.`);
     }
     const relationships = asset.usageSources?.filter((usage) => usage.entryId === entry.id) ?? [];
     if (
       relationships.length !== 1
-      || relationships[0].source?.file !== modelKey.source.file
-      || relationships[0].source?.symbol !== modelKey.source.symbol
+      || relationships[0].source?.file !== relationshipSource.file
+      || relationships[0].source?.symbol !== relationshipSource.symbol
     ) {
       fail(`${variant}:${entry.id}: enemy/boss asset must record the exact ENEMY_TYPES[index].modelKey relationship that authorizes it.`);
     }
@@ -447,7 +443,6 @@ function validateModTierData(variant, manifest) {
 
 function entryAssetRefs(entry) {
   const refs = [...(entry.visual?.assetRefs ?? [])];
-  refs.push(...(entry.enemyVisualVariants ?? []).flatMap((variant) => variant.assetRefs ?? []));
   if (entry.character) {
     refs.push(...entry.character.stats.map((row) => row.visual?.assetRef).filter(Boolean));
     for (const visual of [entry.character.signature?.visual, entry.character.tradeoff?.visual, entry.character.recommendation?.visual]) {
@@ -458,47 +453,57 @@ function entryAssetRefs(entry) {
 }
 
 function validateEnemyVisualVariants(variant, entry, manifest, inventory) {
-  const visualVariants = entry.enemyVisualVariants ?? [];
-  const expectedByEntry = variant === 'full-game' ? {
-    'enemy.voltling': {
-      modelKey: 'furnace-mite', name: 'Furnace Mite', index: 0,
-      views: ['front-v1', 'side-v1', 'back-v1', 'top-v1'],
-    },
-    'enemy.sparkrunner': {
-      modelKey: 'axle-runner', name: 'Axle Runner', index: 1,
-      views: ['front-v1', 'side-v1', 'back-v1'],
-    },
-  } : {};
-  const expected = expectedByEntry[entry.id];
-  if (!expected) {
-    if (visualVariants.length !== 0) fail(`${variant}:${entry.id}: unexpected map visual variant.`);
-    return;
-  }
-  if (visualVariants.length !== 1) fail(`${variant}:${entry.id}: playable enemy must expose exactly one declared Swarm Foundry visual variant.`);
-  const [visual] = visualVariants;
-  const expectedRefs = expected.views.map((view) => `assets/full-game/assets/2d/ref-${expected.modelKey}-${view}.png`);
-  if (
-    visual.mapId !== 'megafactory'
-    || visual.modelKey !== expected.modelKey
-    || manifest.copy.en[visual.mapName?.copyId] !== 'Swarm Foundry'
-    || manifest.copy.en[visual.name?.copyId] !== expected.name
-    || visual.modelKeySource?.file !== 'src/config.ts'
-    || visual.modelKeySource?.symbol !== `ENEMY_TYPES[${expected.index}].mapModelKeys.megafactory`
-    || visual.assetRefs?.join('|') !== expectedRefs.join('|')
-  ) fail(`${variant}:${entry.id}: ${expected.name} must remain the exact megafactory visual variant of its playable identity.`);
-  visual.assetRefs.forEach((ref, index) => {
-    const asset = inventory.get(ref);
-    if (!asset || !asset.usedBy.includes(entry.id)) fail(`${variant}:${entry.id}: map visual variant asset is missing from the immutable inventory: ${ref}.`);
-    if (visual.assetSources?.[index]?.file !== asset.source?.file || visual.assetSources?.[index]?.symbol !== asset.source?.symbol) {
-      fail(`${variant}:${entry.id}: map visual variant asset source order/provenance drifted: ${ref}.`);
-    }
-    validateAssetSource(variant, entry, asset);
-  });
+  if (Object.hasOwn(entry, 'enemyVisualVariants')) fail(`${variant}:${entry.id}: nested enemyVisualVariants are forbidden; map enemies are independent identities.`);
 }
 
-function validateFullGameEnemySnapshot(variant, entry, manifest, inventory) {
+function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, inventory) {
   if (variant !== 'full-game') return;
-  if (/(?:arc[- ]courier|forge[- ]dart|slagcaster)/i.test(JSON.stringify(entry))) fail(`${variant}:${entry.id}: preproduction-only enemy content must not be published.`);
+  if (/(?:arc[- ]courier|forge[- ]dart)/i.test(JSON.stringify(entry))) fail(`${variant}:${entry.id}: preproduction-only enemy content must not be published.`);
+  const derived = {
+    'enemy.furnace-mite': { slot: 0, baseId: 'enemy.voltling', name: 'Furnace Mite', gameplayIdentity: 'Voltling', modelKey: 'furnace-mite', views: ['front-v1', 'side-v1', 'back-v1', 'top-v1'] },
+    'enemy.axle-runner': { slot: 1, baseId: 'enemy.sparkrunner', name: 'Axle Runner', gameplayIdentity: 'Sparkrunner', modelKey: 'axle-runner', views: ['front-v1', 'side-v1', 'back-v1'] },
+    'enemy.slagcaster': { slot: 4, baseId: 'enemy.gunner', name: 'Slagcaster', gameplayIdentity: 'Gunner', modelKey: 'slagcaster', views: ['deployed-front-v1', 'deployed-side-v1', 'deployed-back-v1', 'closed-front-v1', 'closed-side-v1', 'closed-back-v1'], provisional: true },
+  }[entry.id];
+  if (derived) {
+    const relationship = { file: 'src/config.ts', symbol: `ENEMY_TYPES[${derived.slot}].mapModelKeys.megafactory` };
+    if (manifest.copy.en[entry.copy.nameId] !== derived.name || entry.provisional !== derived.provisional) fail(`${variant}:${entry.id}: independent map identity name/provisional state drifted.`);
+    const localized = {
+      gameplayIdentity: { copyId: `enemies.${derived.baseId}.name`, en: derived.gameplayIdentity, es: derived.gameplayIdentity === 'Sparkrunner' ? 'Correcorriente' : derived.gameplayIdentity === 'Gunner' ? 'Artillero' : 'Voltling', source: { file: 'src/config.ts', symbol: `ENEMY_TYPES[${derived.slot}].name` } },
+      mapName: { copyId: 'maps.map.megafactory.name', en: 'Swarm Foundry', es: 'Fundición del Enjambre', source: { file: 'src/config.ts', symbol: 'MAPS[1].title' } },
+    };
+    for (const [key, expected] of Object.entries(localized)) {
+      const value = assertFact(entry, key, expected.source).value;
+      if (!isCopyValue(value) || value.copyId !== expected.copyId || manifest.copy.en[value.copyId] !== expected.en || spanish.copy[value.copyId] !== expected.es) fail(`${variant}:${entry.id}:${key}: translated identity metadata or canonical provenance drifted.`);
+    }
+    const statKeys = ['behavior', 'hp', 'speed', 'scale', 'radius', 'xp', 'color', 'unlockAtS', 'weight', 'gold', 'capacity'];
+    const baseEntry = manifest.entries.find((candidate) => candidate.id === derived.baseId);
+    for (const key of statKeys) {
+      const fact = assertFact(entry, key, { file: 'src/config.ts', symbol: `ENEMY_TYPES[${derived.slot}].${key}` });
+      if (JSON.stringify(fact.value) !== JSON.stringify(assertFact(baseEntry, key).value)) fail(`${variant}:${entry.id}:${key}: derived gameplay stat must exactly copy ${derived.baseId}.`);
+    }
+    const combatKeys = ['rawContactDamage', 'eliteContactDamageMultiplier', 'eliteRawContactDamage', ...(entry.id === 'enemy.slagcaster' ? ['rawProjectileDamage'] : [])];
+    for (const key of combatKeys) {
+      if (JSON.stringify(assertFact(entry, key).value) !== JSON.stringify(assertFact(baseEntry, key).value)) fail(`${variant}:${entry.id}:${key}: derived combat fact must exactly copy ${derived.baseId}.`);
+    }
+    const expectedRefs = derived.views.map((view) => {
+      return `assets/full-game/assets/2d/ref-${derived.modelKey}-${view}.png`;
+    });
+    if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail(`${variant}:${entry.id}: exact versioned runtime asset order drifted.`);
+    for (const ref of expectedRefs) {
+      const asset = inventory.get(ref);
+      if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}`) fail(`${variant}:${entry.id}: asset must come from the immutable Git snapshot: ${ref}.`);
+    }
+    if (entry.id === 'enemy.slagcaster') {
+      const expectedBehavior = { preferredDist: 14, deployDurationS: 0.72, retractDurationS: 0.48, fullyDeployedProgress: 0.999, firstShotDelayS: 0.2, rollingRadius: 0.61 };
+      for (const [key, value] of Object.entries(expectedBehavior)) {
+        if (assertFact(entry, `slagcaster.${key}`, { file: 'src/config.ts', symbol: `SLAGCASTER.${key}` }).value !== value) fail(`${variant}:${entry.id}: SLAGCASTER.${key} drifted.`);
+      }
+      for (const key of ['projectile', 'transform']) assertFact(entry, `slagcaster.${key}`, { file: 'src/config.ts', symbol: `SLAGCASTER.${key}` });
+    }
+    const allowedFacts = new Set(['gameplayIdentity', 'mapName', 'modelKey', ...statKeys, ...combatKeys]);
+    if (entry.id === 'enemy.slagcaster') for (const key of ['preferredDist', 'deployDurationS', 'retractDurationS', 'fullyDeployedProgress', 'firstShotDelayS', 'rollingRadius', 'projectile', 'transform']) allowedFacts.add(`slagcaster.${key}`);
+    if (entry.facts.some((fact) => !allowedFacts.has(fact.key)) || entry.facts.length !== allowedFacts.size) fail(`${variant}:${entry.id}: derived identity contains invented or duplicate gameplay facts.`);
+  }
   if (entry.id === 'enemy.drone') {
     const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/full-game/assets/2d/ref-drone-${view}.png`);
     if (entry.visual?.assetRefs?.join('|') !== expected.join('|')) fail(`${variant}:${entry.id}: Drone must use its exact canonical v2 front/side/back views.`);
@@ -529,20 +534,18 @@ function validateVariant(variant) {
     fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
   }
   const expectedIdentity = variant === 'full-game'
-    ? { sourceRef: 'ba95b5b9f07f9e599c9fad8e3907ce121566d2c8', gameVersion: '0.24.0' }
+    ? { sourceRef: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', gameVersion: '0.25.0' }
     : { sourceRef: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', gameVersion: '0.13.28-demo' };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
   }
   if (variant === 'full-game') {
     const serialized = JSON.stringify(manifest);
-    if (/(?:arc[- ]courier|forge[- ]dart|slagcaster)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);
-    if (/enemy\.axle-runner/.test(serialized)) fail(`${variant}: Axle Runner must remain a Sparkrunner map visual variant, never an independent entry.`);
+    if (/(?:arc[- ]courier|forge[- ]dart)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);
+    if (/enemyVisualVariants/.test(serialized)) fail(`${variant}: nested enemy visual variants reached the public manifest.`);
     const enemyIds = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id).sort();
-    const expectedEnemyIds = ['enemy.drone', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.sparkrunner', 'enemy.voltling'];
-    if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish exactly six playable enemy identities and no visual variants as independent entries.`);
-    const visualVariantCount = manifest.entries.reduce((count, entry) => count + (entry.enemyVisualVariants?.length ?? 0), 0);
-    if (visualVariantCount !== 2) fail(`${variant}: publish exactly two Swarm Foundry visual variants.`);
+    const expectedEnemyIds = ['enemy.axle-runner', 'enemy.drone', 'enemy.furnace-mite', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.slagcaster', 'enemy.sparkrunner', 'enemy.voltling'];
+    if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish exactly the nine audited independent enemy identities.`);
   }
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
   validateModTierData(variant, manifest);
@@ -600,7 +603,7 @@ function validateVariant(variant) {
     }
     validateCharacterFacts(entry, manifest, spanish, inventory);
     validateEnemyVisualVariants(variant, entry, manifest, inventory);
-    validateFullGameEnemySnapshot(variant, entry, manifest, inventory);
+    validateFullGameEnemySnapshot(variant, entry, manifest, spanish, inventory);
     validateCombatFacts(entry);
     validateCoreEntry(variant, entry, manifest, spanish);
   }
