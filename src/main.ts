@@ -582,8 +582,10 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const modTier = modTierPresentation(content, entry);
-  const thumbnail = entry.visual.assetRefs[0] ? `<img class="catalogue-entry-thumbnail" src="/${encodeURI(entry.visual.assetRefs[0])}" alt="" aria-hidden="true">` : '';
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
+  const enemyModifier = content.manifest.variant === 'full-game' && entry.category === 'enemies' ? ' catalogue-entry-link--enemy' : '';
+  const thumbnailModifier = content.manifest.variant === 'full-game' && entry.category === 'enemies' ? ' catalogue-entry-thumbnail--enemy' : '';
+  const thumbnail = entry.visual.assetRefs[0] ? `<img class="catalogue-entry-thumbnail${thumbnailModifier}" src="/${encodeURI(entry.visual.assetRefs[0])}" alt="" aria-hidden="true">` : '';
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {

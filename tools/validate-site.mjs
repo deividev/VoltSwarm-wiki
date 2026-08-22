@@ -29,10 +29,10 @@ try {
     if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes independent entries in card/table/search projection: ${fragment}`);
   }
   if (/enemyVisualVariants|enemyVisualVariant/.test(uiSource)) fail('Enemy catalogue UI still contains a nested enemy visual variant projection.');
-  for (const fragment of ['class="catalogue-entry-link"', 'class="catalogue-entry-thumbnail"', 'alt="" aria-hidden="true"']) {
+  for (const fragment of ["content.manifest.variant === 'full-game' && entry.category === 'enemies'", 'catalogue-entry-link--enemy', 'catalogue-entry-thumbnail--enemy', 'alt="" aria-hidden="true"']) {
     if (!uiSource.includes(fragment)) fail(`Comparison table thumbnail semantics drifted: ${fragment}`);
   }
-  for (const fragment of ['.catalogue-entry-link { display: inline-flex;', 'min-width: 0;', '.catalogue-entry-thumbnail { width: 3rem; height: 3rem; flex: none; object-fit: contain;']) {
+  for (const fragment of ['.catalogue-entry-link--enemy { width: max-content; max-width: 100%; flex-direction: column-reverse;', '.catalogue-entry-thumbnail--enemy { width: clamp(7rem, 10vw, 10rem); height: clamp(7rem, 10vw, 10rem); object-fit: contain;']) {
     if (!cssSource.includes(fragment)) fail(`Comparison table responsive thumbnail styling drifted: ${fragment}`);
   }
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
