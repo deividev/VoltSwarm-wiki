@@ -19,6 +19,7 @@ const mount = document.querySelector<HTMLDivElement>('#app');
 if (!mount) throw new Error('The wiki app mount point is unavailable.');
 
 const app: HTMLDivElement = mount;
+const fullGameEnemyOrder = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
 
 const labels: Record<Locale, Record<string, string>> = {
   en: {
@@ -429,6 +430,9 @@ function modTierStyle(tier: ModTierPresentation | null): string {
 }
 
 function sortCatalogueEntries(content: LoadedContent, category: CategoryId, entries: WikiEntry[]): WikiEntry[] {
+  if (category === 'enemies' && content.manifest.variant === 'full-game') {
+    return [...entries].sort((left, right) => fullGameEnemyOrder.indexOf(left.id) - fullGameEnemyOrder.indexOf(right.id));
+  }
   if (category !== 'mods') return entries;
   const tierIndex = new Map(content.manifest.modTiers.palette.map((item, index) => [item.tier, index]));
   return [...entries].sort((left, right) => {
@@ -578,7 +582,8 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const modTier = modTierPresentation(content, entry);
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
+  const thumbnail = entry.visual.assetRefs[0] ? `<img class="catalogue-entry-thumbnail" src="/${encodeURI(entry.visual.assetRefs[0])}" alt="" aria-hidden="true">` : '';
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {

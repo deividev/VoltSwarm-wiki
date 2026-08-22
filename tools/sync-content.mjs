@@ -16,6 +16,7 @@ const variants = {
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
 ]);
+const fullGameEnemyOrder = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
 
 class SyncError extends Error {
   constructor(message) {
@@ -1718,7 +1719,12 @@ function projectVariant(variant, includeTranslations = true) {
     }));
   }
 
-  entries.sort((left, right) => left.category.localeCompare(right.category) || left.id.localeCompare(right.id));
+  entries.sort((left, right) => {
+    const categoryOrder = left.category.localeCompare(right.category);
+    if (categoryOrder) return categoryOrder;
+    if (variant === 'full-game' && left.category === 'enemies') return fullGameEnemyOrder.indexOf(left.id) - fullGameEnemyOrder.indexOf(right.id);
+    return left.id.localeCompare(right.id);
+  });
   const requiredCopyIds = Object.keys(english).sort();
   const spanish = includeTranslations
     ? importTranslations(variant, requiredCopyIds)

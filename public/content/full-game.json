@@ -7785,47 +7785,33 @@
       }
     },
     {
-      "id": "enemy.axle-runner",
+      "id": "enemy.voltling",
       "category": "enemies",
       "availability": "active",
       "copy": {
-        "nameId": "enemies.enemy.axle-runner.name"
+        "nameId": "enemies.enemy.voltling.name"
       },
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
-          "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
-          "assets/full-game/assets/2d/ref-axle-runner-back-v1.png"
+          "assets/full-game/assets/2d/ref-voltling-front.png"
         ]
       },
       "facts": [
         {
-          "key": "gameplayIdentity",
-          "value": {
-            "copyId": "enemies.enemy.sparkrunner.name"
-          },
+          "key": "name",
+          "value": "Voltling",
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].name"
-          }
-        },
-        {
-          "key": "mapName",
-          "value": {
-            "copyId": "maps.map.megafactory.name"
-          },
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "MAPS[1].title"
+            "symbol": "ENEMY_TYPES[0].name"
           }
         },
         {
           "key": "modelKey",
-          "value": "axle-runner",
+          "value": "voltling",
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+            "symbol": "ENEMY_TYPES[0].modelKey"
           }
         },
         {
@@ -7833,87 +7819,87 @@
           "value": "chase",
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].behavior"
+            "symbol": "ENEMY_TYPES[0].behavior"
           }
         },
         {
           "key": "hp",
-          "value": 35,
+          "value": 15,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].hp"
+            "symbol": "ENEMY_TYPES[0].hp"
           }
         },
         {
           "key": "speed",
-          "value": 8.5,
+          "value": 5.5,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].speed"
+            "symbol": "ENEMY_TYPES[0].speed"
           }
         },
         {
           "key": "scale",
-          "value": 1.1,
+          "value": 0.9,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].scale"
+            "symbol": "ENEMY_TYPES[0].scale"
           }
         },
         {
           "key": "radius",
-          "value": 0.6,
+          "value": 0.55,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].radius"
+            "symbol": "ENEMY_TYPES[0].radius"
           }
         },
         {
           "key": "xp",
-          "value": 4,
+          "value": 1,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].xp"
+            "symbol": "ENEMY_TYPES[0].xp"
           }
         },
         {
           "key": "color",
-          "value": 3073758,
+          "value": 16757760,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].color"
+            "symbol": "ENEMY_TYPES[0].color"
           }
         },
         {
           "key": "unlockAtS",
-          "value": 225,
+          "value": 0,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].unlockAtS"
+            "symbol": "ENEMY_TYPES[0].unlockAtS"
           }
         },
         {
           "key": "weight",
-          "value": 3,
+          "value": 10,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].weight"
+            "symbol": "ENEMY_TYPES[0].weight"
           }
         },
         {
           "key": "gold",
-          "value": 3,
+          "value": 2,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].gold"
+            "symbol": "ENEMY_TYPES[0].gold"
           }
         },
         {
           "key": "capacity",
-          "value": 112,
+          "value": 288,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].capacity"
+            "symbol": "ENEMY_TYPES[0].capacity"
           }
         },
         {
@@ -7943,7 +7929,7 @@
       ],
       "source": {
         "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+        "symbol": "ENEMY_TYPES[0]"
       }
     },
     {
@@ -8094,6 +8080,614 @@
       "source": {
         "file": "src/config.ts",
         "symbol": "ENEMY_TYPES[5]"
+      }
+    },
+    {
+      "id": "enemy.roller",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.roller.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-roller-front.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].modelKey"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "roller",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 27,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 7.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 11561471,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 150,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 40,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[3].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[3]"
+      }
+    },
+    {
+      "id": "enemy.sparkrunner",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.sparkrunner.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-sparkrunner-front-v6.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].modelKey"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "chase",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 8.5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 3073758,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 225,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 112,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[1]"
+      }
+    },
+    {
+      "id": "enemy.gunner",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.gunner.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-gunner-front.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].modelKey"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "gunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 0.65,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 5,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 8247626,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 315,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 4,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].gold"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 48,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[4].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        },
+        {
+          "key": "rawProjectileDamage",
+          "value": 10,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "GUNNER.projectileDamage"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[4]"
+      }
+    },
+    {
+      "id": "enemy.rustbrute",
+      "category": "enemies",
+      "availability": "active",
+      "copy": {
+        "nameId": "enemies.enemy.rustbrute.name"
+      },
+      "visual": {
+        "treatment": "approved-asset",
+        "assetRefs": [
+          "assets/full-game/assets/2d/ref-rustbrute-front-v2.png"
+        ]
+      },
+      "facts": [
+        {
+          "key": "name",
+          "value": "Rustbrute",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].name"
+          }
+        },
+        {
+          "key": "modelKey",
+          "value": "rustbrute",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].modelKey"
+          }
+        },
+        {
+          "key": "behavior",
+          "value": "charger",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].behavior"
+          }
+        },
+        {
+          "key": "hp",
+          "value": 68,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].hp"
+          }
+        },
+        {
+          "key": "speed",
+          "value": 2.6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].speed"
+          }
+        },
+        {
+          "key": "scale",
+          "value": 1.8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].scale"
+          }
+        },
+        {
+          "key": "radius",
+          "value": 1.15,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].radius"
+          }
+        },
+        {
+          "key": "xp",
+          "value": 7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].xp"
+          }
+        },
+        {
+          "key": "color",
+          "value": 16729139,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].color"
+          }
+        },
+        {
+          "key": "unlockAtS",
+          "value": 420,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].unlockAtS"
+          }
+        },
+        {
+          "key": "weight",
+          "value": 2,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].weight"
+          }
+        },
+        {
+          "key": "gold",
+          "value": 6,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].gold"
+          }
+        },
+        {
+          "key": "blocksOthers",
+          "value": true,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].blocksOthers"
+          }
+        },
+        {
+          "key": "capacity",
+          "value": 56,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[2].capacity"
+          }
+        },
+        {
+          "key": "rawContactDamage",
+          "value": 8,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAYER.contactDamage"
+          }
+        },
+        {
+          "key": "eliteContactDamageMultiplier",
+          "value": 1.35,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ELITES.scaleMultiplier"
+          }
+        },
+        {
+          "key": "eliteRawContactDamage",
+          "value": 10.8,
+          "source": {
+            "file": "src/game.ts",
+            "symbol": "Game.resolvePlayerContact"
+          }
+        }
+      ],
+      "source": {
+        "file": "src/config.ts",
+        "symbol": "ENEMY_TYPES[2]"
       }
     },
     {
@@ -8260,213 +8854,71 @@
       }
     },
     {
-      "id": "enemy.gunner",
+      "id": "enemy.axle-runner",
       "category": "enemies",
       "availability": "active",
       "copy": {
-        "nameId": "enemies.enemy.gunner.name"
+        "nameId": "enemies.enemy.axle-runner.name"
       },
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/full-game/assets/2d/ref-gunner-front.png"
+          "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
+          "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
+          "assets/full-game/assets/2d/ref-axle-runner-back-v1.png"
         ]
       },
       "facts": [
         {
-          "key": "name",
-          "value": "Gunner",
+          "key": "gameplayIdentity",
+          "value": {
+            "copyId": "enemies.enemy.sparkrunner.name"
+          },
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].name"
+            "symbol": "ENEMY_TYPES[1].name"
+          }
+        },
+        {
+          "key": "mapName",
+          "value": {
+            "copyId": "maps.map.megafactory.name"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "MAPS[1].title"
           }
         },
         {
           "key": "modelKey",
-          "value": "gunner",
+          "value": "axle-runner",
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].modelKey"
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
           }
         },
         {
           "key": "behavior",
-          "value": "gunner",
+          "value": "chase",
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].behavior"
+            "symbol": "ENEMY_TYPES[1].behavior"
           }
         },
         {
           "key": "hp",
-          "value": 48,
+          "value": 35,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].hp"
+            "symbol": "ENEMY_TYPES[1].hp"
           }
         },
         {
           "key": "speed",
-          "value": 4,
+          "value": 8.5,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].speed"
-          }
-        },
-        {
-          "key": "scale",
-          "value": 1.2,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].scale"
-          }
-        },
-        {
-          "key": "radius",
-          "value": 0.65,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].radius"
-          }
-        },
-        {
-          "key": "xp",
-          "value": 5,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].xp"
-          }
-        },
-        {
-          "key": "color",
-          "value": 8247626,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].color"
-          }
-        },
-        {
-          "key": "unlockAtS",
-          "value": 315,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].unlockAtS"
-          }
-        },
-        {
-          "key": "weight",
-          "value": 2,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].weight"
-          }
-        },
-        {
-          "key": "gold",
-          "value": 4,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].gold"
-          }
-        },
-        {
-          "key": "capacity",
-          "value": 48,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[4].capacity"
-          }
-        },
-        {
-          "key": "rawContactDamage",
-          "value": 8,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "PLAYER.contactDamage"
-          }
-        },
-        {
-          "key": "eliteContactDamageMultiplier",
-          "value": 1.35,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ELITES.scaleMultiplier"
-          }
-        },
-        {
-          "key": "eliteRawContactDamage",
-          "value": 10.8,
-          "source": {
-            "file": "src/game.ts",
-            "symbol": "Game.resolvePlayerContact"
-          }
-        },
-        {
-          "key": "rawProjectileDamage",
-          "value": 10,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "GUNNER.projectileDamage"
-          }
-        }
-      ],
-      "source": {
-        "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[4]"
-      }
-    },
-    {
-      "id": "enemy.roller",
-      "category": "enemies",
-      "availability": "active",
-      "copy": {
-        "nameId": "enemies.enemy.roller.name"
-      },
-      "visual": {
-        "treatment": "approved-asset",
-        "assetRefs": [
-          "assets/full-game/assets/2d/ref-roller-front.png"
-        ]
-      },
-      "facts": [
-        {
-          "key": "name",
-          "value": "Roller",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].name"
-          }
-        },
-        {
-          "key": "modelKey",
-          "value": "roller",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].modelKey"
-          }
-        },
-        {
-          "key": "behavior",
-          "value": "roller",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].behavior"
-          }
-        },
-        {
-          "key": "hp",
-          "value": 27,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].hp"
-          }
-        },
-        {
-          "key": "speed",
-          "value": 7.5,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].speed"
+            "symbol": "ENEMY_TYPES[1].speed"
           }
         },
         {
@@ -8474,39 +8926,39 @@
           "value": 1.1,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].scale"
+            "symbol": "ENEMY_TYPES[1].scale"
           }
         },
         {
           "key": "radius",
-          "value": 0.7,
+          "value": 0.6,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].radius"
+            "symbol": "ENEMY_TYPES[1].radius"
           }
         },
         {
           "key": "xp",
-          "value": 3,
+          "value": 4,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].xp"
+            "symbol": "ENEMY_TYPES[1].xp"
           }
         },
         {
           "key": "color",
-          "value": 11561471,
+          "value": 3073758,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].color"
+            "symbol": "ENEMY_TYPES[1].color"
           }
         },
         {
           "key": "unlockAtS",
-          "value": 150,
+          "value": 225,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].unlockAtS"
+            "symbol": "ENEMY_TYPES[1].unlockAtS"
           }
         },
         {
@@ -8514,7 +8966,7 @@
           "value": 3,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].weight"
+            "symbol": "ENEMY_TYPES[1].weight"
           }
         },
         {
@@ -8522,15 +8974,15 @@
           "value": 3,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].gold"
+            "symbol": "ENEMY_TYPES[1].gold"
           }
         },
         {
           "key": "capacity",
-          "value": 40,
+          "value": 112,
           "source": {
             "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[3].capacity"
+            "symbol": "ENEMY_TYPES[1].capacity"
           }
         },
         {
@@ -8560,163 +9012,7 @@
       ],
       "source": {
         "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[3]"
-      }
-    },
-    {
-      "id": "enemy.rustbrute",
-      "category": "enemies",
-      "availability": "active",
-      "copy": {
-        "nameId": "enemies.enemy.rustbrute.name"
-      },
-      "visual": {
-        "treatment": "approved-asset",
-        "assetRefs": [
-          "assets/full-game/assets/2d/ref-rustbrute-front-v2.png"
-        ]
-      },
-      "facts": [
-        {
-          "key": "name",
-          "value": "Rustbrute",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].name"
-          }
-        },
-        {
-          "key": "modelKey",
-          "value": "rustbrute",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].modelKey"
-          }
-        },
-        {
-          "key": "behavior",
-          "value": "charger",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].behavior"
-          }
-        },
-        {
-          "key": "hp",
-          "value": 68,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].hp"
-          }
-        },
-        {
-          "key": "speed",
-          "value": 2.6,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].speed"
-          }
-        },
-        {
-          "key": "scale",
-          "value": 1.8,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].scale"
-          }
-        },
-        {
-          "key": "radius",
-          "value": 1.15,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].radius"
-          }
-        },
-        {
-          "key": "xp",
-          "value": 7,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].xp"
-          }
-        },
-        {
-          "key": "color",
-          "value": 16729139,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].color"
-          }
-        },
-        {
-          "key": "unlockAtS",
-          "value": 420,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].unlockAtS"
-          }
-        },
-        {
-          "key": "weight",
-          "value": 2,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].weight"
-          }
-        },
-        {
-          "key": "gold",
-          "value": 6,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].gold"
-          }
-        },
-        {
-          "key": "blocksOthers",
-          "value": true,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].blocksOthers"
-          }
-        },
-        {
-          "key": "capacity",
-          "value": 56,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[2].capacity"
-          }
-        },
-        {
-          "key": "rawContactDamage",
-          "value": 8,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "PLAYER.contactDamage"
-          }
-        },
-        {
-          "key": "eliteContactDamageMultiplier",
-          "value": 1.35,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ELITES.scaleMultiplier"
-          }
-        },
-        {
-          "key": "eliteRawContactDamage",
-          "value": 10.8,
-          "source": {
-            "file": "src/game.ts",
-            "symbol": "Game.resolvePlayerContact"
-          }
-        }
-      ],
-      "source": {
-        "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[2]"
+        "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
       }
     },
     {
@@ -8989,302 +9285,6 @@
       "source": {
         "file": "src/config.ts",
         "symbol": "ENEMY_TYPES[4].mapModelKeys.megafactory"
-      }
-    },
-    {
-      "id": "enemy.sparkrunner",
-      "category": "enemies",
-      "availability": "active",
-      "copy": {
-        "nameId": "enemies.enemy.sparkrunner.name"
-      },
-      "visual": {
-        "treatment": "approved-asset",
-        "assetRefs": [
-          "assets/full-game/assets/2d/ref-sparkrunner-front-v6.png"
-        ]
-      },
-      "facts": [
-        {
-          "key": "name",
-          "value": "Sparkrunner",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].name"
-          }
-        },
-        {
-          "key": "modelKey",
-          "value": "sparkrunner",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].modelKey"
-          }
-        },
-        {
-          "key": "behavior",
-          "value": "chase",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].behavior"
-          }
-        },
-        {
-          "key": "hp",
-          "value": 35,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].hp"
-          }
-        },
-        {
-          "key": "speed",
-          "value": 8.5,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].speed"
-          }
-        },
-        {
-          "key": "scale",
-          "value": 1.1,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].scale"
-          }
-        },
-        {
-          "key": "radius",
-          "value": 0.6,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].radius"
-          }
-        },
-        {
-          "key": "xp",
-          "value": 4,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].xp"
-          }
-        },
-        {
-          "key": "color",
-          "value": 3073758,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].color"
-          }
-        },
-        {
-          "key": "unlockAtS",
-          "value": 225,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].unlockAtS"
-          }
-        },
-        {
-          "key": "weight",
-          "value": 3,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].weight"
-          }
-        },
-        {
-          "key": "gold",
-          "value": 3,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].gold"
-          }
-        },
-        {
-          "key": "capacity",
-          "value": 112,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[1].capacity"
-          }
-        },
-        {
-          "key": "rawContactDamage",
-          "value": 8,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "PLAYER.contactDamage"
-          }
-        },
-        {
-          "key": "eliteContactDamageMultiplier",
-          "value": 1.35,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ELITES.scaleMultiplier"
-          }
-        },
-        {
-          "key": "eliteRawContactDamage",
-          "value": 10.8,
-          "source": {
-            "file": "src/game.ts",
-            "symbol": "Game.resolvePlayerContact"
-          }
-        }
-      ],
-      "source": {
-        "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[1]"
-      }
-    },
-    {
-      "id": "enemy.voltling",
-      "category": "enemies",
-      "availability": "active",
-      "copy": {
-        "nameId": "enemies.enemy.voltling.name"
-      },
-      "visual": {
-        "treatment": "approved-asset",
-        "assetRefs": [
-          "assets/full-game/assets/2d/ref-voltling-front.png"
-        ]
-      },
-      "facts": [
-        {
-          "key": "name",
-          "value": "Voltling",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].name"
-          }
-        },
-        {
-          "key": "modelKey",
-          "value": "voltling",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].modelKey"
-          }
-        },
-        {
-          "key": "behavior",
-          "value": "chase",
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].behavior"
-          }
-        },
-        {
-          "key": "hp",
-          "value": 15,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].hp"
-          }
-        },
-        {
-          "key": "speed",
-          "value": 5.5,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].speed"
-          }
-        },
-        {
-          "key": "scale",
-          "value": 0.9,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].scale"
-          }
-        },
-        {
-          "key": "radius",
-          "value": 0.55,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].radius"
-          }
-        },
-        {
-          "key": "xp",
-          "value": 1,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].xp"
-          }
-        },
-        {
-          "key": "color",
-          "value": 16757760,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].color"
-          }
-        },
-        {
-          "key": "unlockAtS",
-          "value": 0,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].unlockAtS"
-          }
-        },
-        {
-          "key": "weight",
-          "value": 10,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].weight"
-          }
-        },
-        {
-          "key": "gold",
-          "value": 2,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].gold"
-          }
-        },
-        {
-          "key": "capacity",
-          "value": 288,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ENEMY_TYPES[0].capacity"
-          }
-        },
-        {
-          "key": "rawContactDamage",
-          "value": 8,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "PLAYER.contactDamage"
-          }
-        },
-        {
-          "key": "eliteContactDamageMultiplier",
-          "value": 1.35,
-          "source": {
-            "file": "src/config.ts",
-            "symbol": "ELITES.scaleMultiplier"
-          }
-        },
-        {
-          "key": "eliteRawContactDamage",
-          "value": 10.8,
-          "source": {
-            "file": "src/game.ts",
-            "symbol": "Game.resolvePlayerContact"
-          }
-        }
-      ],
-      "source": {
-        "file": "src/config.ts",
-        "symbol": "ENEMY_TYPES[0]"
       }
     },
     {

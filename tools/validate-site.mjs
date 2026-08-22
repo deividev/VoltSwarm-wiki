@@ -19,6 +19,7 @@ function allFiles(directory) {
 try {
   if (!existsSync(join(dist, 'index.html'))) fail('Static build is missing dist/index.html.');
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
+  const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
   for (const fragment of [
     "${category === 'enemies' ? searchMarkup(route) : ''}${body}",
     'entries.map((entry) => entryCard',
@@ -28,6 +29,12 @@ try {
     if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes independent entries in card/table/search projection: ${fragment}`);
   }
   if (/enemyVisualVariants|enemyVisualVariant/.test(uiSource)) fail('Enemy catalogue UI still contains a nested enemy visual variant projection.');
+  for (const fragment of ['class="catalogue-entry-link"', 'class="catalogue-entry-thumbnail"', 'alt="" aria-hidden="true"']) {
+    if (!uiSource.includes(fragment)) fail(`Comparison table thumbnail semantics drifted: ${fragment}`);
+  }
+  for (const fragment of ['.catalogue-entry-link { display: inline-flex;', 'min-width: 0;', '.catalogue-entry-thumbnail { width: 3rem; height: 3rem; flex: none; object-fit: contain;']) {
+    if (!cssSource.includes(fragment)) fail(`Comparison table responsive thumbnail styling drifted: ${fragment}`);
+  }
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
     if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
@@ -47,9 +54,11 @@ try {
     if (variant === 'full-game') {
       const serialized = JSON.stringify(manifest);
       if (/(?:arc[- ]courier|forge[- ]dart|enemyVisualVariants)/i.test(serialized)) fail('full-game: forbidden preproduction or nested enemy content reached the static bundle.');
-      const ids = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id).sort();
-      const expected = ['enemy.axle-runner', 'enemy.drone', 'enemy.furnace-mite', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.slagcaster', 'enemy.sparkrunner', 'enemy.voltling'];
-      if (ids.join('|') !== expected.join('|')) fail('full-game: static bundle must contain exactly nine independent enemy identities.');
+      const enemies = manifest.entries.filter((entry) => entry.category === 'enemies');
+      const ids = enemies.map((entry) => entry.id);
+      const expected = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
+      if (ids.join('|') !== expected.join('|')) fail('full-game: static bundle enemy order must be the canonical Map1 unlock then Map2 slot sequence.');
+      if (enemies.length !== 9 || enemies.some((entry) => entry.visual?.assetRefs?.length < 1)) fail('full-game: comparison table requires nine source-backed thumbnails.');
       if (manifest.entries.find((entry) => entry.id === 'enemy.slagcaster')?.provisional !== true) fail('full-game: Slagcaster must remain explicitly provisional.');
     }
   }

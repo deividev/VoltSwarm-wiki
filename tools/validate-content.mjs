@@ -543,9 +543,9 @@ function validateVariant(variant) {
     const serialized = JSON.stringify(manifest);
     if (/(?:arc[- ]courier|forge[- ]dart)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);
     if (/enemyVisualVariants/.test(serialized)) fail(`${variant}: nested enemy visual variants reached the public manifest.`);
-    const enemyIds = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id).sort();
-    const expectedEnemyIds = ['enemy.axle-runner', 'enemy.drone', 'enemy.furnace-mite', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.slagcaster', 'enemy.sparkrunner', 'enemy.voltling'];
-    if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish exactly the nine audited independent enemy identities.`);
+    const enemyIds = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id);
+    const expectedEnemyIds = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
+    if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish the nine audited independent enemy identities in canonical unlock/map-slot order.`);
   }
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
   validateModTierData(variant, manifest);
