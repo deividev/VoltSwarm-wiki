@@ -151,6 +151,8 @@ export interface CharacterDetails {
   signature: {
     name: CopyValue;
     badge: CopyValue;
+    nameSources?: SourceRef[];
+    badgeSources?: SourceRef[];
     trigger: SourcedCopy;
     effect: SourcedCopy;
     conditions: SourcedCopy[];

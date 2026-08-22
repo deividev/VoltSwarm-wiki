@@ -39,6 +39,35 @@ const expectedBehaviorKinds = {
   luck: 'rarity-weight-shift', cursed: 'dual-additive-multiplier',
   'projectile-count': 'build-gated-quantity', chaos: 'random-eligible-stat',
 };
+const expectedDemoContracts = [
+  ['arsenal-1', 'Deal at least 50,000 lifetime damage with 1 weapon.', { type: 'weapons-mastered', n: 1 }, { kind: 'next-weapon' }],
+  ['arsenal-2', 'Deal at least 50,000 lifetime damage with each of 2 different weapons.', { type: 'weapons-mastered', n: 2 }, { kind: 'next-weapon' }],
+  ['arsenal-3', 'Deal at least 50,000 lifetime damage with each of 3 different weapons.', { type: 'weapons-mastered', n: 3 }, { kind: 'next-weapon' }],
+  ['arsenal-4', 'Deal at least 50,000 lifetime damage with each of 4 different weapons.', { type: 'weapons-mastered', n: 4 }, { kind: 'next-weapon' }],
+  ['arsenal-5', 'Deal at least 50,000 lifetime damage with each of 5 different weapons.', { type: 'weapons-mastered', n: 5 }, { kind: 'next-weapon' }],
+  ['ascension-1', 'Reach level 10 in a single run.', { type: 'reach-level', n: 10 }, { kind: 'next-core' }],
+  ['ascension-2', 'Reach level 15 in a single run.', { type: 'reach-level', n: 15 }, { kind: 'next-core' }],
+  ['ascension-3', 'Reach level 20 in a single run.', { type: 'reach-level', n: 20 }, { kind: 'next-core' }],
+  ['boss-hunter', 'Defeat all 2 distinct boss types: Crusher King, Tesla Titan across your career.', { type: 'defeat-boss-types', requiredTypes: ['Crusher King', 'Tesla Titan'] }, { kind: 'socket', slot: 'weapon', index: 3 }],
+  ['endurance-1', 'Survive 2 minutes in a single run.', { type: 'survive', seconds: 120 }, { kind: 'next-mod' }],
+  ['endurance-2', 'Survive 4 minutes in a single run.', { type: 'survive', seconds: 240 }, { kind: 'next-mod' }],
+  ['endurance-3', 'Survive 6 minutes in a single run.', { type: 'survive', seconds: 360 }, { kind: 'next-mod' }],
+  ['first-blood', 'Defeat 1 boss across your career.', { type: 'defeat-bosses', n: 1 }, { kind: 'weapon', id: 'ricochet' }],
+  ['foreman', 'Defeat all 2 distinct boss types: Crusher King, Tesla Titan across your career.', { type: 'defeat-all-boss-types', requiredTypes: ['Crusher King', 'Tesla Titan'] }, { kind: 'mod', id: 'magnetron-heart' }],
+  ['full-loadout', 'Reach level 25 in a single run.', { type: 'reach-level', n: 25 }, { kind: 'socket', slot: 'core', index: 4 }],
+  ['overkill', 'Destroy 800 machines in a single run.', { type: 'kills-in-run', n: 800 }, { kind: 'mod', id: 'overload-trigger' }],
+  ['purist', 'Clear the Demo 1 time by defeating a Map 1 boss while carrying exactly 1 positive-level weapon and 0 Mods; clock-only survival and defeat do not count.', { type: 'minimal-complete-runs', n: 1 }, { kind: 'mod', id: 'phase-chassis' }],
+  ['scrap-quota-1', 'Destroy 300 machines across your career.', { type: 'lifetime-kills', n: 300 }, { kind: 'next-core' }],
+  ['scrap-quota-2', 'Destroy 1,500 machines across your career.', { type: 'lifetime-kills', n: 1500 }, { kind: 'next-core' }],
+  ['scrap-quota-3', 'Destroy 5,000 machines across your career.', { type: 'lifetime-kills', n: 5000 }, { kind: 'next-core' }],
+  ['scrap-quota-4', 'Destroy 12,000 machines across your career.', { type: 'lifetime-kills', n: 12000 }, { kind: 'next-core' }],
+  ['second-wind', 'Clear the Demo 1 time by defeating a Map 1 boss; clock-only survival and defeat do not count.', { type: 'complete-runs', n: 1 }, { kind: 'socket', slot: 'core', index: 3 }],
+  ['untouchable', 'Survive 5 minutes in a single run while taking exactly 0 damage.', { type: 'flawless-run', seconds: 300 }, { kind: 'discards', n: 1 }],
+  ['veteran-1', 'Finish 3 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.', { type: 'finish-runs', n: 3 }, { kind: 'next-core' }],
+  ['veteran-2', 'Finish 8 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.', { type: 'finish-runs', n: 8 }, { kind: 'next-core' }],
+  ['veteran-3', 'Finish 15 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.', { type: 'finish-runs', n: 15 }, { kind: 'next-core' }],
+  ['veteran-4', 'Finish 25 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.', { type: 'finish-runs', n: 25 }, { kind: 'next-core' }],
+];
 
 function fail(message) {
   throw new Error(message);
@@ -112,7 +141,7 @@ function expectedMagnitudeToken(coreId, magnitude) {
   if (['damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed', 'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor', 'duration', 'luck'].includes(coreId)) {
     return String(Math.round(magnitude * 100));
   }
-  if (coreId === 'regen') return String((magnitude * 60) / 5);
+  if (coreId === 'regen') return String((magnitude * 60) / 10);
   if (coreId === 'cursed') return String(Math.round(magnitude * 100));
   return String(magnitude);
 }
@@ -168,7 +197,7 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
       return;
     }
     if (coreId === 'regen') {
-      const tickSeconds = variant === 'steam-demo' ? 5 : 10;
+      const tickSeconds = 10;
       const expected = [String(tier.magnitude), String(tickSeconds), String((tier.magnitude * 60) / tickSeconds)];
       if (!tier.available || JSON.stringify(numericTokens(english)) !== JSON.stringify(expected)) {
         fail(`${variant}:${entry.id}:${tier.tier}: Nanobot Swarm must display both canonical HP per ${tickSeconds}-second tick and derived HP/min.`);
@@ -185,6 +214,20 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
       }
     }
   });
+  if (variant === 'steam-demo' && coreId === 'regen') {
+    const expected = [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6];
+    if (core.tiers.some((tier, index) => tier.magnitude !== expected[index])) fail(`${variant}:${entry.id}: Regen magnitudes must remain the canonical per-tick sixths.`);
+    const formula = manifest.copy.en[core.formula?.copy?.copyId] ?? '';
+    if (formula !== 'A tick occurs every 10 seconds; HP/min = HP per tick × 60 ÷ 10.') fail(`${variant}:${entry.id}: Regen formula must preserve the exact 10-second tick conversion.`);
+  }
+  if (variant === 'steam-demo' && coreId === 'lifesteal') {
+    const expected = [0.1, 0.5, 1, 1.5, 2];
+    if (core.tiers.some((tier, index) => tier.magnitude !== expected[index])) fail(`${variant}:${entry.id}: Lifesteal tiers must remain exact percentage-point values.`);
+  }
+  if (variant === 'steam-demo' && coreId === 'max-hp') {
+    const edge = manifest.copy.en[core.edgeNotes[0]?.copy?.copyId] ?? '';
+    if (edge !== 'Max HP (Hull Plates) Core upgrades do not trigger Field Engineer repair; all other successful Core installs and upgrades do.') fail(`${variant}:${entry.id}: Hull Plates must remain explicitly excluded from Field Repair.`);
+  }
   if (coreId === 'chaos') {
     const combined = ['behavior', 'stacking', 'eligibility', 'consumers', 'formula']
       .map((field) => manifest.copy.en[core[field].copy.copyId]).join(' ');
@@ -265,12 +308,15 @@ function validateAssetSource(variant, entry, asset) {
     }
   } else if (entry.category === 'maps') {
     const expectedSources = {
-      'map.scrapyard': { symbol: 'VISUAL.ground.aiTextureUrl' },
+      'map.scrapyard': [
+        { symbol: 'VISUAL.ground.aiTextureUrl', sourceRef: 'assets/2d/ground-factory-floor.png' },
+        { file: 'src/models/registry.ts', symbol: 'VOXEL_MODELS.arena-wall-scrapyard.ref', sourceRef: 'assets/2d/prop-arena-wall-front-v1.png' },
+      ],
       'map.megafactory': { symbol: 'MEGAFACTORY_MAP.aiTextureUrl', sourceRef: 'assets/2d/ground-megafactory-floor-v14.png' },
     };
-    const expected = expectedSources[entry.id];
-    if (!expected || source.file !== 'src/config.ts' || source.symbol !== expected.symbol
-      || (expected.sourceRef && asset.sourceRef !== expected.sourceRef)) {
+    const candidates = Array.isArray(expectedSources[entry.id]) ? expectedSources[entry.id] : [expectedSources[entry.id]];
+    const expected = candidates.find((candidate) => candidate && asset.sourceRef === candidate.sourceRef);
+    if (!expected || source.file !== (expected.file ?? 'src/config.ts') || source.symbol !== expected.symbol) {
       fail(`${variant}:${entry.id}: map art must preserve its exact src/config.ts texture declaration and canonical asset path.`);
     }
   } else {
@@ -303,7 +349,7 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
     ['move-speed', 1, 1, 'multiplier', 'x', statVisual('moveSpeed', 'icon-stat-move-speed.png')], ['attack-range', 1, 1, 'multiplier', 'x', statVisual('attackRange', 'icon-stat-range.png')],
     ['pickup-range', 4.5, 4.5, 'world-units', 'world units', statVisual('pickupRange', 'icon-stat-pickup.png')], ['projectile-count', 0, 0, 'flat', 'projectiles', statVisual('projectileCount', 'icon-stat-projectiles-v2.png')],
     ['projectile-speed', 1, 1, 'multiplier', 'x', statVisual('projectileSpeed', 'icon-stat-proj-speed.png')], ['area', 1, 1, 'multiplier', 'x', statVisual('area', 'icon-stat-area.png')],
-    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', `HP / ${manifest.variant === 'steam-demo' ? 5 : 10} s tick`, statVisual('regen', 'icon-stat-regen.png')],
+    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', 'HP / 10 s tick', statVisual('regen', 'icon-stat-regen.png')],
     ['luck', 0, 0, 'rating', 'rarity-weight rating', statVisual('luck', 'icon-stat-luck.png')], ['cursed-difficulty', 0, 0, 'fraction-percent', '%', statVisual('cursedDifficulty', 'icon-stat-cursed.png')],
     ['xp-gain', 1, 1, 'multiplier', 'x', statVisual('xpGain', 'icon-stat-xp-gain-v2.png')], ['evasion', 0, 0, 'rating', 'points', statVisual('evasion', 'icon-stat-evasion.png')],
     ['thorns', 0, 0, 'flat', 'contact damage', statVisual('thorns', 'icon-stat-thorns.png')], ['lifesteal', 0, 0, 'percentage-points', '%', statVisual('lifesteal', 'icon-stat-lifesteal.png')],
@@ -334,8 +380,25 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
   if (!detail.stats.find((row) => row.id === 'move-speed')?.meaning || !detail.stats.find((row) => row.id === 'physical-move-speed')?.meaning) fail(`${entry.id}: stats.moveSpeed multiplier and physical move speed require explicit distinct meanings.`);
 
   const signature = detail.signature;
-  const expectedRepairFraction = manifest.variant === 'steam-demo' ? .06 : .01;
+  const expectedRepairFraction = .01;
   if (!isCopyValue(signature?.name) || !isCopyValue(signature?.badge) || signature.repairFraction !== expectedRepairFraction || signature.timing !== 'post-upgrade' || signature.cap !== 'max-hp' || signature.rounding !== 'none' || !hasSources(signature.sources)) fail(`${entry.id}: Field Repair fraction/order/cap/rounding projection is invalid.`);
+  if (manifest.variant === 'steam-demo') {
+    const exactCopy = new Map([
+      [entry.copy.descriptionId, 'A forgiving chassis that turns Core upgrades into small repairs.'],
+      [signature.name.copyId, 'Field Repair'],
+      [signature.badge.copyId, '1% MAX HP / CORE UPGRADE'],
+      [signature.effect.copy.copyId, 'Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.'],
+      [signature.formula.copy.copyId, 'new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.01)'],
+      [detail.tradeoff.copy.copyId, 'More durability and minor repair access, but 5% less damage.'],
+    ]);
+    for (const [copyId, expected] of exactCopy) if (manifest.copy.en[copyId] !== expected) fail(`${entry.id}:${copyId}: canonical Field Engineer copy drifted.`);
+    if (!hasSources(signature.nameSources) || signature.nameSources[0].symbol !== 'CHARACTER_REGISTRY.field-engineer.signature.name'
+      || !hasSources(signature.badgeSources) || signature.badgeSources[0].symbol !== 'CHARACTER_REGISTRY.field-engineer.signature.badge'
+      || !signature.effect.sources.some((source) => source.file === 'src/characters.ts' && source.symbol === 'CHARACTER_REGISTRY.field-engineer.signature.description')) fail(`${entry.id}: signature name, badge, and description provenance is incomplete.`);
+    for (const expected of [
+      ['src/game.ts', 'Game.applyUpgrade'], ['src/characters.ts', 'fieldRepairHp'], ['src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'],
+    ]) if (!signature.sources.some((source) => source.file === expected[0] && source.symbol === expected[1])) fail(`${entry.id}: Field Repair provenance is incomplete.`);
+  }
   validateSourcedCopy(manifest.variant, entry, 'signature.trigger', signature.trigger, manifest, spanish);
   validateSourcedCopy(manifest.variant, entry, 'signature.effect', signature.effect, manifest, spanish);
   validateSourcedCopy(manifest.variant, entry, 'signature.formula', signature.formula, manifest, spanish);
@@ -344,7 +407,7 @@ function validateCharacterFacts(entry, manifest, spanish, inventory) {
   signature.edgeNotes.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.edgeNotes[${index}]`, item, manifest, spanish));
   const signatureText = [signature.trigger, signature.effect, signature.formula, ...signature.conditions, ...signature.edgeNotes].map((item) => manifest.copy.en[item.copy.copyId]).join(' ');
   const expectedSignatureFragments = manifest.variant === 'steam-demo'
-    ? ['increases its own recorded Core level', 'first Core install', 'Chaos', 'recording-forced', 'Weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'no rounding, minimum heal, or overheal', 'Boss Lab']
+    ? ['increases its own recorded Core level', 'first install', 'except Max HP', 'Hull Plates', 'Chaos', 'recording-forced', 'Max HP (Hull Plates), weapons, weapon branches, Mods, fallback', 'post-upgrade max HP', 'explicitly excluded', 'no rounding, minimum heal, or overheal', 'Boss Lab']
     : ['increases its own recorded Core level', 'first install', 'except Max HP', 'Chaos', 'recording-forced', 'Max HP, weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'explicitly excluded', 'no rounding, minimum heal, or overheal', 'Boss Lab'];
   for (const fragment of expectedSignatureFragments) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
   validateCharacterVisual(manifest.variant, entry, 'signature.visual', signature.visual, { file: 'assets/2d/icon-item-repair.png', relationship: 'signature', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.signature.icon' } }, inventory);
@@ -457,6 +520,16 @@ function validateEnemyVisualVariants(variant, entry, manifest, inventory) {
 }
 
 function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, inventory) {
+  if (entry.id === 'enemy.drone') {
+    const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/${variant}/assets/2d/ref-drone-${view}.png`);
+    const expectedHashes = ['81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402', '0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa', '9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c'];
+    if (entry.visual?.assetRefs?.join('|') !== expected.join('|')) fail(`${variant}:${entry.id}: Drone must use its exact canonical v2 front/side/back views.`);
+    for (const [index, ref] of expected.entries()) {
+      const asset = inventory.get(ref);
+      if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}` || asset.sha256 !== expectedHashes[index]) fail(`${variant}:${entry.id}: Drone v2 asset must come from the immutable Git snapshot with its exact hash: ${ref}.`);
+    }
+    if (entry.visual.assetRefs.some((ref) => /ref-drone-front\.png$/.test(ref))) fail(`${variant}:${entry.id}: legacy unversioned Drone art is forbidden.`);
+  }
   if (variant !== 'full-game') return;
   if (/(?:arc[- ]courier|forge[- ]dart)/i.test(JSON.stringify(entry))) fail(`${variant}:${entry.id}: preproduction-only enemy content must not be published.`);
   const derived = {
@@ -504,14 +577,6 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
     if (entry.id === 'enemy.slagcaster') for (const key of ['preferredDist', 'deployDurationS', 'retractDurationS', 'fullyDeployedProgress', 'firstShotDelayS', 'rollingRadius', 'projectile', 'transform']) allowedFacts.add(`slagcaster.${key}`);
     if (entry.facts.some((fact) => !allowedFacts.has(fact.key)) || entry.facts.length !== allowedFacts.size) fail(`${variant}:${entry.id}: derived identity contains invented or duplicate gameplay facts.`);
   }
-  if (entry.id === 'enemy.drone') {
-    const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/full-game/assets/2d/ref-drone-${view}.png`);
-    if (entry.visual?.assetRefs?.join('|') !== expected.join('|')) fail(`${variant}:${entry.id}: Drone must use its exact canonical v2 front/side/back views.`);
-    for (const ref of expected) {
-      const asset = inventory.get(ref);
-      if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}`) fail(`${variant}:${entry.id}: Drone v2 asset must come from the immutable Git snapshot: ${ref}.`);
-    }
-  }
   if (entry.id === 'boss.hazard-marshal') {
     const exact = { hp: 100000, speed: 4.8, contactRadius: 2.2 };
     for (const [key, value] of Object.entries(exact)) {
@@ -519,6 +584,38 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
       if (fact.value !== value) fail(`${variant}:${entry.id}: canonical ${key} drifted from ${value}.`);
     }
   }
+}
+
+function validateDemoContracts(manifest, spanish) {
+  if (manifest.variant !== 'steam-demo') return;
+  const entries = manifest.entries.filter((entry) => entry.category === 'contracts');
+  const expectedIds = expectedDemoContracts.map(([id]) => `contract.${id}`);
+  if (entries.length !== 27 || entries.map((entry) => entry.id).join('|') !== expectedIds.join('|')) fail('steam-demo: publish exactly the 27 canonical active contracts in stable order.');
+  if (/(?:two-of-a-kind|proving-ground)/i.test(JSON.stringify(entries))) fail('steam-demo: latent contracts must not reach the public snapshot.');
+  for (const [id, description, objective, reward] of expectedDemoContracts) {
+    const entry = entries.find((candidate) => candidate.id === `contract.${id}`);
+    if (!entry || entry.source?.file !== 'src/contracts.ts' || entry.source?.symbol !== `ACTIVE_CONTRACTS.${id}`) fail(`steam-demo:contract.${id}: canonical ACTIVE_CONTRACTS provenance drifted.`);
+    if (manifest.copy.en[entry.copy.descriptionId] !== description || !spanish.copy[entry.copy.descriptionId]?.trim()) fail(`steam-demo:contract.${id}: describeObjective copy or Spanish translation drifted.`);
+    if (id === 'full-loadout' && manifest.copy.en[entry.copy.nameId] !== 'Level Milestone') fail('steam-demo:contract.full-loadout: canonical Level Milestone name drifted.');
+    if (JSON.stringify(assertFact(entry, 'objective', { file: 'src/contracts.ts', symbol: `ACTIVE_CONTRACTS.${id}.objective` }).value) !== JSON.stringify(objective)) fail(`steam-demo:contract.${id}: objective drifted.`);
+    if (JSON.stringify(assertFact(entry, 'reward', { file: 'src/contracts.ts', symbol: `ACTIVE_CONTRACTS.${id}.reward` }).value) !== JSON.stringify(reward)) fail(`steam-demo:contract.${id}: reward or socket index drifted.`);
+  }
+}
+
+function validateDemoScrapyard(manifest, inventory) {
+  if (manifest.variant !== 'steam-demo') return;
+  const entry = manifest.entries.find((candidate) => candidate.id === 'map.scrapyard');
+  const expectedFacts = {
+    arenaHalfSize: [90, 'src/config.ts', 'ARENA_HALF_SIZE'], arenaWallInset: [1, 'src/config.ts', 'ARENA_WALL_INSET'], playHalfSize: [89, 'src/config.ts', 'PLAY_HALF_SIZE'],
+    arenaWallModelKey: ['arena-wall-scrapyard', 'src/models/registry.ts', 'VOXEL_MODELS.arena-wall-scrapyard'], skyEnabled: [true, 'src/config.ts', 'VISUAL.sky.enabled'],
+    skyTopColor: [0x080a0f, 'src/config.ts', 'VISUAL.sky.topColor'], skyHorizonColor: [0x24384a, 'src/config.ts', 'VISUAL.sky.horizonColor'],
+    arenaWallFadeOpacity: [0.32, 'src/config.ts', 'VISUAL.arenaWallFade.opacity'], arenaWallFadeStartInside: [7, 'src/config.ts', 'VISUAL.arenaWallFade.startInside'], arenaWallFadeFullOutside: [3, 'src/config.ts', 'VISUAL.arenaWallFade.fullOutside'],
+  };
+  for (const [key, [value, file, symbol]] of Object.entries(expectedFacts)) if (assertFact(entry, key, { file, symbol }).value !== value) fail(`steam-demo:map.scrapyard:${key}: canonical runtime map fact drifted.`);
+  const expectedRefs = ['assets/steam-demo/assets/2d/ground-factory-floor.png', 'assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png'];
+  if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail('steam-demo:map.scrapyard: ground and arena wall assets must remain in canonical order.');
+  const wall = inventory.get(expectedRefs[1]);
+  if (!wall || wall.sourceOrigin !== `git:${manifest.sourceRef}:public/assets/2d/prop-arena-wall-front-v1.png` || wall.sha256 !== 'd6a25f2f254e9a06bb7e4d539b2dd1c02bc1294e8373766dbcaf1c186a60ac21') fail('steam-demo:map.scrapyard: arena wall must come from the immutable target with its exact hash.');
 }
 
 function validateVariant(variant) {
@@ -535,7 +632,7 @@ function validateVariant(variant) {
   }
   const expectedIdentity = variant === 'full-game'
     ? { sourceRef: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', gameVersion: '0.25.0' }
-    : { sourceRef: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', gameVersion: '0.13.28-demo' };
+    : { sourceRef: '62e25812b254a5f32e74551900082ec6ed6fb5c5', gameVersion: '0.13.40-demo' };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
   }
@@ -615,6 +712,8 @@ function validateVariant(variant) {
       }
     }
   }
+  validateDemoContracts(manifest, spanish);
+  validateDemoScrapyard(manifest, inventory);
   for (const category of categories) if (!seenCategories.has(category)) fail(`${variant}: no active ${category} entries were projected.`);
   const actualCoreIds = (manifest.entries ?? []).filter((entry) => entry.category === 'cores').map((entry) => entry.id.replace(/^core\./, '')).sort();
   if (actualCoreIds.length !== 20 || actualCoreIds.join('|') !== [...coreIds].sort().join('|')) {

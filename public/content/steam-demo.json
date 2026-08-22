@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
-  "gameVersion": "0.13.28-demo",
+  "gameVersion": "0.13.40-demo",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:83e2c603d4b9411ea10914b53f15a8c32ba87e49",
-  "sourceRef": "83e2c603d4b9411ea10914b53f15a8c32ba87e49",
+  "sourceBuildVersion": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5",
+  "sourceRef": "62e25812b254a5f32e74551900082ec6ed6fb5c5",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -872,7 +872,7 @@
             "delta": 0,
             "display": {
               "kind": "hp-per-tick",
-              "unit": "HP / 5 s tick"
+              "unit": "HP / 10 s tick"
             },
             "visual": {
               "assetRef": "assets/steam-demo/assets/2d/icon-stat-regen.png",
@@ -1274,6 +1274,18 @@
           "badge": {
             "copyId": "characters.character.field-engineer.signatureBadge"
           },
+          "nameSources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.signature.name"
+            }
+          ],
+          "badgeSources": [
+            {
+              "file": "src/characters.ts",
+              "symbol": "CHARACTER_REGISTRY.field-engineer.signature.badge"
+            }
+          ],
           "trigger": {
             "copy": {
               "copyId": "characters.character.field-engineer.signature.trigger"
@@ -1290,6 +1302,10 @@
               "copyId": "characters.character.field-engineer.signature.effect"
             },
             "sources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.signature.description"
+              },
               {
                 "file": "src/game.ts",
                 "symbol": "Game.applyUpgrade"
@@ -1428,7 +1444,7 @@
               ]
             }
           ],
-          "repairFraction": 0.06,
+          "repairFraction": 0.01,
           "timing": "post-upgrade",
           "cap": "max-hp",
           "rounding": "none",
@@ -1884,7 +1900,8 @@
           "key": "reward",
           "value": {
             "kind": "socket",
-            "slot": "weapon"
+            "slot": "weapon",
+            "index": 3
           },
           "source": {
             "file": "src/contracts.ts",
@@ -2074,8 +2091,11 @@
         {
           "key": "objective",
           "value": {
-            "type": "boss-kinds",
-            "n": 2
+            "type": "defeat-all-boss-types",
+            "requiredTypes": [
+              "Crusher King",
+              "Tesla Titan"
+            ]
           },
           "source": {
             "file": "src/contracts.ts",
@@ -2127,7 +2147,8 @@
           "key": "reward",
           "value": {
             "kind": "socket",
-            "slot": "core"
+            "slot": "core",
+            "index": 4
           },
           "source": {
             "file": "src/contracts.ts",
@@ -2197,8 +2218,8 @@
         {
           "key": "objective",
           "value": {
-            "type": "minimal-run",
-            "seconds": 595
+            "type": "minimal-complete-runs",
+            "n": 1
           },
           "source": {
             "file": "src/contracts.ts",
@@ -2398,8 +2419,8 @@
         {
           "key": "objective",
           "value": {
-            "type": "survive",
-            "seconds": 595
+            "type": "complete-runs",
+            "n": 1
           },
           "source": {
             "file": "src/contracts.ts",
@@ -2410,7 +2431,8 @@
           "key": "reward",
           "value": {
             "kind": "socket",
-            "slot": "core"
+            "slot": "core",
+            "index": 3
           },
           "source": {
             "file": "src/contracts.ts",
@@ -5424,7 +5446,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 2,
+            "magnitude": 0.1,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.gray.effect"
             },
@@ -5451,7 +5473,7 @@
               "copyId": "cores.tier.green.name"
             },
             "available": true,
-            "magnitude": 3,
+            "magnitude": 0.5,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.green.effect"
             },
@@ -5478,7 +5500,7 @@
               "copyId": "cores.tier.blue.name"
             },
             "available": true,
-            "magnitude": 4,
+            "magnitude": 1,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.blue.effect"
             },
@@ -5505,7 +5527,7 @@
               "copyId": "cores.tier.purple.name"
             },
             "available": true,
-            "magnitude": 7,
+            "magnitude": 1.5,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.purple.effect"
             },
@@ -5532,7 +5554,7 @@
               "copyId": "cores.tier.gold.name"
             },
             "available": true,
-            "magnitude": 10,
+            "magnitude": 2,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.gold.effect"
             },
@@ -7173,7 +7195,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 1,
+            "magnitude": 0.16666666666666666,
             "effect": {
               "copyId": "cores.core.regen.tier.gray.effect"
             },
@@ -7200,7 +7222,7 @@
               "copyId": "cores.tier.green.name"
             },
             "available": true,
-            "magnitude": 2,
+            "magnitude": 0.3333333333333333,
             "effect": {
               "copyId": "cores.core.regen.tier.green.effect"
             },
@@ -7227,7 +7249,7 @@
               "copyId": "cores.tier.blue.name"
             },
             "available": true,
-            "magnitude": 3,
+            "magnitude": 0.5,
             "effect": {
               "copyId": "cores.core.regen.tier.blue.effect"
             },
@@ -7254,7 +7276,7 @@
               "copyId": "cores.tier.purple.name"
             },
             "available": true,
-            "magnitude": 4,
+            "magnitude": 0.6666666666666666,
             "effect": {
               "copyId": "cores.core.regen.tier.purple.effect"
             },
@@ -7281,7 +7303,7 @@
               "copyId": "cores.tier.gold.name"
             },
             "available": true,
-            "magnitude": 5,
+            "magnitude": 0.8333333333333334,
             "effect": {
               "copyId": "cores.core.regen.tier.gold.effect"
             },
@@ -7647,7 +7669,9 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/ref-drone-front.png"
+          "assets/steam-demo/assets/2d/ref-drone-front-v2.png",
+          "assets/steam-demo/assets/2d/ref-drone-side-v2.png",
+          "assets/steam-demo/assets/2d/ref-drone-back-v2.png"
         ]
       },
       "facts": [
@@ -8551,7 +8575,8 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/ground-factory-floor.png"
+          "assets/steam-demo/assets/2d/ground-factory-floor.png",
+          "assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png"
         ]
       },
       "facts": [
@@ -8561,6 +8586,86 @@
           "source": {
             "file": "src/game.ts",
             "symbol": "scrapyard.number"
+          }
+        },
+        {
+          "key": "arenaHalfSize",
+          "value": 90,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ARENA_HALF_SIZE"
+          }
+        },
+        {
+          "key": "arenaWallInset",
+          "value": 1,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ARENA_WALL_INSET"
+          }
+        },
+        {
+          "key": "playHalfSize",
+          "value": 89,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "PLAY_HALF_SIZE"
+          }
+        },
+        {
+          "key": "arenaWallModelKey",
+          "value": "arena-wall-scrapyard",
+          "source": {
+            "file": "src/models/registry.ts",
+            "symbol": "VOXEL_MODELS.arena-wall-scrapyard"
+          }
+        },
+        {
+          "key": "skyEnabled",
+          "value": true,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.sky.enabled"
+          }
+        },
+        {
+          "key": "skyTopColor",
+          "value": 526863,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.sky.topColor"
+          }
+        },
+        {
+          "key": "skyHorizonColor",
+          "value": 2373706,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.sky.horizonColor"
+          }
+        },
+        {
+          "key": "arenaWallFadeOpacity",
+          "value": 0.32,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.arenaWallFade.opacity"
+          }
+        },
+        {
+          "key": "arenaWallFadeStartInside",
+          "value": 7,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.arenaWallFade.startInside"
+          }
+        },
+        {
+          "key": "arenaWallFadeFullOutside",
+          "value": 3,
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "VISUAL.arenaWallFade.fullOutside"
           }
         }
       ],
@@ -10322,16 +10427,16 @@
       "cores.core.armor.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.armor.consumers": "The player incoming-damage funnel after evasion and shield checks.",
       "cores.core.armor.formula": "Reduction = armor ÷ (armor + 1); incoming damage is rounded and cannot fall below 1.",
-      "cores.core.regen.tier.gray.effect": "+1 HP per 5 s tick (+12 HP/min)",
-      "cores.core.regen.tier.green.effect": "+2 HP per 5 s tick (+24 HP/min)",
-      "cores.core.regen.tier.blue.effect": "+3 HP per 5 s tick (+36 HP/min)",
-      "cores.core.regen.tier.purple.effect": "+4 HP per 5 s tick (+48 HP/min)",
-      "cores.core.regen.tier.gold.effect": "+5 HP per 5 s tick (+60 HP/min)",
+      "cores.core.regen.tier.gray.effect": "+0.16666666666666666 HP per 10 s tick (+1 HP/min)",
+      "cores.core.regen.tier.green.effect": "+0.3333333333333333 HP per 10 s tick (+2 HP/min)",
+      "cores.core.regen.tier.blue.effect": "+0.5 HP per 10 s tick (+3 HP/min)",
+      "cores.core.regen.tier.purple.effect": "+0.6666666666666666 HP per 10 s tick (+4 HP/min)",
+      "cores.core.regen.tier.gold.effect": "+0.8333333333333334 HP per 10 s tick (+5 HP/min)",
       "cores.core.regen.behavior": "Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.",
       "cores.core.regen.stacking": "HP per tick stacks additively.",
       "cores.core.regen.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.regen.consumers": "Passive player regeneration.",
-      "cores.core.regen.formula": "A tick occurs every 5 seconds; HP/min = HP per tick × 60 ÷ 5.",
+      "cores.core.regen.formula": "A tick occurs every 10 seconds; HP/min = HP per tick × 60 ÷ 10.",
       "cores.core.regen.edge.1": "Each tick is capped by current maximum HP.",
       "cores.core.max-hp.tier.gray.effect": "+15 Max HP",
       "cores.core.max-hp.tier.green.effect": "+20 Max HP",
@@ -10342,7 +10447,7 @@
       "cores.core.max-hp.stacking": "Maximum HP stacks additively.",
       "cores.core.max-hp.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.max-hp.consumers": "The player maximum-health pool.",
-      "cores.core.max-hp.edge.1": "A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring 6% of maximum HP up to the cap.",
+      "cores.core.max-hp.edge.1": "Max HP (Hull Plates) Core upgrades do not trigger Field Engineer repair; all other successful Core installs and upgrades do.",
       "cores.core.evasion.tier.gray.effect": "+8 Evasion (chance to dodge hits)",
       "cores.core.evasion.tier.green.effect": "+11 Evasion (chance to dodge hits)",
       "cores.core.evasion.tier.blue.effect": "+14 Evasion (chance to dodge hits)",
@@ -10364,11 +10469,11 @@
       "cores.core.thorns.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.thorns.consumers": "Enemy contact hits, including contacts blocked by a shield charge.",
       "cores.core.thorns.edge.1": "Projectile damage does not trigger the contact-only reflection path.",
-      "cores.core.lifesteal.tier.gray.effect": "+2% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
-      "cores.core.lifesteal.tier.green.effect": "+3% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
-      "cores.core.lifesteal.tier.blue.effect": "+4% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
-      "cores.core.lifesteal.tier.purple.effect": "+7% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
-      "cores.core.lifesteal.tier.gold.effect": "+10% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.gray.effect": "+0.1% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.green.effect": "+0.5% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.blue.effect": "+1% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.purple.effect": "+1.5% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.gold.effect": "+2% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
       "cores.core.lifesteal.behavior": "Adds percentage points to the chance for a weapon hit to heal exactly 1 HP.",
       "cores.core.lifesteal.stacking": "Stacks additively and clamps at 100% final heal chance.",
       "cores.core.lifesteal.eligibility": "Ordinary drafts require the Core to be unlocked, socket-legal, and still below the 100% cap.",
@@ -10442,7 +10547,7 @@
       "characters.field-engineer.stat.armor.meaning": "Armor is a rating, not a direct damage-reduction percentage.",
       "characters.field-engineer.stat.armor.formula": "Damage reduction fraction = armor / (armor + 1); incoming damage is then rounded with a minimum of 1.",
       "characters.field-engineer.stat.regen.label": "Regeneration",
-      "characters.field-engineer.stat.regen.meaning": "HP healed on each 5-second regeneration tick.",
+      "characters.field-engineer.stat.regen.meaning": "HP healed on each 10-second regeneration tick.",
       "characters.field-engineer.stat.luck.label": "Luck",
       "characters.field-engineer.stat.luck.meaning": "Luck shifts Core rarity weights; it is not a direct drop-chance percentage.",
       "characters.field-engineer.stat.cursed-difficulty.label": "Cursed difficulty",
@@ -10456,19 +10561,19 @@
       "characters.field-engineer.stat.physical-move-speed.label": "Physical move speed",
       "characters.field-engineer.stat.physical-move-speed.meaning": "The physical speed assigned to the player; it is separate from stats.moveSpeed.",
       "characters.character.field-engineer.signatureName": "Field Repair",
-      "characters.character.field-engineer.signatureBadge": "6% MAX HP / CORE UPGRADE",
+      "characters.character.field-engineer.signatureBadge": "1% MAX HP / CORE UPGRADE",
       "characters.character.field-engineer.availability": "Active registry content with default unlock kind, and included in the starting unlocked-character profile.",
-      "characters.character.field-engineer.signature.trigger": "After a gameplay Core draft card applies and increases its own recorded Core level.",
-      "characters.character.field-engineer.signature.effect": "Restores 6% of post-upgrade maximum HP, capped at that maximum.",
-      "characters.character.field-engineer.signature.condition.install-repeat": "Covers both the first Core install and repeat Core upgrades.",
+      "characters.character.field-engineer.signature.trigger": "After an eligible gameplay Core draft card applies and increases its own recorded Core level.",
+      "characters.character.field-engineer.signature.effect": "Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.",
+      "characters.character.field-engineer.signature.condition.install-repeat": "Covers both the first install and repeat upgrades of every Core except Max HP (Hull Plates).",
       "characters.character.field-engineer.signature.condition.chaos": "Chaos qualifies because it increments coreLevels[\"chaos\"] after applying its selected stat.",
       "characters.character.field-engineer.signature.condition.recording": "A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.",
-      "characters.character.field-engineer.signature.condition.excluded": "Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.",
-      "characters.character.field-engineer.signature.formula": "new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.06)",
-      "characters.character.field-engineer.signature.edge.max-hp-first": "A Max HP Core applies first, so Field Repair uses the new maximum HP.",
+      "characters.character.field-engineer.signature.condition.excluded": "Max HP (Hull Plates), weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.",
+      "characters.character.field-engineer.signature.formula": "new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.01)",
+      "characters.character.field-engineer.signature.edge.max-hp-first": "Max HP (Hull Plates) Core upgrades are explicitly excluded from Field Repair.",
       "characters.character.field-engineer.signature.edge.no-rounding": "There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.",
       "characters.character.field-engineer.signature.edge.replay": "Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.",
-      "characters.character.field-engineer.tradeoff": "More durability and repair access, but 5% less damage.",
+      "characters.character.field-engineer.tradeoff": "More durability and minor repair access, but 5% less damage.",
       "characters.character.field-engineer.recommendation": "Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.",
       "weapons.weapon.bolt.name": "Bolt Cannon",
       "weapons.weapon.bolt.description": "Fires bolts at the nearest enemy.",
@@ -10565,7 +10670,7 @@
       "mods.mod.magnetron-heart.name": "Magnetron Heart",
       "mods.mod.magnetron-heart.description": "Every 45s: drags the whole horde toward you for 2s, then a nova deals damage per enemy dragged.",
       "characters.character.field-engineer.name": "Field Engineer",
-      "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into repairs.",
+      "characters.character.field-engineer.description": "A forgiving chassis that turns Core upgrades into small repairs.",
       "enemies.enemy.voltling.name": "Voltling",
       "enemies.enemy.sparkrunner.name": "Sparkrunner",
       "enemies.enemy.rustbrute.name": "Rustbrute",
@@ -10576,59 +10681,59 @@
       "bosses.boss.tesla-titan.name": "Tesla Titan",
       "maps.map.scrapyard.name": "Scrapyard",
       "contracts.contract.first-blood.name": "First Blood",
-      "contracts.contract.first-blood.description": "Defeat your first boss.",
+      "contracts.contract.first-blood.description": "Defeat 1 boss across your career.",
       "contracts.contract.second-wind.name": "Second Wind",
-      "contracts.contract.second-wind.description": "Survive a full run.",
+      "contracts.contract.second-wind.description": "Clear the Demo 1 time by defeating a Map 1 boss; clock-only survival and defeat do not count.",
       "contracts.contract.boss-hunter.name": "Boss Hunter",
-      "contracts.contract.boss-hunter.description": "Defeat every Map 1 boss.",
-      "contracts.contract.full-loadout.name": "Full Loadout",
-      "contracts.contract.full-loadout.description": "Reach level 25 in a run.",
+      "contracts.contract.boss-hunter.description": "Defeat all 2 distinct boss types: Crusher King, Tesla Titan across your career.",
+      "contracts.contract.full-loadout.name": "Level Milestone",
+      "contracts.contract.full-loadout.description": "Reach level 25 in a single run.",
       "contracts.contract.overkill.name": "Overkill",
-      "contracts.contract.overkill.description": "Score 800 kills in a single run.",
+      "contracts.contract.overkill.description": "Destroy 800 machines in a single run.",
       "contracts.contract.purist.name": "Purist",
-      "contracts.contract.purist.description": "Survive a full run with one weapon and no mods.",
+      "contracts.contract.purist.description": "Clear the Demo 1 time by defeating a Map 1 boss while carrying exactly 1 positive-level weapon and 0 Mods; clock-only survival and defeat do not count.",
       "contracts.contract.untouchable.name": "Untouchable",
-      "contracts.contract.untouchable.description": "Survive five minutes without taking damage.",
+      "contracts.contract.untouchable.description": "Survive 5 minutes in a single run while taking exactly 0 damage.",
       "contracts.contract.foreman.name": "Foreman",
-      "contracts.contract.foreman.description": "Defeat every kind of boss.",
+      "contracts.contract.foreman.description": "Defeat all 2 distinct boss types: Crusher King, Tesla Titan across your career.",
       "contracts.contract.arsenal-1.name": "Arsenal I",
-      "contracts.contract.arsenal-1.description": "Master 1 different weapon.",
+      "contracts.contract.arsenal-1.description": "Deal at least 50,000 lifetime damage with 1 weapon.",
       "contracts.contract.arsenal-2.name": "Arsenal II",
-      "contracts.contract.arsenal-2.description": "Master 2 different weapons.",
+      "contracts.contract.arsenal-2.description": "Deal at least 50,000 lifetime damage with each of 2 different weapons.",
       "contracts.contract.arsenal-3.name": "Arsenal III",
-      "contracts.contract.arsenal-3.description": "Master 3 different weapons.",
+      "contracts.contract.arsenal-3.description": "Deal at least 50,000 lifetime damage with each of 3 different weapons.",
       "contracts.contract.arsenal-4.name": "Arsenal IV",
-      "contracts.contract.arsenal-4.description": "Master 4 different weapons.",
+      "contracts.contract.arsenal-4.description": "Deal at least 50,000 lifetime damage with each of 4 different weapons.",
       "contracts.contract.arsenal-5.name": "Arsenal V",
-      "contracts.contract.arsenal-5.description": "Master 5 different weapons.",
+      "contracts.contract.arsenal-5.description": "Deal at least 50,000 lifetime damage with each of 5 different weapons.",
       "contracts.contract.scrap-quota-1.name": "Scrap Quota I",
-      "contracts.contract.scrap-quota-1.description": "Destroy 300 machines.",
+      "contracts.contract.scrap-quota-1.description": "Destroy 300 machines across your career.",
       "contracts.contract.scrap-quota-2.name": "Scrap Quota II",
-      "contracts.contract.scrap-quota-2.description": "Destroy 1,500 machines.",
+      "contracts.contract.scrap-quota-2.description": "Destroy 1,500 machines across your career.",
       "contracts.contract.scrap-quota-3.name": "Scrap Quota III",
-      "contracts.contract.scrap-quota-3.description": "Destroy 5,000 machines.",
+      "contracts.contract.scrap-quota-3.description": "Destroy 5,000 machines across your career.",
       "contracts.contract.scrap-quota-4.name": "Scrap Quota IV",
-      "contracts.contract.scrap-quota-4.description": "Destroy 12,000 machines.",
+      "contracts.contract.scrap-quota-4.description": "Destroy 12,000 machines across your career.",
       "contracts.contract.veteran-1.name": "Veteran I",
-      "contracts.contract.veteran-1.description": "Finish 3 runs.",
+      "contracts.contract.veteran-1.description": "Finish 3 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.",
       "contracts.contract.veteran-2.name": "Veteran II",
-      "contracts.contract.veteran-2.description": "Finish 8 runs.",
+      "contracts.contract.veteran-2.description": "Finish 8 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.",
       "contracts.contract.veteran-3.name": "Veteran III",
-      "contracts.contract.veteran-3.description": "Finish 15 runs.",
+      "contracts.contract.veteran-3.description": "Finish 15 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.",
       "contracts.contract.veteran-4.name": "Veteran IV",
-      "contracts.contract.veteran-4.description": "Finish 25 runs.",
+      "contracts.contract.veteran-4.description": "Finish 25 runs to a recorded end; victories and Demo clears, clock-only survivals, and defeats all count, but quitting early does not.",
       "contracts.contract.ascension-1.name": "Ascension I",
-      "contracts.contract.ascension-1.description": "Reach level 10 in a run.",
+      "contracts.contract.ascension-1.description": "Reach level 10 in a single run.",
       "contracts.contract.ascension-2.name": "Ascension II",
-      "contracts.contract.ascension-2.description": "Reach level 15 in a run.",
+      "contracts.contract.ascension-2.description": "Reach level 15 in a single run.",
       "contracts.contract.ascension-3.name": "Ascension III",
-      "contracts.contract.ascension-3.description": "Reach level 20 in a run.",
+      "contracts.contract.ascension-3.description": "Reach level 20 in a single run.",
       "contracts.contract.endurance-1.name": "Endurance I",
-      "contracts.contract.endurance-1.description": "Survive 2 minutes in a run.",
+      "contracts.contract.endurance-1.description": "Survive 2 minutes in a single run.",
       "contracts.contract.endurance-2.name": "Endurance II",
-      "contracts.contract.endurance-2.description": "Survive 4 minutes in a run.",
+      "contracts.contract.endurance-2.description": "Survive 4 minutes in a single run.",
       "contracts.contract.endurance-3.name": "Endurance III",
-      "contracts.contract.endurance-3.description": "Survive 6 minutes in a run."
+      "contracts.contract.endurance-3.description": "Survive 6 minutes in a single run."
     }
   },
   "assetInventory": [
@@ -11503,6 +11608,19 @@
       "sha256": "ae52ea1992920ddba8132e5db82ae8c766f93043dd655beab68e55c097e1bc4f"
     },
     {
+      "sourceRef": "assets/2d/prop-arena-wall-front-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png",
+      "usedBy": [
+        "map.scrapyard"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.arena-wall-scrapyard.ref"
+      },
+      "sourceOrigin": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5:public/assets/2d/prop-arena-wall-front-v1.png",
+      "sha256": "d6a25f2f254e9a06bb7e4d539b2dd1c02bc1294e8373766dbcaf1c186a60ac21"
+    },
+    {
       "sourceRef": "assets/2d/ref-crusher-king-front-v2.png",
       "outputRef": "assets/steam-demo/assets/2d/ref-crusher-king-front-v2.png",
       "usedBy": [
@@ -11525,8 +11643,30 @@
       "sha256": "80e0400982f0c2dcff59973ca820c0b2cb6c0479566a0f2b9a280eab145f38eb"
     },
     {
-      "sourceRef": "assets/2d/ref-drone-front.png",
-      "outputRef": "assets/steam-demo/assets/2d/ref-drone-front.png",
+      "sourceRef": "assets/2d/ref-drone-back-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-drone-back-v2.png",
+      "usedBy": [
+        "enemy.drone"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.drone.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5:public/assets/2d/ref-drone-back-v2.png",
+      "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
+    },
+    {
+      "sourceRef": "assets/2d/ref-drone-front-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-drone-front-v2.png",
       "usedBy": [
         "enemy.drone"
       ],
@@ -11543,8 +11683,30 @@
           }
         }
       ],
-      "sourceOrigin": "game-worktree:public/assets/2d/ref-drone-front.png",
-      "sha256": "11ecf0dc5db039381f1c71dd2cefd0d7323a625db747d755c2950b912bc2cba1"
+      "sourceOrigin": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5:public/assets/2d/ref-drone-front-v2.png",
+      "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
+    },
+    {
+      "sourceRef": "assets/2d/ref-drone-side-v2.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-drone-side-v2.png",
+      "usedBy": [
+        "enemy.drone"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.drone.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.drone",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[5].modelKey"
+          }
+        }
+      ],
+      "sourceOrigin": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5:public/assets/2d/ref-drone-side-v2.png",
+      "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
       "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",
@@ -11556,7 +11718,7 @@
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
       },
-      "sourceOrigin": "git:83e2c603d4b9411ea10914b53f15a8c32ba87e49:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:62e25812b254a5f32e74551900082ec6ed6fb5c5:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {

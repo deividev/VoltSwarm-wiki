@@ -10,7 +10,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
-  'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
+  'steam-demo': { ref: '62e25812b254a5f32e74551900082ec6ed6fb5c5', label: 'Steam Demo' },
   'full-game': { ref: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', label: 'Full Game' },
 };
 const categories = new Set([
@@ -45,11 +45,12 @@ function sourceText(ref, file) {
   return git(['show', `${ref}:${file}`]);
 }
 
-function selectedAsset(ref, sourceRelative) {
+function selectedAsset(ref, sourceRelative, variant) {
   const gitPath = `${ref}:public/${sourceRelative}`;
   try {
     const buffer = execFileSync('git', ['-C', sourceRepository, 'show', gitPath], {
       encoding: 'buffer',
+      maxBuffer: 64 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     return {
@@ -58,20 +59,23 @@ function selectedAsset(ref, sourceRelative) {
       sha256: createHash('sha256').update(buffer).digest('hex'),
     };
   } catch {
-    // Some legacy canonical assets are intentionally stored outside Git. The
-    // immutable ref must still declare this exact public path before the
-    // read-only worktree can supply its bytes; local registry/config changes
-    // are never evaluated and therefore cannot add assets to the snapshot.
-    const workingTreePath = join(sourceRepository, 'public', sourceRelative);
+    // Preserve already-published legacy assets from the Wiki's committed HEAD.
+    // Never capture mutable game-worktree bytes for an immutable source sync.
+    const outputRef = `assets/${variant}/${sourceRelative}`;
     try {
-      const buffer = readFileSync(workingTreePath);
+      const previousManifest = JSON.parse(execFileSync('git', ['-C', projectRoot, 'show', `HEAD:public/content/${variant}.json`], { encoding: 'utf8' }));
+      const previous = previousManifest.assetInventory?.find((asset) => asset.sourceRef === sourceRelative && asset.outputRef === outputRef);
+      if (!previous || previous.sourceOrigin !== `game-worktree:public/${sourceRelative}`) throw new Error('no committed legacy inventory record exists');
+      const buffer = execFileSync('git', ['-C', projectRoot, 'show', `HEAD:public/${outputRef}`], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+      const sha256 = createHash('sha256').update(buffer).digest('hex');
+      if (sha256 !== previous.sha256) throw new Error('committed legacy asset hash differs from its inventory record');
       return {
         buffer,
-        origin: `game-worktree:public/${sourceRelative}`,
-        sha256: createHash('sha256').update(buffer).digest('hex'),
+        origin: previous.sourceOrigin,
+        sha256,
       };
     } catch (error) {
-      fail(`Unable to resolve selected-variant asset '${sourceRelative}' declared by immutable source ${ref} from ${gitPath} or its exact read-only public path: ${error.message}`);
+      fail(`Unable to resolve selected-variant asset '${sourceRelative}' from immutable Git ${gitPath} or a byte-verified committed Wiki legacy snapshot: ${error.message}`);
     }
   }
 }
@@ -911,8 +915,8 @@ function projectCoreDetails(source, variant, english) {
   const player = source.export('src/config.ts', 'PLAYER');
   const ratingUnits = source.export('src/config.ts', 'STAT_RATING_UNITS');
   const characterBalance = source.export('src/config.ts', 'CHARACTER_BALANCE');
-  const expectedRegenTickS = variant === 'steam-demo' ? 5 : 10;
-  const expectedFieldRepairFraction = variant === 'steam-demo' ? 0.06 : 0.01;
+  const expectedRegenTickS = 10;
+  const expectedFieldRepairFraction = 0.01;
   if (
     coreBalance.cursedXpGainMultiplier !== 1.6
     || coreBalance.probabilityCaps?.critChance !== 1
@@ -949,9 +953,7 @@ function projectCoreDetails(source, variant, english) {
       spec = {
         ...spec,
         edges: [claim(
-          variant === 'steam-demo'
-            ? `A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring ${repairPercent}% of maximum HP up to the cap.`
-            : 'Max HP Core upgrades do not trigger Field Engineer repair; all other successful Core installs and upgrades do.',
+          'Max HP (Hull Plates) Core upgrades do not trigger Field Engineer repair; all other successful Core installs and upgrades do.',
           ref('src/game.ts', 'Game.applyUpgrade'), ref('src/characters.ts', 'fieldRepairHp'), ref('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'),
         )],
       };
@@ -1249,7 +1251,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
   const recognizedBalance = {
     maxHp: 110, moveSpeed: 11, damage: 0.95, attackSpeed: 1,
     critChance: 0.05, critDamage: 0.5, armor: 0.05, regen: 0,
-    luck: 0, fieldRepairFraction: variant === 'steam-demo' ? 0.06 : 0.01,
+    luck: 0, fieldRepairFraction: 0.01,
   };
   if (Object.keys(balance.fieldEngineer ?? {}).join('|') !== Object.keys(recognizedBalance).join('|')
     || Object.entries(recognizedBalance).some(([key, value]) => balance.fieldEngineer[key] !== value)) {
@@ -1265,9 +1267,7 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
   source.assertModuleFragments('src/game.ts', 'Game.applyUpgrade Field Repair call site', [
     "const coreLevelBefore = card.draftKind === 'core' ? (this.coreLevels[card.id] ?? 0) : null",
     'card.apply(',
-    ...(variant === 'steam-demo'
-      ? ['if (coreLevelBefore !== null && (this.coreLevels[card.id] ?? 0) > coreLevelBefore)']
-      : ["coreLevelBefore !== null", "card.id !== 'max-hp'", '&& (this.coreLevels[card.id] ?? 0) > coreLevelBefore']),
+    "coreLevelBefore !== null", "card.id !== 'max-hp'", '&& (this.coreLevels[card.id] ?? 0) > coreLevelBefore',
     'this.player.hp = fieldRepairHp(',
     "'gameplay'",
   ]);
@@ -1367,7 +1367,6 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
     const gameApply = sourceRef('src/game.ts', 'Game.applyUpgrade');
     const repair = sourceRef('src/characters.ts', 'fieldRepairHp');
     const fraction = sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction');
-    const repairPercent = balance.fieldEngineer.fieldRepairFraction * 100;
     result.set(id, {
       identity: { registryId: id, modelKey: character.modelKey, registrySources: [registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.id`)], modelSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`), sourceRef('src/models/registry.ts', `VOXEL_MODELS.${character.modelKey}`)] },
       availability: {
@@ -1381,25 +1380,21 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
       signature: {
         name: signatureName,
         badge: signatureBadge,
-        trigger: sourced(`characters.character.${id}.signature.trigger`, variant === 'steam-demo'
-          ? 'After a gameplay Core draft card applies and increases its own recorded Core level.'
-          : 'After an eligible gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
-        effect: sourced(`characters.character.${id}.signature.effect`, `Restores ${repairPercent}% of post-upgrade maximum HP, capped at that maximum.`, gameApply, repair, fraction),
+        ...(variant === 'steam-demo' ? {
+          nameSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)],
+          badgeSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.badge`)],
+        } : {}),
+        trigger: sourced(`characters.character.${id}.signature.trigger`, 'After an eligible gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
+        effect: sourced(`characters.character.${id}.signature.effect`, character.signature.description, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.description`), gameApply, repair, fraction),
         conditions: [
-          sourced(`characters.character.${id}.signature.condition.install-repeat`, variant === 'steam-demo'
-            ? 'Covers both the first Core install and repeat Core upgrades.'
-            : 'Covers both the first install and repeat upgrades of every Core except Max HP.', gameApply),
+          sourced(`characters.character.${id}.signature.condition.install-repeat`, 'Covers both the first install and repeat upgrades of every Core except Max HP (Hull Plates).', gameApply),
           sourced(`characters.character.${id}.signature.condition.chaos`, 'Chaos qualifies because it increments coreLevels["chaos"] after applying its selected stat.', gameApply, sourceRef('src/upgrades.ts', 'makeChaosCard')),
           sourced(`characters.character.${id}.signature.condition.recording`, 'A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.', gameApply, sourceRef('src/upgrades.ts', 'rollUpgradeChoices.RECORDING')),
-          sourced(`characters.character.${id}.signature.condition.excluded`, variant === 'steam-demo'
-            ? 'Weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.'
-            : 'Max HP, weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
+          sourced(`characters.character.${id}.signature.condition.excluded`, 'Max HP (Hull Plates), weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
         ],
         formula: sourced(`characters.character.${id}.signature.formula`, `new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × ${balance.fieldEngineer.fieldRepairFraction})`, gameApply, repair, fraction),
         edgeNotes: [
-          sourced(`characters.character.${id}.signature.edge.max-hp-first`, variant === 'steam-demo'
-            ? 'A Max HP Core applies first, so Field Repair uses the new maximum HP.'
-            : 'Max HP Core upgrades are explicitly excluded from Field Repair.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
+          sourced(`characters.character.${id}.signature.edge.max-hp-first`, 'Max HP (Hull Plates) Core upgrades are explicitly excluded from Field Repair.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
           sourced(`characters.character.${id}.signature.edge.no-rounding`, 'There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.', repair),
           sourced(`characters.character.${id}.signature.edge.replay`, 'Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.', sourceRef('src/game.ts', 'Game.runBossLab'), sourceRef('src/upgrades.ts', 'replayCoresOntoStats'), repair),
         ],
@@ -1467,6 +1462,29 @@ function projectVariant(variant, includeTranslations = true) {
     try { return source.export(config, 'FINAL_BOSS'); } catch { return null; }
   })();
   const visual = source.export(config, 'VISUAL');
+  const scrapyardRuntime = variant === 'steam-demo'
+    ? {
+        arenaHalfSize: source.export(config, 'ARENA_HALF_SIZE'),
+        arenaWallInset: source.export(config, 'ARENA_WALL_INSET'),
+        playHalfSize: source.export(config, 'PLAY_HALF_SIZE'),
+        wallModelKey: 'arena-wall-scrapyard',
+        wallAsset: configuredModelRef(source, 'arena-wall-scrapyard'),
+        sky: visual.sky,
+        fade: visual.arenaWallFade,
+      }
+    : null;
+  if (scrapyardRuntime && (
+    scrapyardRuntime.arenaHalfSize !== 90
+    || scrapyardRuntime.arenaWallInset !== 1
+    || scrapyardRuntime.playHalfSize !== 89
+    || scrapyardRuntime.wallAsset !== 'assets/2d/prop-arena-wall-front-v1.png'
+    || scrapyardRuntime.sky?.enabled !== true
+    || scrapyardRuntime.sky?.topColor !== 0x080a0f
+    || scrapyardRuntime.sky?.horizonColor !== 0x24384a
+    || scrapyardRuntime.fade?.opacity !== 0.32
+    || scrapyardRuntime.fade?.startInside !== 7
+    || scrapyardRuntime.fade?.fullOutside !== 3
+  )) fail('VARIANT=steam-demo ENTRY=map.scrapyard ACTION=Scrapyard boundary, wall, sky, or fade constants drifted; update the sourced map projection deliberately.');
   const entries = [];
   const english = {};
   const cores = projectCoreDetails(source, variant, english);
@@ -1685,15 +1703,33 @@ function projectVariant(variant, includeTranslations = true) {
       : map.id === 'megafactory' && megafactoryMap?.aiTextureUrl
         ? { asset: megafactoryMap.aiTextureUrl, source: sourceRef(config, 'MEGAFACTORY_MAP.aiTextureUrl') }
         : null;
-    const assets = resolvedVisual ? [resolvedVisual.asset] : [];
+    const wallVisual = map.id === 'scrapyard' && scrapyardRuntime
+      ? { asset: scrapyardRuntime.wallAsset, source: sourceRef('src/models/registry.ts', 'VOXEL_MODELS.arena-wall-scrapyard.ref') }
+      : null;
+    const assets = [resolvedVisual?.asset, wallVisual?.asset].filter(Boolean);
     if (resolvedVisual) registerAsset(entryId, resolvedVisual.asset, resolvedVisual.source);
+    if (wallVisual) registerAsset(entryId, wallVisual.asset, wallVisual.source);
+    const scrapyardFacts = map.id === 'scrapyard' && scrapyardRuntime
+      ? [
+          fact('arenaHalfSize', scrapyardRuntime.arenaHalfSize, sourceRef(config, 'ARENA_HALF_SIZE')),
+          fact('arenaWallInset', scrapyardRuntime.arenaWallInset, sourceRef(config, 'ARENA_WALL_INSET')),
+          fact('playHalfSize', scrapyardRuntime.playHalfSize, sourceRef(config, 'PLAY_HALF_SIZE')),
+          fact('arenaWallModelKey', scrapyardRuntime.wallModelKey, sourceRef('src/models/registry.ts', 'VOXEL_MODELS.arena-wall-scrapyard')),
+          fact('skyEnabled', scrapyardRuntime.sky.enabled, sourceRef(config, 'VISUAL.sky.enabled')),
+          fact('skyTopColor', scrapyardRuntime.sky.topColor, sourceRef(config, 'VISUAL.sky.topColor')),
+          fact('skyHorizonColor', scrapyardRuntime.sky.horizonColor, sourceRef(config, 'VISUAL.sky.horizonColor')),
+          fact('arenaWallFadeOpacity', scrapyardRuntime.fade.opacity, sourceRef(config, 'VISUAL.arenaWallFade.opacity')),
+          fact('arenaWallFadeStartInside', scrapyardRuntime.fade.startInside, sourceRef(config, 'VISUAL.arenaWallFade.startInside')),
+          fact('arenaWallFadeFullOutside', scrapyardRuntime.fade.fullOutside, sourceRef(config, 'VISUAL.arenaWallFade.fullOutside')),
+        ]
+      : [];
     add(makeEntry({
       id: entryId,
       category: 'maps',
       name: map.title,
-      facts: Object.entries(map)
+      facts: [...Object.entries(map)
         .filter(([key]) => !['id', 'title'].includes(key))
-        .map(([key, value]) => fact(key, value, sourceRef(map.id === 'scrapyard' && maps.length === 1 ? 'src/game.ts' : config, `${map.id}.${key}`))),
+        .map(([key, value]) => fact(key, value, sourceRef(map.id === 'scrapyard' && maps.length === 1 ? 'src/game.ts' : config, `${map.id}.${key}`))), ...scrapyardFacts],
       visual: visualFor(variant, entryId, assets),
       source: sourceRef(map.id === 'scrapyard' && maps.length === 1 ? 'src/game.ts' : config, map.id),
     }));
@@ -1861,7 +1897,7 @@ function stageOutputs(variant, manifest, spanish) {
     const sourceRelative = asset.sourceRef;
     const destination = join(stage, asset.outputRef);
     try {
-      const resolved = selectedAsset(variants[variant].ref, sourceRelative);
+      const resolved = selectedAsset(variants[variant].ref, sourceRelative, variant);
       mkdirSync(dirname(destination), { recursive: true });
       writeFileSync(destination, resolved.buffer);
       asset.sourceOrigin = resolved.origin;
