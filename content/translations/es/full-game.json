@@ -411,5 +411,7 @@
   "characters.character.field-engineer.signature.edge.replay": "Las rutas de repetición, Laboratorio de jefes y reconstrucción no invocan Reparación de campo; después, el Laboratorio de jefes rellena los PV al máximo por separado.",
   "characters.character.field-engineer.recommendation": "El Cañón de pernos es solo una recomendación visual, no un equipamiento completo; no añade, elimina, reordena ni cambia el peso de las opciones de la selección.",
   "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Fundición del Enjambre",
-  "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite"
+  "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",
+  "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name": "Fundición del Enjambre",
+  "enemies.enemy.sparkrunner.visual-variant.megafactory.name": "Axle Runner"
 }

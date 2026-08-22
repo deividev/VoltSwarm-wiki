@@ -356,6 +356,8 @@
     "enemies.enemy.roller.name": "Rodillo",
     "enemies.enemy.rustbrute.name": "Brutóxido",
     "enemies.enemy.sparkrunner.name": "Correcorriente",
+    "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name": "Fundición del Enjambre",
+    "enemies.enemy.sparkrunner.visual-variant.megafactory.name": "Axle Runner",
     "enemies.enemy.voltling.name": "Voltling",
     "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Fundición del Enjambre",
     "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",

@@ -11,7 +11,7 @@ const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megab
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
   'steam-demo': { ref: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', label: 'Steam Demo' },
-  'full-game': { ref: 'ec9cb3808cdfaf3b5a4579fd1233969d7121500f', label: 'Full Game' },
+  'full-game': { ref: 'ba95b5b9f07f9e599c9fad8e3907ce121566d2c8', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',

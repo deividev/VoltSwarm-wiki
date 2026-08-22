@@ -459,28 +459,38 @@ function entryAssetRefs(entry) {
 
 function validateEnemyVisualVariants(variant, entry, manifest, inventory) {
   const visualVariants = entry.enemyVisualVariants ?? [];
-  if (variant !== 'full-game' || entry.id !== 'enemy.voltling') {
+  const expectedByEntry = variant === 'full-game' ? {
+    'enemy.voltling': {
+      modelKey: 'furnace-mite', name: 'Furnace Mite', index: 0,
+      views: ['front-v1', 'side-v1', 'back-v1', 'top-v1'],
+    },
+    'enemy.sparkrunner': {
+      modelKey: 'axle-runner', name: 'Axle Runner', index: 1,
+      views: ['front-v1', 'side-v1', 'back-v1'],
+    },
+  } : {};
+  const expected = expectedByEntry[entry.id];
+  if (!expected) {
     if (visualVariants.length !== 0) fail(`${variant}:${entry.id}: unexpected map visual variant.`);
     return;
   }
-  if (visualVariants.length !== 1) fail(`${variant}:${entry.id}: Voltling must expose exactly one Swarm Foundry visual variant.`);
+  if (visualVariants.length !== 1) fail(`${variant}:${entry.id}: playable enemy must expose exactly one declared Swarm Foundry visual variant.`);
   const [visual] = visualVariants;
-  const expectedRefs = ['front-v1', 'side-v1', 'back-v1', 'top-v1'].map((view) => `assets/full-game/assets/2d/ref-furnace-mite-${view}.png`);
+  const expectedRefs = expected.views.map((view) => `assets/full-game/assets/2d/ref-${expected.modelKey}-${view}.png`);
   if (
     visual.mapId !== 'megafactory'
-    || visual.modelKey !== 'furnace-mite'
+    || visual.modelKey !== expected.modelKey
     || manifest.copy.en[visual.mapName?.copyId] !== 'Swarm Foundry'
-    || manifest.copy.en[visual.name?.copyId] !== 'Furnace Mite'
+    || manifest.copy.en[visual.name?.copyId] !== expected.name
     || visual.modelKeySource?.file !== 'src/config.ts'
-    || visual.modelKeySource?.symbol !== 'ENEMY_TYPES[0].mapModelKeys.megafactory'
+    || visual.modelKeySource?.symbol !== `ENEMY_TYPES[${expected.index}].mapModelKeys.megafactory`
     || visual.assetRefs?.join('|') !== expectedRefs.join('|')
-    || entry.id !== 'enemy.voltling'
-  ) fail(`${variant}:${entry.id}: Furnace Mite must remain the exact megafactory visual variant of Voltling.`);
+  ) fail(`${variant}:${entry.id}: ${expected.name} must remain the exact megafactory visual variant of its playable identity.`);
   visual.assetRefs.forEach((ref, index) => {
     const asset = inventory.get(ref);
-    if (!asset || !asset.usedBy.includes(entry.id)) fail(`${variant}:${entry.id}: Furnace Mite asset is missing from the immutable inventory: ${ref}.`);
+    if (!asset || !asset.usedBy.includes(entry.id)) fail(`${variant}:${entry.id}: map visual variant asset is missing from the immutable inventory: ${ref}.`);
     if (visual.assetSources?.[index]?.file !== asset.source?.file || visual.assetSources?.[index]?.symbol !== asset.source?.symbol) {
-      fail(`${variant}:${entry.id}: Furnace Mite asset source order/provenance drifted: ${ref}.`);
+      fail(`${variant}:${entry.id}: map visual variant asset source order/provenance drifted: ${ref}.`);
     }
     validateAssetSource(variant, entry, asset);
   });
@@ -488,7 +498,7 @@ function validateEnemyVisualVariants(variant, entry, manifest, inventory) {
 
 function validateFullGameEnemySnapshot(variant, entry, manifest, inventory) {
   if (variant !== 'full-game') return;
-  if (/arc[- ]courier/i.test(JSON.stringify(entry))) fail(`${variant}:${entry.id}: Arc Courier is absent from the immutable active enemy registry and must not be published.`);
+  if (/(?:arc[- ]courier|forge[- ]dart|slagcaster)/i.test(JSON.stringify(entry))) fail(`${variant}:${entry.id}: preproduction-only enemy content must not be published.`);
   if (entry.id === 'enemy.drone') {
     const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/full-game/assets/2d/ref-drone-${view}.png`);
     if (entry.visual?.assetRefs?.join('|') !== expected.join('|')) fail(`${variant}:${entry.id}: Drone must use its exact canonical v2 front/side/back views.`);
@@ -519,10 +529,20 @@ function validateVariant(variant) {
     fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
   }
   const expectedIdentity = variant === 'full-game'
-    ? { sourceRef: 'ec9cb3808cdfaf3b5a4579fd1233969d7121500f', gameVersion: '0.23.1' }
+    ? { sourceRef: 'ba95b5b9f07f9e599c9fad8e3907ce121566d2c8', gameVersion: '0.24.0' }
     : { sourceRef: '83e2c603d4b9411ea10914b53f15a8c32ba87e49', gameVersion: '0.13.28-demo' };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
+  }
+  if (variant === 'full-game') {
+    const serialized = JSON.stringify(manifest);
+    if (/(?:arc[- ]courier|forge[- ]dart|slagcaster)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);
+    if (/enemy\.axle-runner/.test(serialized)) fail(`${variant}: Axle Runner must remain a Sparkrunner map visual variant, never an independent entry.`);
+    const enemyIds = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id).sort();
+    const expectedEnemyIds = ['enemy.drone', 'enemy.gunner', 'enemy.roller', 'enemy.rustbrute', 'enemy.sparkrunner', 'enemy.voltling'];
+    if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish exactly six playable enemy identities and no visual variants as independent entries.`);
+    const visualVariantCount = manifest.entries.reduce((count, entry) => count + (entry.enemyVisualVariants?.length ?? 0), 0);
+    if (visualVariantCount !== 2) fail(`${variant}: publish exactly two Swarm Foundry visual variants.`);
   }
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
   validateModTierData(variant, manifest);

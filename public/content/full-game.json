@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
-  "gameVersion": "0.23.1",
+  "gameVersion": "0.24.0",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f",
-  "sourceRef": "ec9cb3808cdfaf3b5a4579fd1233969d7121500f",
+  "sourceBuildVersion": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8",
+  "sourceRef": "ba95b5b9f07f9e599c9fad8e3907ce121566d2c8",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -8425,6 +8425,16 @@
           }
         },
         {
+          "key": "mapModelKeys",
+          "value": {
+            "megafactory": "axle-runner"
+          },
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys"
+          }
+        },
+        {
           "key": "behavior",
           "value": "chase",
           "source": {
@@ -8535,6 +8545,41 @@
             "file": "src/game.ts",
             "symbol": "Game.resolvePlayerContact"
           }
+        }
+      ],
+      "enemyVisualVariants": [
+        {
+          "mapId": "megafactory",
+          "mapName": {
+            "copyId": "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name"
+          },
+          "name": {
+            "copyId": "enemies.enemy.sparkrunner.visual-variant.megafactory.name"
+          },
+          "modelKey": "axle-runner",
+          "assetRefs": [
+            "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
+            "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
+            "assets/full-game/assets/2d/ref-axle-runner-back-v1.png"
+          ],
+          "modelKeySource": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+          },
+          "assetSources": [
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.axle-runner.ref"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.axle-runner.sideProfileRef"
+            },
+            {
+              "file": "src/models/registry.ts",
+              "symbol": "VOXEL_MODELS.axle-runner.backPaintRef"
+            }
+          ]
         }
       ],
       "source": {
@@ -10906,6 +10951,8 @@
       "enemies.enemy.voltling.visual-variant.megafactory.map-name": "Swarm Foundry",
       "enemies.enemy.voltling.visual-variant.megafactory.name": "Furnace Mite",
       "enemies.enemy.voltling.name": "Voltling",
+      "enemies.enemy.sparkrunner.visual-variant.megafactory.map-name": "Swarm Foundry",
+      "enemies.enemy.sparkrunner.visual-variant.megafactory.name": "Axle Runner",
       "enemies.enemy.sparkrunner.name": "Sparkrunner",
       "enemies.enemy.rustbrute.name": "Rustbrute",
       "enemies.enemy.roller.name": "Roller",
@@ -11857,6 +11904,72 @@
       "sha256": "ae52ea1992920ddba8132e5db82ae8c766f93043dd655beab68e55c097e1bc4f"
     },
     {
+      "sourceRef": "assets/2d/ref-axle-runner-back-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-axle-runner-back-v1.png",
+      "usedBy": [
+        "enemy.sparkrunner"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.axle-runner.backPaintRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-back-v1.png",
+      "sha256": "a4c5462429964f57f46d7df5f3ec7ad3b496bb172bc763fb384ff89e8ca7241e"
+    },
+    {
+      "sourceRef": "assets/2d/ref-axle-runner-front-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-axle-runner-front-v1.png",
+      "usedBy": [
+        "enemy.sparkrunner"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.axle-runner.ref"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-front-v1.png",
+      "sha256": "b29a2158261f5ddf6c5457a91a764a5f8bae6bb941bfd93862cca887631264f9"
+    },
+    {
+      "sourceRef": "assets/2d/ref-axle-runner-side-v1.png",
+      "outputRef": "assets/full-game/assets/2d/ref-axle-runner-side-v1.png",
+      "usedBy": [
+        "enemy.sparkrunner"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.axle-runner.sideProfileRef"
+      },
+      "usageSources": [
+        {
+          "entryId": "enemy.sparkrunner",
+          "source": {
+            "file": "src/config.ts",
+            "symbol": "ENEMY_TYPES[1].mapModelKeys.megafactory"
+          }
+        }
+      ],
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-axle-runner-side-v1.png",
+      "sha256": "648c65c3013f53082693ee52985ed2463f22b2e5d487a690c206eff2c2b67cef"
+    },
+    {
       "sourceRef": "assets/2d/ref-crusher-king-front-v2.png",
       "outputRef": "assets/full-game/assets/2d/ref-crusher-king-front-v2.png",
       "usedBy": [
@@ -11897,7 +12010,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-back-v2.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-back-v2.png",
       "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
     },
     {
@@ -11919,7 +12032,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-front-v2.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-front-v2.png",
       "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
     },
     {
@@ -11941,7 +12054,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-drone-side-v2.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-drone-side-v2.png",
       "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
@@ -11954,7 +12067,7 @@
         "file": "src/characters.ts",
         "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
       },
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {
@@ -11976,7 +12089,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-back-v1.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-back-v1.png",
       "sha256": "baccfbd2e8601f4d177fe356d65571061015d8711e5d1bc52cf6b1d52eb42b89"
     },
     {
@@ -11998,7 +12111,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-front-v1.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-front-v1.png",
       "sha256": "eec38c89aaa28e8fa830c51e9000b62444b24b4a3beace3b0f2d502b1b26d9c3"
     },
     {
@@ -12020,7 +12133,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-side-v1.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-side-v1.png",
       "sha256": "0e4366776bede81ed66051baf486a15c2c7a56eac494dea10216cb7c5bc9769e"
     },
     {
@@ -12042,7 +12155,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:ec9cb3808cdfaf3b5a4579fd1233969d7121500f:public/assets/2d/ref-furnace-mite-top-v1.png",
+      "sourceOrigin": "git:ba95b5b9f07f9e599c9fad8e3907ce121566d2c8:public/assets/2d/ref-furnace-mite-top-v1.png",
       "sha256": "33c48bde0cfd927e5f4629fd07547e6e125cde00d314861c12af5ad5790be863"
     },
     {
@@ -12197,7 +12310,7 @@
         }
       ],
       "sourceOrigin": "game-worktree:public/assets/2d/ref-voltling-front.png",
-      "sha256": "9f9af9a425ba14b13cae315b6834035abceacf4f0e9f285a2953142988b35a22"
+      "sha256": "ca89f17e81145f0523c108ed3950509e6714160806b2c4f6d4e0a5356370dc95"
     }
   ]
 }

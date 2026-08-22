@@ -72,6 +72,8 @@ const labels: Record<Locale, Record<string, string>> = {
     'character.availability': 'Availability',
     'character.model': 'Identity and model',
     'enemy.visualVariants': 'Map visual variants',
+    'enemy.playableIdentities': 'playable identities',
+    'enemy.foundryVisualVariants': 'Swarm Foundry visual variants',
     'character.value': 'Character value',
     'character.baseline': 'Baseline',
     'character.delta': 'Delta',
@@ -144,6 +146,8 @@ const labels: Record<Locale, Record<string, string>> = {
     'character.availability': 'Disponibilidad',
     'character.model': 'Identidad y modelo',
     'enemy.visualVariants': 'Variantes visuales por mapa',
+    'enemy.playableIdentities': 'identidades jugables',
+    'enemy.foundryVisualVariants': 'variantes visuales de Fundición del Enjambre',
     'character.value': 'Valor del personaje',
     'character.baseline': 'Valor base',
     'character.delta': 'Diferencia',
@@ -546,6 +550,19 @@ function enemyVisualVariantDetail(content: LoadedContent, locale: Locale, entry:
   return `<section><h2>${escapeHtml(text(locale, 'enemy.visualVariants'))}</h2><div class="enemy-visual-variants">${items}</div></section>`;
 }
 
+function enemyVisualVariantLabel(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  if (!entry.enemyVisualVariants?.length) return '';
+  return entry.enemyVisualVariants.map((variant) => `${contentCopy(content, locale, variant.mapName.copyId)}: ${contentCopy(content, locale, variant.name.copyId)}`).join(' · ');
+}
+
+function enemyVisualVariantStrip(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  if (!entry.enemyVisualVariants?.length) return '';
+  return `<span class="enemy-variant-strip">${entry.enemyVisualVariants.map((variant) => {
+    const title = `${contentCopy(content, locale, variant.mapName.copyId)}: ${contentCopy(content, locale, variant.name.copyId)}`;
+    return `<span class="enemy-variant-chip"><img src="/${encodeURI(variant.assetRefs[0])}" alt="" aria-hidden="true"><span>${escapeHtml(title)}</span></span>`;
+  }).join('')}</span>`;
+}
+
 function chrome(route: Route, content: LoadedContent): string {
   const { manifest } = content;
   const categoryLinks = categoryIds.map((category) => {
@@ -581,12 +598,12 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
     : entry.core
     ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
     : `<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatFactValue(content, item, route.locale))}`).join(' · ')}</span>`;
-  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}${enemyVisualVariantStrip(content, route.locale, entry)}</div></a>`;
 }
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const modTier = modTierPresentation(content, entry);
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}${enemyVisualVariantStrip(content, route.locale, entry)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -607,10 +624,14 @@ function cataloguePage(route: Route, content: LoadedContent, category: CategoryI
   const rows = entries.map((entry) => catalogueRow(route, content, entry)).join('');
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
+  const visualVariantCount = entries.reduce((count, entry) => count + (entry.enemyVisualVariants?.length ?? 0), 0);
+  const summary = category === 'enemies' && route.variant === 'full-game'
+    ? `${entries.length} ${text(route.locale, 'enemy.playableIdentities')} · ${visualVariantCount} ${text(route.locale, 'enemy.foundryVisualVariants')}`
+    : `${entries.length} ${text(route.locale, 'home.entries')}`;
   const body = route.view === 'table'
     ? (category === 'cores' ? coreTable(route, content, entries) : category === 'characters' ? characterTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
     : `<div class="entry-grid">${cards || `<p class="empty-state">${escapeHtml(text(route.locale, 'empty.category'))}</p>`}</div>`;
-  return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${body}</main>`;
+  return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${escapeHtml(summary)}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${category === 'enemies' ? searchMarkup(route) : ''}${body}</main>`;
 }
 
 function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): string {
@@ -644,7 +665,10 @@ function bindSearch(route: Route, content: LoadedContent): void {
       return haystack.includes(query);
     });
     results.innerHTML = matches.length
-      ? matches.map((entry) => `<a href="${entryLink(route, entry)}"><span>${escapeHtml(categoryLabel(route.locale, entry.category))}</span><strong>${escapeHtml(entryName(content, route.locale, entry))}</strong></a>`).join('')
+      ? matches.map((entry) => {
+          const variants = enemyVisualVariantLabel(content, route.locale, entry);
+          return `<a href="${entryLink(route, entry)}"><span>${escapeHtml(categoryLabel(route.locale, entry.category))}</span><strong>${escapeHtml(entryName(content, route.locale, entry))}${variants ? ` · ${escapeHtml(variants)}` : ''}</strong></a>`;
+        }).join('')
       : `<p>${escapeHtml(text(route.locale, 'search.empty'))}</p>`;
   };
   input.addEventListener('input', update);

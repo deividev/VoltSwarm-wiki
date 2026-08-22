@@ -18,6 +18,18 @@ function allFiles(directory) {
 
 try {
   if (!existsSync(join(dist, 'index.html'))) fail('Static build is missing dist/index.html.');
+  const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
+  for (const fragment of [
+    '${concise}${enemyVisualVariantStrip(content, route.locale, entry)}',
+    '${badge(entry, route.locale)}${enemyVisualVariantStrip(content, route.locale, entry)}</td>',
+    "const variants = enemyVisualVariantLabel(content, route.locale, entry);",
+    "category === 'enemies' && route.variant === 'full-game'",
+    "${category === 'enemies' ? searchMarkup(route) : ''}${body}",
+    "'enemy.playableIdentities'",
+    "'enemy.foundryVisualVariants'",
+  ]) {
+    if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes its required card/table/search/summary projection: ${fragment}`);
+  }
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
     if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
@@ -34,8 +46,8 @@ try {
         fail(`${variant}: static bundle asset is missing or differs from its synchronized hash: ${asset.outputRef}.`);
       }
     }
-    if (variant === 'full-game' && /arc[- ]courier/i.test(JSON.stringify(manifest))) {
-      fail('full-game: Arc Courier is not part of the immutable active registry and reached the static bundle.');
+    if (variant === 'full-game' && /(?:arc[- ]courier|forge[- ]dart|slagcaster|enemy\.axle-runner)/i.test(JSON.stringify(manifest))) {
+      fail('full-game: preproduction content or an independent Axle Runner identity reached the static bundle.');
     }
   }
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;
