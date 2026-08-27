@@ -14,6 +14,98 @@ const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'n
 
 function fail(message) { throw new Error(message); }
 
+async function validateSitesWorkerBehavior(workerSource) {
+  const moduleUrl = `data:text/javascript;base64,${Buffer.from(workerSource).toString('base64')}`;
+  const worker = (await import(moduleUrl)).default;
+
+  const exercise = async ({ method = 'GET', pathname, search = '', responses }) => {
+    const requests = [];
+    const queuedResponses = [...responses];
+    const request = new Request(`https://wiki.example${pathname}${search}`, { method });
+    const response = await worker.fetch(request, {
+      ASSETS: {
+        async fetch(assetRequest) {
+          requests.push(assetRequest);
+          const nextResponse = queuedResponses.shift();
+          if (!nextResponse) fail(`Sites Worker made an unexpected ASSETS request for ${pathname}.`);
+          return nextResponse;
+        },
+      },
+    });
+    if (queuedResponses.length) fail(`Sites Worker skipped ${queuedResponses.length} expected ASSETS request(s) for ${pathname}.`);
+    return { request, requests, response };
+  };
+
+  const existingAsset = await exercise({
+    pathname: '/assets/app.js', search: '?v=7', responses: [new Response('asset', { status: 200 })],
+  });
+  if (existingAsset.response.status !== 200 || await existingAsset.response.text() !== 'asset' || existingAsset.requests.length !== 1) {
+    fail('Sites Worker must preserve successful static asset responses.');
+  }
+
+  const redirectedRoute = await exercise({
+    pathname: '/full-game/characters', search: '?locale=es', responses: [
+      new Response(null, { status: 307, headers: { location: '/' } }),
+      new Response('wiki shell', { status: 200, headers: { 'content-type': 'text/html' } }),
+    ],
+  });
+  const redirectedFallbackUrl = new URL(redirectedRoute.requests[1].url);
+  if (redirectedRoute.response.status !== 200 || await redirectedRoute.response.text() !== 'wiki shell'
+    || redirectedRoute.request.url !== 'https://wiki.example/full-game/characters?locale=es'
+    || redirectedFallbackUrl.pathname !== '/index.html' || redirectedFallbackUrl.search !== '') {
+    fail('Sites Worker must serve the SPA shell for deep-route ASSETS redirects without changing the browser URL.');
+  }
+
+  const dottedRoute = await exercise({
+    pathname: '/full-game/characters/character.rack-hauler', responses: [
+      new Response('missing', { status: 404 }), new Response('rack shell', { status: 200 }),
+    ],
+  });
+  if (dottedRoute.response.status !== 200 || await dottedRoute.response.text() !== 'rack shell' || dottedRoute.requests.length !== 2) {
+    fail('Sites Worker must treat dotted Wiki entity IDs as SPA routes rather than file requests.');
+  }
+
+  for (const pathname of ['/assets/missing.png', '/content/missing.json', '/missing.png', '/missing.json']) {
+    const missingAsset = await exercise({ pathname, responses: [new Response('missing asset', { status: 404 })] });
+    if (missingAsset.response.status !== 404 || missingAsset.requests.length !== 1) {
+      fail(`Sites Worker must preserve missing real asset responses: ${pathname}.`);
+    }
+  }
+
+  const redirectedAsset = await exercise({
+    pathname: '/assets/renamed.png', responses: [new Response(null, { status: 307, headers: { location: '/assets/current.png' } })],
+  });
+  if (redirectedAsset.response.status !== 307 || redirectedAsset.response.headers.get('location') !== '/assets/current.png' || redirectedAsset.requests.length !== 1) {
+    fail('Sites Worker must preserve redirect responses for classified static assets.');
+  }
+
+  const headRoute = await exercise({
+    method: 'HEAD', pathname: '/full-game/characters/character.rack-hauler', responses: [
+      new Response(null, { status: 404 }), new Response(null, { status: 200, headers: { 'content-type': 'text/html' } }),
+    ],
+  });
+  if (headRoute.response.status !== 200 || headRoute.requests.length !== 2 || headRoute.requests[1].method !== 'HEAD') {
+    fail('Sites Worker must apply SPA fallback to HEAD while preserving the request method.');
+  }
+
+  const postRoute = await exercise({
+    method: 'POST', pathname: '/full-game/characters', responses: [new Response('not found', { status: 404 })],
+  });
+  if (postRoute.response.status !== 404 || postRoute.requests.length !== 1) {
+    fail('Sites Worker must never apply SPA fallback to non-GET/HEAD requests.');
+  }
+
+  const externalRedirectRoute = await exercise({
+    pathname: '/full-game/characters', responses: [
+      new Response(null, { status: 302, headers: { location: 'https://attacker.example/' } }),
+      new Response('safe shell', { status: 200 }),
+    ],
+  });
+  if (externalRedirectRoute.response.status !== 200 || externalRedirectRoute.requests.length !== 2) {
+    fail('Sites Worker must not propagate ASSETS redirects for Wiki SPA routes.');
+  }
+}
+
 function cssDeclarations(source, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
@@ -112,6 +204,7 @@ try {
   if (serverFiles.length !== 1 || serverFiles[0] !== 'index.js') fail('dist/server must contain only the Sites Worker entrypoint index.js.');
   const workerSource = readFileSync(workerPath, 'utf8');
   if (workerSource !== sitesWorkerSource) fail('Sites Worker entrypoint differs from the deterministic expected source.');
+  await validateSitesWorkerBehavior(workerSource);
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
   const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
   const syncSource = readFileSync(join(root, 'tools', 'sync-content.mjs'), 'utf8');
