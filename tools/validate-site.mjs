@@ -4,9 +4,12 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import sharp from 'sharp';
+import { sitesWorkerSource } from './sites-worker-source.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const dist = join(root, 'dist');
+const staticDist = join(dist, 'client');
+const workerPath = join(dist, 'server', 'index.js');
 const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'numeric-format-contract.json'), 'utf8'));
 
 function fail(message) { throw new Error(message); }
@@ -96,7 +99,19 @@ function assertBundledPublicFacts(manifest) {
 }
 
 try {
-  if (!existsSync(join(dist, 'index.html'))) fail('Static build is missing dist/index.html.');
+  if (!existsSync(join(staticDist, 'index.html'))) fail('Sites static build is missing dist/client/index.html.');
+  if (!existsSync(workerPath)) fail('Sites Worker build is missing dist/server/index.js.');
+  const allowedDistEntries = new Set(['client', 'server', '.openai']);
+  const forbiddenRootEntries = readdirSync(dist, { withFileTypes: true })
+    .map((entry) => entry.name)
+    .filter((name) => !allowedDistEntries.has(name));
+  if (forbiddenRootEntries.length) {
+    fail(`Static build files must live under dist/client; forbidden dist root entries: ${forbiddenRootEntries.join(', ')}.`);
+  }
+  const serverFiles = allFiles(join(dist, 'server')).map((file) => relative(join(dist, 'server'), file).replaceAll('\\', '/'));
+  if (serverFiles.length !== 1 || serverFiles[0] !== 'index.js') fail('dist/server must contain only the Sites Worker entrypoint index.js.');
+  const workerSource = readFileSync(workerPath, 'utf8');
+  if (workerSource !== sitesWorkerSource) fail('Sites Worker entrypoint differs from the deterministic expected source.');
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
   const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
   const syncSource = readFileSync(join(root, 'tools', 'sync-content.mjs'), 'utf8');
@@ -217,14 +232,14 @@ try {
     if (!cssSource.includes(fragment)) fail(`Comparison table responsive thumbnail styling drifted: ${fragment}`);
   }
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
-    if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
+    if (!existsSync(join(staticDist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
   const bundledManifests = [];
   for (const variant of ['steam-demo', 'full-game']) {
-    const manifest = JSON.parse(readFileSync(join(dist, 'content', `${variant}.json`), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(staticDist, 'content', `${variant}.json`), 'utf8'));
     bundledManifests.push(manifest);
     assertBundledPublicFacts(manifest);
-    const spanish = JSON.parse(readFileSync(join(dist, 'content', `${variant}.es.json`), 'utf8'));
+    const spanish = JSON.parse(readFileSync(join(staticDist, 'content', `${variant}.es.json`), 'utf8'));
     const characterEntries = manifest.entries.filter((entry) => entry.category === 'characters');
     for (const entry of characterEntries) {
       const characterId = entry.id.replace('character.', '');
@@ -278,7 +293,7 @@ try {
       fail(`${variant}: static bundle does not contain a canonical source-projected game version.`);
     }
     for (const asset of manifest.assetInventory ?? []) {
-      const file = join(dist, asset.outputRef);
+      const file = join(staticDist, asset.outputRef);
       if (!existsSync(file) || createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) {
         fail(`${variant}: static bundle asset is missing or differs from its synchronized hash: ${asset.outputRef}.`);
       }
@@ -290,7 +305,7 @@ try {
         }
       }
     }
-    const actualAssets = allFiles(join(dist, 'assets', variant)).map((file) => relative(dist, file).replaceAll('\\', '/')).sort();
+    const actualAssets = allFiles(join(staticDist, 'assets', variant)).map((file) => relative(staticDist, file).replaceAll('\\', '/')).sort();
     const expectedAssets = manifest.assetInventory.map((asset) => asset.outputRef).sort();
     if (actualAssets.join('|') !== expectedAssets.join('|')) fail(`${variant}: static generated asset tree contains stale or uninventoried files.`);
     if (variant === 'steam-demo') {
@@ -348,7 +363,7 @@ try {
   }
   validateBundledFactLocalization(bundledManifests, factLocalization);
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;
-  for (const file of allFiles(join(dist, 'assets')).filter((candidate) => candidate.endsWith('.js'))) {
+  for (const file of allFiles(join(staticDist, 'assets')).filter((candidate) => candidate.endsWith('.js'))) {
     if (forbidden.test(readFileSync(file, 'utf8'))) fail(`Browser bundle contains a prohibited game-runtime reference: ${file}.`);
   }
   console.log('Validated static bundle boundaries and generated snapshot inclusion.');
