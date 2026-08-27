@@ -1,6 +1,5 @@
 export const sitesWorkerSource = `const assetPathPrefixes = ['/assets/', '/content/'];
 const rootStaticPaths = new Set([
-  '/_redirects',
   '/favicon.ico',
   '/index.html',
   '/manifest.webmanifest',

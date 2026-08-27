@@ -14,6 +14,26 @@ const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'n
 
 function fail(message) { throw new Error(message); }
 
+function validateRoutingControlFileAbsence() {
+  const forbiddenNames = new Set(['_redirects', '_routes.json', '_worker.js', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc']);
+  const locations = [
+    { directory: root, recursive: false },
+    { directory: join(root, 'public'), recursive: true },
+    { directory: dist, recursive: true },
+  ];
+  const forbiddenFiles = locations.flatMap(({ directory, recursive }) => {
+    if (!existsSync(directory)) return [];
+    const files = recursive ? allFiles(directory) : readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(directory, entry.name));
+    return files.filter((file) => forbiddenNames.has(file.split(/[\\/]/).at(-1)));
+  });
+  if (forbiddenFiles.length) {
+    const displayPaths = [...new Set(forbiddenFiles.map((file) => relative(root, file).replaceAll('\\', '/')))];
+    fail(`Conflicting static routing control files must be absent from source and the Sites build: ${displayPaths.join(', ')}.`);
+  }
+}
+
 async function validateSitesWorkerBehavior(workerSource) {
   const moduleUrl = `data:text/javascript;base64,${Buffer.from(workerSource).toString('base64')}`;
   const worker = (await import(moduleUrl)).default;
@@ -193,6 +213,7 @@ function assertBundledPublicFacts(manifest) {
 try {
   if (!existsSync(join(staticDist, 'index.html'))) fail('Sites static build is missing dist/client/index.html.');
   if (!existsSync(workerPath)) fail('Sites Worker build is missing dist/server/index.js.');
+  validateRoutingControlFileAbsence();
   const allowedDistEntries = new Set(['client', 'server', '.openai']);
   const forbiddenRootEntries = readdirSync(dist, { withFileTypes: true })
     .map((entry) => entry.name)
