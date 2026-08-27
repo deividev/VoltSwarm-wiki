@@ -10,6 +10,7 @@ export const categoryIds = [
   'bosses',
   'maps',
   'contracts',
+  'achievements',
 ] as const;
 export type CategoryId = (typeof categoryIds)[number];
 
@@ -151,17 +152,13 @@ export interface CharacterDetails {
   signature: {
     name: CopyValue;
     badge: CopyValue;
+    description: SourcedCopy;
     nameSources?: SourceRef[];
     badgeSources?: SourceRef[];
-    trigger: SourcedCopy;
-    effect: SourcedCopy;
-    conditions: SourcedCopy[];
-    formula: SourcedCopy;
-    edgeNotes: SourcedCopy[];
-    repairFraction: number;
-    timing: 'post-upgrade';
-    cap: 'max-hp';
-    rounding: 'none';
+    repairFraction?: number;
+    timing?: 'post-upgrade';
+    cap?: 'max-hp';
+    rounding?: 'none';
     sources: SourceRef[];
     visual?: CharacterVisualReference;
   };
@@ -177,6 +174,14 @@ export interface CharacterDetails {
   };
 }
 
+export const visualAssetRoleIds = [
+  'portrait', 'front', 'side', 'back', 'top', 'technical-side',
+  'deployed-front', 'deployed-side', 'deployed-back',
+  'closed-front', 'closed-side', 'closed-back',
+  'ground-texture', 'arena-wall', 'achieved', 'locked',
+] as const;
+export type VisualAssetRole = (typeof visualAssetRoleIds)[number];
+
 export interface WikiEntry {
   id: string;
   category: CategoryId;
@@ -186,6 +191,8 @@ export interface WikiEntry {
   visual: {
     treatment: 'approved-asset' | 'industrial-voxel-ui';
     assetRefs: string[];
+    assetRoles?: VisualAssetRole[];
+    thumbnailRef?: string;
   };
   facts: Fact[];
   core?: CoreDetails;
@@ -201,6 +208,14 @@ export interface AssetInventoryItem {
   usageSources?: Array<{ entryId: string; source: SourceRef }>;
   sourceOrigin: string;
   sha256: string;
+  derivative?: {
+    sourceOutputRef: string;
+    width: number;
+    height: number;
+    format: 'webp';
+    quality: number;
+    effort: number;
+  };
 }
 
 export interface WikiManifest {

@@ -1,13 +1,25 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import sharp from 'sharp';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const dist = join(root, 'dist');
+const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'numeric-format-contract.json'), 'utf8'));
 
 function fail(message) { throw new Error(message); }
+
+function cssDeclarations(source, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+  if (!match) fail(`Required CSS rule is missing: ${selector}`);
+  return new Map(match[1].split(';').map((declaration) => declaration.trim()).filter(Boolean).map((declaration) => {
+    const separator = declaration.indexOf(':');
+    return [declaration.slice(0, separator).trim(), declaration.slice(separator + 1).trim()];
+  }));
+}
 
 function allFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -16,17 +28,186 @@ function allFiles(directory) {
   });
 }
 
+function numericFormatIssues(numericKeys, numericFormats) {
+  const issues = [];
+  const formats = numericFormats && typeof numericFormats === 'object' && !Array.isArray(numericFormats) ? numericFormats : {};
+  for (const key of numericKeys) if (!formats[key]) issues.push(`Static numeric fact formatter is unresolved: ${key}.`);
+  for (const key of Object.keys(formats)) if (!numericKeys.has(key)) issues.push(`Static numeric formatter is declared for a non-emitted key: ${key}.`);
+  for (const [key, format] of Object.entries(formats)) {
+    if (!format || typeof format !== 'object' || Array.isArray(format) || !['number', 'unit', 'percent', 'multiplier', 'color'].includes(format.style)) issues.push(`Static numeric fact formatter is invalid: ${key}.`);
+    if (format?.style === 'percent' && format.scale !== 100) issues.push(`Static percentage formatter lacks explicit fractional scaling: ${key}.`);
+    if (format?.style === 'unit' && !['en', 'es'].every((locale) => format.unit?.[locale]?.trim())) issues.push(`Static numeric unit is unresolved: ${key}.`);
+    if (format?.suffix !== undefined && !['en', 'es'].every((locale) => format.suffix?.[locale]?.trim())) issues.push(`Static numeric suffix is unresolved: ${key}.`);
+  }
+  return issues;
+}
+
+function validateBundledFactLocalization(manifests, localization) {
+  const hidden = new Set(localization.hiddenFactKeys ?? []);
+  const keys = new Set(); const numericKeys = new Set(); const values = new Set(); const units = new Set();
+  const visit = (value, key) => {
+    if (typeof value === 'number') { numericKeys.add(key); return; }
+    if (Array.isArray(value)) return value.forEach((nested) => visit(nested, key));
+    if (value && typeof value === 'object') {
+      if (typeof value.copyId === 'string') return;
+      for (const [nestedKey, nested] of Object.entries(value)) { keys.add(nestedKey); visit(nested, nestedKey); }
+    } else if (typeof value === 'string' && !/^#[0-9a-f]{6}$/i.test(value)) values.add(value);
+  };
+  for (const manifest of manifests) for (const entry of manifest.entries ?? []) {
+    for (const fact of entry.facts ?? []) if (!hidden.has(fact.key)) { keys.add(fact.key); visit(fact.value, fact.key); }
+    for (const row of entry.character?.stats ?? []) if (row.display?.unit) units.add(row.display.unit);
+  }
+  for (const locale of ['en', 'es']) {
+    for (const key of keys) if (!localization.labels?.[locale]?.[key]?.trim()) fail(`Static ${locale} fact label is unresolved: ${key}.`);
+    for (const value of values) if (!localization.values?.[locale]?.[value]?.trim()) fail(`Static ${locale} fact token is unresolved: ${value}.`);
+    for (const unit of units) if (!localization.units?.[locale]?.[unit]?.trim()) fail(`Static ${locale} Character unit is unresolved: ${unit}.`);
+  }
+  const issues = numericFormatIssues(numericKeys, localization.numericFormats);
+  if (issues.length) fail(issues.join('\n'));
+  const canonicalKeys = Object.keys(canonicalNumericFormats).sort();
+  const actualKeys = Object.keys(localization.numericFormats ?? {}).sort();
+  if (canonicalKeys.length !== 90 || JSON.stringify(actualKeys) !== JSON.stringify(canonicalKeys)) fail('Static numeric semantic contract key inventory drifted.');
+  for (const key of canonicalKeys) if (JSON.stringify(localization.numericFormats[key]) !== JSON.stringify(canonicalNumericFormats[key])) fail(`Static numeric semantics drifted from canonical contract: ${key}.`);
+  const missingCooldown = structuredClone(localization.numericFormats);
+  delete missingCooldown.cooldownS;
+  if (!numericFormatIssues(numericKeys, missingCooldown).includes('Static numeric fact formatter is unresolved: cooldownS.')) {
+    fail('Static numeric formatter inventory no longer fails closed for missing emitted keys.');
+  }
+  const expected = {
+    cooldownS: { style: 'unit', unit: { en: 's', es: 's' }, scale: 1, signDisplay: 'auto' },
+    damagePctPerLevel: { style: 'percent', scale: 100, signDisplay: 'always' },
+    executeThreshold: { style: 'percent', scale: 100, signDisplay: 'auto' },
+    contactDamageMult: { style: 'multiplier', scale: 1, signDisplay: 'auto' },
+  };
+  for (const [key, format] of Object.entries(expected)) if (JSON.stringify(localization.numericFormats[key]) !== JSON.stringify(format)) fail(`Static representative numeric semantics drifted: ${key}.`);
+}
+
+function assertBundledPublicFacts(manifest) {
+  const visit = (value, path) => {
+    if (value === null) fail(`${path}: unexpected null public fact value in static bundle.`);
+    if (typeof value === 'number' && !Number.isFinite(value)) fail(`${path}: non-finite public fact number in static bundle.`);
+    if (Array.isArray(value)) return value.forEach((nested, index) => visit(nested, `${path}[${index}]`));
+    if (value && typeof value === 'object') for (const [key, nested] of Object.entries(value)) visit(nested, `${path}.${key}`);
+  };
+  for (const entry of manifest.entries ?? []) {
+    for (const fact of entry.facts ?? []) visit(fact.value, `${manifest.variant}:${entry.id}:${fact.key}`);
+    if ((entry.visual?.assetRefs?.length ?? 0) > 1 && entry.visual.assetRoles?.length !== entry.visual.assetRefs.length) fail(`${manifest.variant}:${entry.id}: static gallery role inventory is incomplete.`);
+  }
+}
+
 try {
   if (!existsSync(join(dist, 'index.html'))) fail('Static build is missing dist/index.html.');
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
   const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
+  const syncSource = readFileSync(join(root, 'tools', 'sync-content.mjs'), 'utf8');
+  const contentValidationSource = readFileSync(join(root, 'tools', 'validate-content.mjs'), 'utf8');
+  const indexSource = readFileSync(join(root, 'index.html'), 'utf8');
+  const factLocalization = JSON.parse(readFileSync(join(root, 'content', 'ui-fact-localization.json'), 'utf8'));
   for (const fragment of [
-    "${category === 'enemies' ? searchMarkup(route) : ''}${body}",
+    '${searchMarkup(route)}${body}',
     'entries.map((entry) => entryCard',
     'entries.map((entry) => catalogueRow',
     'matches.map((entry) =>',
   ]) {
     if (!uiSource.includes(fragment)) fail(`Enemy catalogue UI no longer exposes independent entries in card/table/search projection: ${fragment}`);
+  }
+  for (const fragment of [
+    "'nav.categories': 'Wiki categories'", "'nav.categories': 'Categorías de la wiki'",
+    "'skip.content': 'Skip to content'", "'skip.content': 'Saltar al contenido'",
+    "'empty.achievements.demo'", 'entries.length === 0 ? `<p class="empty-state" role="status"',
+    "'achievement.steamApiName'", "'achievement.hidden'", "'achievement.iconStates'",
+    "'ground-texture': 'Scrapyard ground texture'", "'arena-wall': 'Scrapyard arena wall'",
+    "'ground-texture': 'Textura del suelo del Desguace'", "'arena-wall': 'Muro de la arena del Desguace'",
+    "Missing gallery visual-role inventory", "activeEntryCount(route.locale, entries.length)",
+    'document.title =', 'main#main-content', 'focusMainAfterRender', 'function currentState(',
+    'data-route-status', 'data-search-status', 'aria-live="polite"', "link.classList.contains('skip-link')", 'localizeSkipLink(route.locale)',
+    "'search.result.one': 'search result'", "'search.result.many': 'search results'",
+    "'search.result.one': 'resultado de búsqueda'", "'search.result.many': 'resultados de búsqueda'",
+    "link.classList.contains('skip-link') || link.hash", 'activateMainContent()',
+    "main.scrollIntoView({ block: 'start' })", "main.focus({ preventScroll: true })",
+    "'loading.status': 'Loading selected content'", "'loading.status': 'Cargando el contenido seleccionado'",
+    "variant === 'steam-demo' ? 'variant.demo' : 'variant.full'", '`${pageName} · ${variantLabel(route)} · Voltswarm Wiki`',
+    "import factLocalization from '../content/ui-fact-localization.json'", 'publicFacts(entry)', 'entry.visual.thumbnailRef',
+    'function formatNumericFactValue(', "Missing numeric display semantics for fact key", "return `×${number}`", "return `${number}%${suffix ? ` ${suffix}` : ''}`",
+  ]) if (!uiSource.includes(fragment)) fail(`Static UI/accessibility contract drifted: ${fragment}`);
+  if (uiSource.includes('manifest.variantLabel')) fail('Localized chrome and document titles must not render the raw English manifest variant label.');
+  if (!indexSource.includes('class="skip-link" href="#main-content"')) fail('Same-page skip-link target drifted.');
+  if (!uiSource.includes('app.innerHTML = `<main id="main-content" tabindex="-1" class="loading-shell"')
+    || !uiSource.includes('app.innerHTML = `<main id="main-content" tabindex="-1" class="error-shell"')) {
+    fail('Loading and error states must retain a focusable main#main-content skip target.');
+  }
+  const renderStart = uiSource.indexOf('async function render()');
+  const fetchStart = uiSource.indexOf('await loadSelectedVariant', renderStart);
+  const earlySkipLocalization = uiSource.indexOf('localizeSkipLink(route.locale)', renderStart);
+  if (renderStart < 0 || earlySkipLocalization < renderStart || fetchStart < 0 || earlySkipLocalization > fetchStart) {
+    fail('Skip-link locale must be derived from the URL route before content fetching begins.');
+  }
+  const skipHandler = uiSource.slice(uiSource.indexOf('function handleSkipActivation('));
+  for (const fragment of ['event.preventDefault()', 'event.stopImmediatePropagation()', 'activateMainContent()', "document.addEventListener('click', handleSkipActivation, true)", "document.addEventListener('keydown', handleSkipActivation, true)", "event.key !== 'Enter'"]) {
+    if (!skipHandler.includes(fragment)) fail(`Skip-link same-page activation contract drifted: ${fragment}`);
+  }
+  const skipActivator = uiSource.slice(uiSource.indexOf('function activateMainContent()'), uiSource.indexOf('function parseRoute()'));
+  for (const fragment of ['history.replaceState', '#main-content', 'scrollIntoView', 'focus({ preventScroll: true })', 'focusMainAfterRender = true']) {
+    if (!skipActivator.includes(fragment)) fail(`Skip-link focus helper contract drifted: ${fragment}`);
+  }
+  const retryHandler = uiSource.slice(uiSource.indexOf("app.querySelector<HTMLButtonElement>('[data-retry]')"), uiSource.indexOf('async function render()'));
+  if (!retryHandler.includes('focusMainAfterRender = true') || !retryHandler.includes('void render()')) fail('Retry must restore focus to the replacement main after loading completes.');
+  const currentStateStart = uiSource.indexOf('function currentState(');
+  const currentStateEnd = uiSource.indexOf('function publicFacts(', currentStateStart);
+  if (currentStateStart < 0 || currentStateEnd < 0 || currentStateEnd <= currentStateStart) {
+    fail('aria-current helper source boundaries are missing or reversed.');
+  }
+  const currentStateSource = uiSource.slice(currentStateStart, currentStateEnd);
+  for (const fragment of ['window.location.pathname', 'window.location.search', "hrefValue === current ? 'page' : 'true'"]) {
+    if (!currentStateSource.includes(fragment)) fail(`aria-current exact-page contract drifted: ${fragment}`);
+  }
+  if (/\? ' aria-current="page"'/.test(uiSource)) fail('Active navigation controls must not claim exact page identity without URL equality.');
+  if (JSON.stringify(factLocalization.hiddenFactKeys) !== JSON.stringify(['visualReferences', 'iconStates'])) fail('Internal fact-hiding contract drifted.');
+  for (const fragment of [
+    '.visually-hidden',
+    '.hero > *, .catalogue-heading > *, .detail-layout > *, .detail-copy, .detail-visual, .character-detail { min-width: 0; }',
+    '.fact-list div { display: grid; grid-template-columns: minmax(9rem, .42fr) minmax(0, 1fr);',
+    '.provenance code { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere;',
+    '.asset-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%;',
+    '.asset-gallery figure { width: 100%; max-width: 100%; height: clamp(',
+  ]) {
+    if (!cssSource.includes(fragment)) fail(`Responsive gallery/accessibility CSS drifted: ${fragment}`);
+  }
+  const galleryImageSelector = '.asset-gallery figure.asset-frame > img';
+  const galleryImageRule = cssDeclarations(cssSource, galleryImageSelector);
+  const expectedGalleryImageDeclarations = {
+    position: 'absolute', inset: '.5rem', display: 'block', width: 'calc(100% - 1rem)', height: 'calc(100% - 1rem)',
+    'max-width': 'calc(100% - 1rem)', 'max-height': 'calc(100% - 1rem)',
+    'object-fit': 'contain', 'object-position': 'center',
+  };
+  for (const [property, expected] of Object.entries(expectedGalleryImageDeclarations)) {
+    if (galleryImageRule.get(property) !== expected) fail(`Gallery frame image ${property} must be ${expected}.`);
+  }
+  if (cssSource.indexOf(`${galleryImageSelector} {`) < cssSource.indexOf('.asset-frame img {')) {
+    fail('Gallery frame image sizing must override the generic asset-frame image rule.');
+  }
+  const imageTemplates = uiSource.match(/<img\b[^>]*>/g) ?? [];
+  if (imageTemplates.length === 0 || imageTemplates.some((tag) => !/\bloading=/.test(tag) || !/\bdecoding="async"/.test(tag) || !/\bfetchpriority=/.test(tag))) {
+    fail('Every catalogue, table, icon, and detail gallery image must declare loading, async decoding, and fetch priority.');
+  }
+  if (!imageTemplates.some((tag) => /loading="\$\{compact \? 'lazy' : 'eager'\}"/.test(tag) && /fetchpriority="\$\{compact \? 'low' : 'high'\}"/.test(tag))
+    || !imageTemplates.some((tag) => /loading="\$\{principal \? 'eager' : 'lazy'\}"/.test(tag) && /fetchpriority="\$\{principal \? 'high' : 'low'\}"/.test(tag))) {
+    fail('The principal single image and first gallery image must be eager/high priority while compact and subsequent images remain lazy/low.');
+  }
+  if (!uiSource.includes('`<figure class="asset-frame${categoryFrame}">') || !uiSource.includes("entry.category === 'enemies' || entry.category === 'bosses'")) {
+    fail('Multi-image enemy and boss galleries must retain their category frame class.');
+  }
+  if (!uiSource.includes('class="visually-hidden" role="status" aria-live="polite">${escapeHtml(text(route.locale, \'loading.status\'))}')) {
+    fail('Loading main must expose its localized announced status text.');
+  }
+  for (const fragment of ['normalizeNumberToken', 'assertNumericTokenContract', "['Gain +1 projectile.', 'Obtén -1 proyectil.']", "['Gain +10%.', 'Obtén +10.']", "['Wait 10 seconds.', 'Espera 10 minutos.']"]) {
+    if (!contentValidationSource.includes(fragment)) fail(`Numeric localization parity guard drifted: ${fragment}`);
+  }
+  for (const forbidden of ['signature.trigger', 'signature.effect', 'signature.conditions', 'signature.formula', 'signature.edgeNotes', 'HP / 5 s tick', 'every 5 seconds', 'restoring 6% of maximum HP']) {
+    if (syncSource.includes(forbidden)) fail(`Obsolete or invented source projection survived: ${forbidden}`);
+  }
+  for (const fragment of ['signatureDescription', 'HP / 10 s tick', 'restoring 1% of maximum HP', "technical.role = 'technical-side'", "process.argv.includes('--check')"]) {
+    if (!syncSource.includes(fragment)) fail(`Exact source projection/check contract drifted: ${fragment}`);
   }
   if (/enemyVisualVariants|enemyVisualVariant/.test(uiSource)) fail('Enemy catalogue UI still contains a nested enemy visual variant projection.');
   for (const fragment of ["content.manifest.variant === 'full-game' && entry.category === 'enemies'", 'catalogue-entry-link--enemy', 'catalogue-entry-thumbnail--enemy', 'alt="" aria-hidden="true"']) {
@@ -38,8 +219,59 @@ try {
   for (const file of ['steam-demo.json', 'full-game.json', 'steam-demo.es.json', 'full-game.es.json']) {
     if (!existsSync(join(dist, 'content', file))) fail(`Static build is missing generated content/${file}.`);
   }
+  const bundledManifests = [];
   for (const variant of ['steam-demo', 'full-game']) {
     const manifest = JSON.parse(readFileSync(join(dist, 'content', `${variant}.json`), 'utf8'));
+    bundledManifests.push(manifest);
+    assertBundledPublicFacts(manifest);
+    const spanish = JSON.parse(readFileSync(join(dist, 'content', `${variant}.es.json`), 'utf8'));
+    const characterEntries = manifest.entries.filter((entry) => entry.category === 'characters');
+    for (const entry of characterEntries) {
+      const characterId = entry.id.replace('character.', '');
+      const recommended = { 'field-engineer': 'bolt', 'rack-hauler': 'blades', overclocker: 'pulse' }[characterId];
+      const expectedSources = [
+        { file: 'src/config.ts', symbol: `WEAPON_INFO.${recommended}.title` },
+        { file: 'src/characters.ts', symbol: `CHARACTER_REGISTRY.${characterId}.recommendedWeapon` },
+        { file: 'src/characters.ts', symbol: 'labelWeaponOptions' },
+      ];
+      const exact = (sources) => JSON.stringify(sources) === JSON.stringify(expectedSources);
+      if (!exact(entry.character?.recommendation?.sources) || !exact(entry.character?.recommendation?.guidance?.sources)) {
+        fail(`${variant}:${entry.id}: static recommendation provenance set drifted.`);
+      }
+      const expectedSignatureSource = variant === 'steam-demo'
+        ? { file: 'src/hud.ts', symbol: 'renderCharacterRoster.signature.rigTileHtml.src' }
+        : { file: 'src/characters.ts', symbol: `CHARACTER_REGISTRY.${characterId}.signature.icon` };
+      const expectedTradeoffSource = variant === 'steam-demo'
+        ? { file: 'src/hud.ts', symbol: 'renderCharacterRoster.tradeoff.rigTileHtml.src' }
+        : { file: 'src/characters.ts', symbol: `CHARACTER_REGISTRY.${characterId}.tradeoffIcon` };
+      if (JSON.stringify(entry.character?.signature?.visual?.source) !== JSON.stringify(expectedSignatureSource)
+        || JSON.stringify(entry.character?.tradeoff?.visual?.source) !== JSON.stringify(expectedTradeoffSource)) {
+        fail(`${variant}:${entry.id}: static module icon provenance does not cite its exact source declaration.`);
+      }
+      const guidanceId = entry.character.recommendation.guidance.copy.copyId;
+      const weaponNameId = `weapons.weapon.${recommended}.name`;
+      const expectedSpanishGuidance = {
+        bolt: 'El Cañón de pernos es una recomendación declarada por la fuente y no altera el conjunto de selección.',
+        blades: 'Las Cuchillas orbitales son una recomendación declarada por la fuente y no alteran el conjunto de selección.',
+        pulse: 'Pulso de voltaje es una recomendación declarada por la fuente y no altera el conjunto de selección.',
+      }[recommended];
+      if (manifest.copy.en[guidanceId] !== `${manifest.copy.en[weaponNameId]} is source-declared guidance and does not alter the draft pool.`
+        || spanish.copy[guidanceId] !== expectedSpanishGuidance) {
+        fail(`${variant}:${entry.id}: static localized recommendation introduced semantics absent from the English claim.`);
+      }
+    }
+    for (const [bossId, sourceIndex] of Object.entries({ 'boss.crusher-king': 6, 'boss.tesla-titan': 7, ...(variant === 'full-game' ? { 'boss.hazard-marshal': 8 } : {}) })) {
+      const unlock = manifest.entries.find((entry) => entry.id === bossId)?.facts?.find((fact) => fact.key === 'unlockAtS');
+      if (unlock?.value !== 'not-time-gated' || unlock.source?.file !== 'src/config.ts' || unlock.source?.symbol !== `ENEMY_TYPES[${sourceIndex}].unlockAtS`) fail(`${variant}:${bossId}: static not-time-gated projection drifted.`);
+    }
+    const spanishText = Object.values(spanish.copy ?? {}).filter((value) => typeof value === 'string').join('\n');
+    if (/Rey Triturador|Mariscal de Riesgos|Ingeniero de Campo|Portabastidores|\b(?:1500|5000|12000|1,500|5,000|12,000)\b/u.test(spanishText)) {
+      fail(`${variant}: static Spanish catalogue contains cross-category entity-name or thousands-format drift.`);
+    }
+    if (spanish.copy['bosses.boss.crusher-king.name'] !== 'Rey Aplastador'
+      || spanish.copy['characters.character.field-engineer.name'] !== 'Ingeniero de campo') {
+      fail(`${variant}: static Spanish canonical entity catalogue drifted.`);
+    }
     if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.gameVersion)
       || manifest.gameVersionSource?.file !== 'package.json'
       || manifest.gameVersionSource?.symbol !== 'version') {
@@ -50,23 +282,35 @@ try {
       if (!existsSync(file) || createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) {
         fail(`${variant}: static bundle asset is missing or differs from its synchronized hash: ${asset.outputRef}.`);
       }
+      if (asset.derivative) {
+        const metadata = await sharp(file).metadata();
+        const source = manifest.assetInventory.find((item) => item.outputRef === asset.derivative.sourceOutputRef && !item.derivative);
+        if (!source || source.sourceRef !== asset.sourceRef || metadata.format !== 'webp' || metadata.width !== 320 || metadata.height !== 320) {
+          fail(`${variant}: static thumbnail is not a paired 320x320 WebP derivative: ${asset.outputRef}.`);
+        }
+      }
     }
+    const actualAssets = allFiles(join(dist, 'assets', variant)).map((file) => relative(dist, file).replaceAll('\\', '/')).sort();
+    const expectedAssets = manifest.assetInventory.map((asset) => asset.outputRef).sort();
+    if (actualAssets.join('|') !== expectedAssets.join('|')) fail(`${variant}: static generated asset tree contains stale or uninventoried files.`);
     if (variant === 'steam-demo') {
-      if (manifest.gameVersion !== '0.13.41-demo' || manifest.sourceRef !== '640790ea83e4c290ba4da1fb754074b672806be6') fail('steam-demo: static bundle identity drifted from the immutable 0.13.41-demo source.');
+      if (manifest.gameVersion !== '0.13.47-demo' || manifest.sourceRef !== '3ae4a464a731dfac118b7757a27c081c1a372045' || manifest.entries.length !== 84 || manifest.assetInventory.length !== 74) fail('steam-demo: static bundle identity drifted from the immutable 0.13.47-demo source.');
       const byId = (id) => manifest.entries.find((entry) => entry.id === id);
       if (byId('core.regen')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6].join('|')) fail('steam-demo: static Regen tiers drifted.');
       if (byId('core.lifesteal')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== '0.1|0.5|1|1.5|2') fail('steam-demo: static Lifesteal tiers drifted.');
-      if (byId('character.field-engineer')?.character?.signature?.repairFraction !== 0.01) fail('steam-demo: static Field Repair fraction drifted.');
+      const signature = byId('character.field-engineer')?.character?.signature;
+      if (!signature || Object.keys(signature).sort().join('|') !== ['badge','badgeSources','description','name','nameSources','sources','visual'].sort().join('|') || manifest.copy.en[signature.description.copy.copyId] !== 'Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.') fail('steam-demo: static source-backed Field Repair schema drifted.');
       const droneRefs = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/steam-demo/assets/2d/ref-drone-${view}.png`);
       if (byId('enemy.drone')?.visual?.assetRefs?.join('|') !== droneRefs.join('|') || /ref-drone-front\.png/.test(JSON.stringify(manifest))) fail('steam-demo: static Drone must use only the canonical v2 views.');
       const demoEnemies = manifest.entries.filter((entry) => entry.category === 'enemies');
       if (demoEnemies.length !== 6 || demoEnemies.some((entry) => entry.visual?.assetRefs?.length !== 3)) fail('steam-demo: all six active enemies require canonical front/side/back views.');
       const scrapyard = byId('map.scrapyard');
-      if (scrapyard?.visual?.assetRefs?.[1] !== 'assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png' || scrapyard.facts?.find((fact) => fact.key === 'playHalfSize')?.value !== 89) fail('steam-demo: static Scrapyard wall or playable boundary drifted.');
+      if (scrapyard?.visual?.assetRefs?.[1] !== 'assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png' || scrapyard?.visual?.assetRoles?.join('|') !== 'ground-texture|arena-wall' || scrapyard.facts?.find((fact) => fact.key === 'playHalfSize')?.value !== 89) fail('steam-demo: static Scrapyard wall or playable boundary drifted.');
       const contracts = manifest.entries.filter((entry) => entry.category === 'contracts');
       if (contracts.length !== 27 || /(?:two-of-a-kind|proving-ground)/i.test(JSON.stringify(contracts)) || manifest.copy.en['contracts.contract.full-loadout.name'] !== 'Level Milestone') fail('steam-demo: static contract catalog drifted from the 27 active identities.');
     }
     if (variant === 'full-game') {
+      if (manifest.gameVersion !== '0.30.14' || manifest.sourceRef !== '24a440a7d07552aab77ef0e2f51420c7bf85698a' || manifest.entries.length !== 113 || manifest.assetInventory.length !== 147) fail('full-game: static bundle identity drifted from immutable 0.30.14 source.');
       const serialized = JSON.stringify(manifest);
       if (/(?:arc[- ]courier|forge[- ]dart|enemyVisualVariants)/i.test(serialized)) fail('full-game: forbidden preproduction or nested enemy content reached the static bundle.');
       const enemies = manifest.entries.filter((entry) => entry.category === 'enemies');
@@ -74,9 +318,35 @@ try {
       const expected = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
       if (ids.join('|') !== expected.join('|')) fail('full-game: static bundle enemy order must be the canonical Map1 unlock then Map2 slot sequence.');
       if (enemies.length !== 9 || enemies.some((entry) => entry.visual?.assetRefs?.length < 1)) fail('full-game: comparison table requires nine source-backed thumbnails.');
-      if (manifest.entries.find((entry) => entry.id === 'enemy.slagcaster')?.provisional !== true) fail('full-game: Slagcaster must remain explicitly provisional.');
+      if (manifest.entries.find((entry) => entry.id === 'enemy.slagcaster')?.provisional === true) fail('full-game: canonical Slagcaster must not remain provisional.');
+      const characters = manifest.entries.filter((entry) => entry.category === 'characters');
+      if (characters.map((entry) => entry.id).join('|') !== 'character.field-engineer|character.rack-hauler|character.overclocker') fail('full-game: Character registry order drifted.');
+      if (characters.some((entry) => entry.character.stats.find((row) => row.id === 'regen')?.display?.unit !== 'HP / 10 s tick')) fail('full-game: Character regeneration tick drifted.');
+      const rackHauler = manifest.entries.find((entry) => entry.id === 'character.rack-hauler');
+      const rackHaulerRefs = ['front', 'side', 'back', 'top'].map((view) => `assets/full-game/assets/2d/ref-rack-hauler-${view}-v4-seafoam.png`);
+      if (rackHauler?.visual?.assetRefs?.join('|') !== rackHaulerRefs.join('|') || /ref-rack-hauler-(?:front|side|back|top)-v3-seafoam\.png/.test(serialized)) {
+        fail('full-game: Rack Hauler must publish only the canonical v4 framed orthographic views.');
+      }
+      const achievements = manifest.entries.filter((entry) => entry.category === 'achievements');
+      if (achievements.length !== 20 || achievements.some((entry) => entry.facts.map((fact) => fact.key).join('|') !== 'steamApiName|hidden|iconStates' || entry.visual.assetRefs.length !== 2)) fail('full-game: achievement registry/state mapping drifted.');
+      const thumbnails = manifest.assetInventory.filter((asset) => asset.derivative && asset.outputRef.startsWith('assets/full-game/thumbnails/achievements/'));
+      if (thumbnails.length !== 20 || achievements.some((entry) => !thumbnails.some((asset) => asset.outputRef === entry.visual.thumbnailRef && asset.usedBy.join('|') === entry.id))) {
+        fail('full-game: every achievement catalogue entry requires one paired deterministic achieved-state thumbnail.');
+      }
+      const canonicalSpanish = JSON.parse(readFileSync(join(root, 'content', 'translations', 'es', 'full-game.json'), 'utf8'));
+      const contractCopy = Object.entries(canonicalSpanish).filter(([copyId]) => /^contracts\.contract\.[^.]+\.(?:name|description)$/.test(copyId));
+      if (contractCopy.length !== 58 || contractCopy.some(([copyId, value]) => spanish.copy[copyId] !== value)) fail('full-game: all 29 neutral Spanish contract translations must match the reviewed catalogue.');
+      const contractText = contractCopy.map(([, value]) => value).join('\n');
+      if (/(?:Crusher King|Tesla Titan|Hazard Marshal|Scrapyard|Swarm Foundry)|\b(?:50|1|5|12),000\b/.test(contractText)) fail('full-game: Spanish contract copy contains an English canonical name or non-Spanish thousands punctuation.');
+      if (spanish.copy['bosses.boss.hazard-marshal.name'] !== 'Mariscal de riesgos'
+        || spanish.copy['characters.character.rack-hauler.name'] !== 'Rack Hauler'
+        || spanish.copy['contracts.contract.two-of-a-kind.name'] !== 'Dos iguales'
+        || spanish.copy['characters.character.overclocker.availability'] !== 'Se desbloquea al completar el contrato Dos iguales.') {
+        fail('full-game: static Spanish canonical entity and Overclocker Contract names drifted.');
+      }
     }
   }
+  validateBundledFactLocalization(bundledManifests, factLocalization);
   const forbidden = /(?:from\s*['"][^'"]*(?:src\/weapons|src\/config|Megabonk_3d)|Megabonk_3d)/;
   for (const file of allFiles(join(dist, 'assets')).filter((candidate) => candidate.endsWith('.js'))) {
     if (forbidden.test(readFileSync(file, 'utf8'))) fail(`Browser bundle contains a prohibited game-runtime reference: ${file}.`);

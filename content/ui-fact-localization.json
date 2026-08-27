@@ -1,0 +1,1076 @@
+{
+  "hiddenFactKeys": [
+    "visualReferences",
+    "iconStates"
+  ],
+  "labels": {
+    "en": {
+      "arenaHalfSize": "Arena half-size",
+      "arenaWallFadeFullOutside": "Full wall-fade distance outside",
+      "arenaWallFadeOpacity": "Wall-fade opacity",
+      "arenaWallFadeStartInside": "Wall-fade start inside",
+      "arenaWallInset": "Arena wall inset",
+      "arenaWallModelKey": "Arena wall model",
+      "baseBlades": "Base blades",
+      "behavior": "Behavior",
+      "bladeRadius": "Blade radius",
+      "blocksOthers": "Blocks other effects",
+      "bossContactDamageMult": "Boss contact-damage multiplier",
+      "bounceRange": "Bounce range",
+      "bounces": "Bounces",
+      "capacity": "Capacity",
+      "collisionRadius": "Collision radius",
+      "color": "Color",
+      "contactDamageMult": "Contact-damage multiplier",
+      "contactRadius": "Contact radius",
+      "cooldownS": "Cooldown",
+      "damage": "Damage",
+      "damagePctPerLevel": "Damage per level",
+      "despawnDist": "Despawn distance",
+      "difficulty": "Difficulty",
+      "dischargeDamageMaxHpFraction": "Discharge damage",
+      "dotDps": "Damage over time per second",
+      "dotDurationS": "Damage-over-time duration",
+      "dpsPctPerLevel": "DPS per level",
+      "durationS": "Duration",
+      "eliteContactDamageMultiplier": "Elite contact-damage multiplier",
+      "eliteRawContactDamage": "Elite raw contact damage",
+      "emberColor": "Ember color",
+      "executeThreshold": "Execution threshold",
+      "floor": "Difficulty floor",
+      "gameplayIdentity": "Gameplay identity",
+      "gold": "Gold",
+      "height": "Height",
+      "hidden": "Hidden",
+      "hitCooldownS": "Hit cooldown",
+      "hitRadius": "Hit radius",
+      "horizonColor": "Horizon color",
+      "hotCoreColor": "Hot-core color",
+      "hp": "HP",
+      "id": "ID",
+      "index": "Index",
+      "kind": "Kind",
+      "knockbackForce": "Knockback force",
+      "length": "Length",
+      "lifetimeS": "Lifetime",
+      "mantleColor": "Mantle color",
+      "mapName": "Map",
+      "maxBlades": "Maximum blades",
+      "maxProjectiles": "Maximum projectiles",
+      "maxTires": "Maximum tires",
+      "maxTornadoes": "Maximum tornadoes",
+      "maxZones": "Maximum zones",
+      "modelKey": "Model key",
+      "n": "Amount",
+      "name": "Name",
+      "number": "Number",
+      "objective": "Objective",
+      "orbitRadius": "Orbit radius",
+      "peak": "Difficulty peak",
+      "playHalfSize": "Playable half-size",
+      "progressiveAssemblyRoster": "Progressive assembly roster",
+      "projectileRadius": "Projectile radius",
+      "radius": "Radius",
+      "radiusPctPerLevel": "Radius per level",
+      "rampCap": "Ramp cap",
+      "rampPctPerLevel": "Ramp per level",
+      "rampPerSecond": "Ramp per second",
+      "rampS": "Ramp duration",
+      "range": "Range",
+      "rawBurstProjectileDamage": "Raw burst-projectile damage",
+      "rawContactDamage": "Raw contact damage",
+      "rawProjectileDamage": "Raw projectile damage",
+      "requiredTypes": "Required types",
+      "reward": "Reward",
+      "rosterSpeed": "Roster speed",
+      "rotationSpeed": "Rotation speed",
+      "scale": "Scale",
+      "seconds": "Seconds",
+      "sky": "Sky color",
+      "skyEnabled": "Sky enabled",
+      "skyHorizonColor": "Sky horizon color",
+      "skyTopColor": "Sky top color",
+      "slagcaster.deployDurationS": "Slagcaster deployment duration",
+      "slagcaster.firstShotDelayS": "Slagcaster first-shot delay",
+      "slagcaster.fullyDeployedProgress": "Slagcaster fully deployed progress",
+      "slagcaster.preferredDist": "Slagcaster preferred distance",
+      "slagcaster.projectile": "Slagcaster projectile",
+      "slagcaster.retractDurationS": "Slagcaster retraction duration",
+      "slagcaster.rollingRadius": "Slagcaster rolling radius",
+      "slot": "Slot",
+      "speed": "Speed",
+      "spinRate": "Spin rate",
+      "steamApiName": "Steam API name",
+      "targetRange": "Target range",
+      "thresholdCap": "Threshold cap",
+      "thresholdPerLevel": "Threshold per level",
+      "tickS": "Tick interval",
+      "tier": "Tier",
+      "tierCount": "Tier count",
+      "topColor": "Top color",
+      "type": "Type",
+      "unlockAtS": "Unlock time",
+      "visualDiameter": "Visual diameter",
+      "weight": "Weight",
+      "width": "Width",
+      "widthPctPerLevel": "Width per level",
+      "xp": "XP",
+      "zoneLifeS": "Zone lifetime",
+      "zoneRadius": "Zone radius"
+    },
+    "es": {
+      "arenaHalfSize": "Semitamaño de la arena",
+      "arenaWallFadeFullOutside": "Distancia exterior de atenuación completa del muro",
+      "arenaWallFadeOpacity": "Opacidad de atenuación del muro",
+      "arenaWallFadeStartInside": "Inicio interior de la atenuación del muro",
+      "arenaWallInset": "Margen interior del muro de la arena",
+      "arenaWallModelKey": "Modelo del muro de la arena",
+      "baseBlades": "Cuchillas base",
+      "behavior": "Comportamiento",
+      "bladeRadius": "Radio de la cuchilla",
+      "blocksOthers": "Bloquea otros efectos",
+      "bossContactDamageMult": "Multiplicador de daño de contacto del jefe",
+      "bounceRange": "Alcance del rebote",
+      "bounces": "Rebotes",
+      "capacity": "Capacidad",
+      "collisionRadius": "Radio de colisión",
+      "color": "Color",
+      "contactDamageMult": "Multiplicador de daño de contacto",
+      "contactRadius": "Radio de contacto",
+      "cooldownS": "Recarga",
+      "damage": "Daño",
+      "damagePctPerLevel": "Daño por nivel",
+      "despawnDist": "Distancia de desaparición",
+      "difficulty": "Dificultad",
+      "dischargeDamageMaxHpFraction": "Daño de descarga",
+      "dotDps": "Daño por segundo en el tiempo",
+      "dotDurationS": "Duración del daño en el tiempo",
+      "dpsPctPerLevel": "DPS por nivel",
+      "durationS": "Duración",
+      "eliteContactDamageMultiplier": "Multiplicador de daño de contacto de élite",
+      "eliteRawContactDamage": "Daño de contacto base de élite",
+      "emberColor": "Color de las brasas",
+      "executeThreshold": "Umbral de ejecución",
+      "floor": "Base de dificultad",
+      "gameplayIdentity": "Identidad jugable",
+      "gold": "Oro",
+      "height": "Altura",
+      "hidden": "Oculto",
+      "hitCooldownS": "Recarga entre impactos",
+      "hitRadius": "Radio de impacto",
+      "horizonColor": "Color del horizonte",
+      "hotCoreColor": "Color del núcleo caliente",
+      "hp": "PV",
+      "id": "ID",
+      "index": "Índice",
+      "kind": "Clase",
+      "knockbackForce": "Fuerza de retroceso",
+      "length": "Longitud",
+      "lifetimeS": "Tiempo de vida",
+      "mantleColor": "Color del manto",
+      "mapName": "Mapa",
+      "maxBlades": "Máximo de cuchillas",
+      "maxProjectiles": "Máximo de proyectiles",
+      "maxTires": "Máximo de neumáticos",
+      "maxTornadoes": "Máximo de tornados",
+      "maxZones": "Máximo de zonas",
+      "modelKey": "Clave de modelo",
+      "n": "Cantidad",
+      "name": "Nombre",
+      "number": "Número",
+      "objective": "Objetivo",
+      "orbitRadius": "Radio orbital",
+      "peak": "Pico de dificultad",
+      "playHalfSize": "Semitamaño jugable",
+      "progressiveAssemblyRoster": "Plantilla de ensamblaje progresivo",
+      "projectileRadius": "Radio del proyectil",
+      "radius": "Radio",
+      "radiusPctPerLevel": "Radio por nivel",
+      "rampCap": "Límite de progresión",
+      "rampPctPerLevel": "Progresión por nivel",
+      "rampPerSecond": "Progresión por segundo",
+      "rampS": "Duración de la progresión",
+      "range": "Alcance",
+      "rawBurstProjectileDamage": "Daño base de la ráfaga de proyectiles",
+      "rawContactDamage": "Daño de contacto base",
+      "rawProjectileDamage": "Daño de proyectil base",
+      "requiredTypes": "Tipos requeridos",
+      "reward": "Recompensa",
+      "rosterSpeed": "Velocidad de la plantilla",
+      "rotationSpeed": "Velocidad de rotación",
+      "scale": "Escala",
+      "seconds": "Segundos",
+      "sky": "Color del cielo",
+      "skyEnabled": "Cielo activado",
+      "skyHorizonColor": "Color del horizonte del cielo",
+      "skyTopColor": "Color superior del cielo",
+      "slagcaster.deployDurationS": "Duración del despliegue de Slagcaster",
+      "slagcaster.firstShotDelayS": "Demora del primer disparo de Slagcaster",
+      "slagcaster.fullyDeployedProgress": "Progreso de despliegue completo de Slagcaster",
+      "slagcaster.preferredDist": "Distancia preferida de Slagcaster",
+      "slagcaster.projectile": "Proyectil de Slagcaster",
+      "slagcaster.retractDurationS": "Duración del repliegue de Slagcaster",
+      "slagcaster.rollingRadius": "Radio de rodadura de Slagcaster",
+      "slot": "Ranura",
+      "speed": "Velocidad",
+      "spinRate": "Velocidad de giro",
+      "steamApiName": "Nombre de la API de Steam",
+      "targetRange": "Alcance de selección de objetivo",
+      "thresholdCap": "Límite del umbral",
+      "thresholdPerLevel": "Umbral por nivel",
+      "tickS": "Intervalo entre pulsos",
+      "tier": "Nivel",
+      "tierCount": "Cantidad de niveles",
+      "topColor": "Color superior",
+      "type": "Tipo",
+      "unlockAtS": "Tiempo de desbloqueo",
+      "visualDiameter": "Diámetro visual",
+      "weight": "Peso",
+      "width": "Anchura",
+      "widthPctPerLevel": "Anchura por nivel",
+      "xp": "XP",
+      "zoneLifeS": "Tiempo de vida de la zona",
+      "zoneRadius": "Radio de la zona"
+    }
+  },
+  "values": {
+    "en": {
+      "ACH_CACHE_OPENED": "ACH_CACHE_OPENED",
+      "ACH_FIELD_ENGINEER_CLEAR": "ACH_FIELD_ENGINEER_CLEAR",
+      "ACH_FIRST_BOSS_DOWN": "ACH_FIRST_BOSS_DOWN",
+      "ACH_FIRST_CONTRACT": "ACH_FIRST_CONTRACT",
+      "ACH_FIRST_SHIFT": "ACH_FIRST_SHIFT",
+      "ACH_FIVE_MOD_RIG": "ACH_FIVE_MOD_RIG",
+      "ACH_FOUNDRY_BOUND": "ACH_FOUNDRY_BOUND",
+      "ACH_FOUR_CORE_ARRAY": "ACH_FOUR_CORE_ARRAY",
+      "ACH_FULL_CAPACITY": "ACH_FULL_CAPACITY",
+      "ACH_FULL_CIRCUIT": "ACH_FULL_CIRCUIT",
+      "ACH_HAZARD_CONTAINED": "ACH_HAZARD_CONTAINED",
+      "ACH_OVERCLOCKER_CLEAR": "ACH_OVERCLOCKER_CLEAR",
+      "ACH_OVERKILL": "ACH_OVERKILL",
+      "ACH_PURIST": "ACH_PURIST",
+      "ACH_RACK_HAULER_CLEAR": "ACH_RACK_HAULER_CLEAR",
+      "ACH_SCRAPYARD_COMMAND": "ACH_SCRAPYARD_COMMAND",
+      "ACH_SYSTEMS_ONLINE": "ACH_SYSTEMS_ONLINE",
+      "ACH_UNTOUCHABLE": "ACH_UNTOUCHABLE",
+      "ACH_WEAPON_LEVEL_20": "ACH_WEAPON_LEVEL_20",
+      "ACH_WEAPON_MASTERY": "ACH_WEAPON_MASTERY",
+      "Axle Runner": "Axle Runner",
+      "Crusher King": "Crusher King",
+      "Drone": "Drone",
+      "Gunner": "Gunner",
+      "Hazard Marshal": "Hazard Marshal",
+      "Roller": "Roller",
+      "Rustbrute": "Rustbrute",
+      "Slagcaster": "Slagcaster",
+      "Sparkrunner": "Sparkrunner",
+      "Tesla Titan": "Tesla Titan",
+      "Voltling": "Voltling",
+      "arena-wall-scrapyard": "arena-wall-scrapyard",
+      "axle-runner": "axle-runner",
+      "blue": "blue",
+      "character": "character",
+      "charger": "charger",
+      "chase": "chase",
+      "complete-runs": "complete-runs",
+      "consumable": "consumable",
+      "core": "core",
+      "crusher-king": "crusher-king",
+      "defeat-all-boss-types": "defeat-all-boss-types",
+      "defeat-boss-types": "defeat-boss-types",
+      "defeat-bosses": "defeat-bosses",
+      "discards": "discards",
+      "distinct-completed-characters": "distinct-completed-characters",
+      "distinct-starting-weapons": "distinct-starting-weapons",
+      "drone": "drone",
+      "field-engineer": "field-engineer",
+      "final-boss": "final-boss",
+      "finish-runs": "finish-runs",
+      "flawless-run": "flawless-run",
+      "flyer": "flyer",
+      "furnace-mite": "furnace-mite",
+      "gold": "gold",
+      "gray": "gray",
+      "green": "green",
+      "gunner": "gunner",
+      "kills-in-run": "kills-in-run",
+      "lifetime-kills": "lifetime-kills",
+      "magnetron-heart": "magnetron-heart",
+      "minimal-complete-runs": "minimal-complete-runs",
+      "minimal-sectors": "minimal-sectors",
+      "mod": "mod",
+      "next-core": "next-core",
+      "next-mod": "next-mod",
+      "next-weapon": "next-weapon",
+      "overclocker": "overclocker",
+      "overload-trigger": "overload-trigger",
+      "permanent": "permanent",
+      "phase-chassis": "phase-chassis",
+      "purple": "purple",
+      "rack-hauler": "rack-hauler",
+      "reach-level": "reach-level",
+      "ricochet": "ricochet",
+      "roller": "roller",
+      "rustbrute": "rustbrute",
+      "slagcaster": "slagcaster",
+      "socket": "socket",
+      "sparkrunner": "sparkrunner",
+      "survive": "survive",
+      "tesla-titan": "tesla-titan",
+      "voltling": "voltling",
+      "weapon": "weapon",
+      "weapons-mastered": "weapons-mastered",
+      "not-time-gated": "Not time-gated"
+    },
+    "es": {
+      "ACH_CACHE_OPENED": "ACH_CACHE_OPENED",
+      "ACH_FIELD_ENGINEER_CLEAR": "ACH_FIELD_ENGINEER_CLEAR",
+      "ACH_FIRST_BOSS_DOWN": "ACH_FIRST_BOSS_DOWN",
+      "ACH_FIRST_CONTRACT": "ACH_FIRST_CONTRACT",
+      "ACH_FIRST_SHIFT": "ACH_FIRST_SHIFT",
+      "ACH_FIVE_MOD_RIG": "ACH_FIVE_MOD_RIG",
+      "ACH_FOUNDRY_BOUND": "ACH_FOUNDRY_BOUND",
+      "ACH_FOUR_CORE_ARRAY": "ACH_FOUR_CORE_ARRAY",
+      "ACH_FULL_CAPACITY": "ACH_FULL_CAPACITY",
+      "ACH_FULL_CIRCUIT": "ACH_FULL_CIRCUIT",
+      "ACH_HAZARD_CONTAINED": "ACH_HAZARD_CONTAINED",
+      "ACH_OVERCLOCKER_CLEAR": "ACH_OVERCLOCKER_CLEAR",
+      "ACH_OVERKILL": "ACH_OVERKILL",
+      "ACH_PURIST": "ACH_PURIST",
+      "ACH_RACK_HAULER_CLEAR": "ACH_RACK_HAULER_CLEAR",
+      "ACH_SCRAPYARD_COMMAND": "ACH_SCRAPYARD_COMMAND",
+      "ACH_SYSTEMS_ONLINE": "ACH_SYSTEMS_ONLINE",
+      "ACH_UNTOUCHABLE": "ACH_UNTOUCHABLE",
+      "ACH_WEAPON_LEVEL_20": "ACH_WEAPON_LEVEL_20",
+      "ACH_WEAPON_MASTERY": "ACH_WEAPON_MASTERY",
+      "Axle Runner": "Corredor de ejes",
+      "Crusher King": "Rey Aplastador",
+      "Drone": "Dron",
+      "Gunner": "Artillero",
+      "Hazard Marshal": "Mariscal de riesgos",
+      "Roller": "Rodillo",
+      "Rustbrute": "Bruto oxidado",
+      "Slagcaster": "Slagcaster",
+      "Sparkrunner": "Corredor de chispas",
+      "Tesla Titan": "Titán Tesla",
+      "Voltling": "Voltling",
+      "arena-wall-scrapyard": "muro-arena-desguace",
+      "axle-runner": "corredor de ejes",
+      "blue": "azul",
+      "character": "personaje",
+      "charger": "embestidor",
+      "chase": "persecución",
+      "complete-runs": "partidas completadas",
+      "consumable": "consumible",
+      "core": "Núcleo",
+      "crusher-king": "rey aplastador",
+      "defeat-all-boss-types": "derrotar todos los tipos de jefe",
+      "defeat-boss-types": "derrotar tipos de jefe",
+      "defeat-bosses": "derrotar jefes",
+      "discards": "descartes",
+      "distinct-completed-characters": "personajes distintos con partida completada",
+      "distinct-starting-weapons": "armas iniciales distintas",
+      "drone": "dron",
+      "field-engineer": "ingeniero de campo",
+      "final-boss": "jefe final",
+      "finish-runs": "partidas terminadas",
+      "flawless-run": "partida sin recibir daño",
+      "flyer": "volador",
+      "furnace-mite": "ácaro de horno",
+      "gold": "dorado",
+      "gray": "gris",
+      "green": "verde",
+      "gunner": "artillero",
+      "kills-in-run": "máquinas destruidas en una partida",
+      "lifetime-kills": "máquinas destruidas a lo largo de la carrera",
+      "magnetron-heart": "corazón de magnetrón",
+      "minimal-complete-runs": "partidas completadas con equipamiento mínimo",
+      "minimal-sectors": "sectores con equipamiento mínimo",
+      "mod": "Mod",
+      "next-core": "siguiente Núcleo",
+      "next-mod": "siguiente Mod",
+      "next-weapon": "siguiente arma",
+      "overclocker": "Overclocker",
+      "overload-trigger": "disparador de sobrecarga",
+      "permanent": "permanente",
+      "phase-chassis": "chasis de fase",
+      "purple": "morado",
+      "rack-hauler": "Rack Hauler",
+      "reach-level": "alcanzar un nivel",
+      "ricochet": "rebote de chatarra",
+      "roller": "rodillo",
+      "rustbrute": "bruto oxidado",
+      "slagcaster": "Slagcaster",
+      "socket": "ranura",
+      "sparkrunner": "corredor de chispas",
+      "survive": "sobrevivir",
+      "tesla-titan": "titán Tesla",
+      "voltling": "Voltling",
+      "weapon": "arma",
+      "weapons-mastered": "armas dominadas",
+      "not-time-gated": "Sin desbloqueo por tiempo"
+    }
+  },
+  "units": {
+    "en": {
+      "%": "%",
+      "% bonus": "% bonus",
+      "HP": "HP",
+      "HP / 10 s tick": "HP / 10 s tick",
+      "contact damage": "contact damage",
+      "points": "points",
+      "projectiles": "projectiles",
+      "rarity-weight rating": "rarity-weight rating",
+      "rating": "rating",
+      "world units": "world units",
+      "world units / s": "world units / s",
+      "x": "x"
+    },
+    "es": {
+      "%": "%",
+      "% bonus": "% de bonificación",
+      "HP": "PV",
+      "HP / 10 s tick": "PV / pulso de 10 s",
+      "contact damage": "de daño de contacto",
+      "points": "puntos",
+      "projectiles": "proyectiles",
+      "rarity-weight rating": "puntos de peso de rareza",
+      "rating": "puntos de atributo",
+      "world units": "unidades del mundo",
+      "world units / s": "unidades del mundo / s",
+      "x": "×"
+    }
+  },
+  "numericFormats": {
+    "arenaHalfSize": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "arenaWallFadeFullOutside": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "arenaWallFadeOpacity": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "auto"
+    },
+    "arenaWallFadeStartInside": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "arenaWallInset": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "baseBlades": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "bladeRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "bossContactDamageMult": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "bounceRange": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "bounces": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "capacity": {
+      "style": "unit",
+      "unit": {
+        "en": "entities",
+        "es": "entidades"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "collisionRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "color": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "contactDamageMult": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "contactRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "cooldownS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "damage": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "damagePctPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "despawnDist": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "dischargeDamageMaxHpFraction": {
+      "style": "percent",
+      "scale": 100,
+      "suffix": {
+        "en": "of max HP",
+        "es": "de los PV máximos"
+      },
+      "signDisplay": "auto"
+    },
+    "dotDps": {
+      "style": "unit",
+      "unit": {
+        "en": "damage / s",
+        "es": "daño / s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "dotDurationS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "dpsPctPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "durationS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "eliteContactDamageMultiplier": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "eliteRawContactDamage": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "emberColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "executeThreshold": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "auto"
+    },
+    "floor": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "gold": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "height": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "hitCooldownS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "hitRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "horizonColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "hotCoreColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "hp": {
+      "style": "unit",
+      "unit": {
+        "en": "HP",
+        "es": "PV"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "index": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "knockbackForce": {
+      "style": "unit",
+      "scale": 1,
+      "signDisplay": "auto",
+      "unit": {
+        "en": "world units / s velocity increment",
+        "es": "incremento de velocidad en unidades del mundo / s"
+      }
+    },
+    "length": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "lifetimeS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "mantleColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "maxBlades": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "maxProjectiles": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "maxTires": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "maxTornadoes": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "maxZones": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "n": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "number": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "orbitRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "peak": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "playHalfSize": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "projectileRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "radius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "radiusPctPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "rampCap": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rampPctPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "rampPerSecond": {
+      "style": "unit",
+      "signDisplay": "always",
+      "unit": {
+        "en": "× / s",
+        "es": "× / s"
+      },
+      "scale": 1
+    },
+    "rampS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "range": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rawBurstProjectileDamage": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rawContactDamage": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rawProjectileDamage": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rosterSpeed": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "rotationSpeed": {
+      "style": "unit",
+      "unit": {
+        "en": "rad / s",
+        "es": "rad / s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "scale": {
+      "style": "multiplier",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "seconds": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "skyHorizonColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "skyTopColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "slagcaster.deployDurationS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "slagcaster.firstShotDelayS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "slagcaster.fullyDeployedProgress": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "auto"
+    },
+    "slagcaster.preferredDist": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "slagcaster.retractDurationS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "slagcaster.rollingRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "speed": {
+      "style": "unit",
+      "unit": {
+        "en": "world units / s",
+        "es": "unidades del mundo / s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "spinRate": {
+      "style": "unit",
+      "unit": {
+        "en": "rad / s",
+        "es": "rad / s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "targetRange": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "thresholdCap": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "auto"
+    },
+    "thresholdPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "tickS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "tierCount": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "topColor": {
+      "style": "color",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "unlockAtS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "visualDiameter": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "weight": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "width": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "widthPctPerLevel": {
+      "style": "percent",
+      "scale": 100,
+      "signDisplay": "always"
+    },
+    "xp": {
+      "style": "number",
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "zoneLifeS": {
+      "style": "unit",
+      "unit": {
+        "en": "s",
+        "es": "s"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    },
+    "zoneRadius": {
+      "style": "unit",
+      "unit": {
+        "en": "world units",
+        "es": "unidades del mundo"
+      },
+      "scale": 1,
+      "signDisplay": "auto"
+    }
+  }
+}

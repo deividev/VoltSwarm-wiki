@@ -6,9 +6,9 @@ Planning home for the official Voltswarm Wiki: a public, static, bilingual refer
 
 The static v1 application, source field map, and fail-closed manual sync boundary live in this sibling project. The game repository stays read-only: the sync script reads immutable Git refs and emits browser-safe JSON snapshots plus selected-variant approved assets.
 
-Run `npm run sync` before every review or publish candidate, then run `npm run validate`. A missing selected-variant asset or unresolved bilingual copy is a blocking error; never patch generated manifests by hand. Deployment remains unauthorized until validation passes and is explicitly approved.
+Run `npm run sync` before every review or publish candidate, then run `npm run validate`. A missing selected-variant asset, unresolved bilingual copy, non-finite/null public fact, incomplete gallery-role inventory, or numeric-format contract mismatch is a blocking error; never patch generated manifests by hand. Generated content currently contains 84 Demo entries and 113 Full Game entries. The Full Game includes three playable characters, 29 contracts, and 20 achievements with achieved/locked art; the Demo navigation states that achievements are unavailable. Deployment remains unauthorized until validation passes and is explicitly approved.
 
-> **Current source asset handling:** the selected refs declare `assets/2d/ground-factory-floor.png` for the active Scrapyard visual, while the actual game file is local and untracked. The sync reads that exact declared path from the read-only game working tree, fingerprints it, and copies it independently into each variant snapshot. It never modifies the game repository.
+> **Current immutable snapshots:** Steam Demo `3ae4a464a731dfac118b7757a27c081c1a372045` (`0.13.47-demo`) and Full Game/Map `24a440a7d07552aab77ef0e2f51420c7bf85698a` (`0.30.14`). Assets are read only from those Git objects or from a byte-verified legacy Wiki snapshot; mutable untracked game files are never read.
 
 ## Documents
 

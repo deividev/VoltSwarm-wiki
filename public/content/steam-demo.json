@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
-  "gameVersion": "0.13.41-demo",
+  "gameVersion": "0.13.47-demo",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:640790ea83e4c290ba4da1fb754074b672806be6",
-  "sourceRef": "640790ea83e4c290ba4da1fb754074b672806be6",
+  "sourceBuildVersion": "git:3ae4a464a731dfac118b7757a27c081c1a372045",
+  "sourceRef": "3ae4a464a731dfac118b7757a27c081c1a372045",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -98,7 +98,7 @@
         },
         {
           "key": "unlockAtS",
-          "value": null,
+          "value": "not-time-gated",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[6].unlockAtS"
@@ -222,7 +222,7 @@
         },
         {
           "key": "unlockAtS",
-          "value": null,
+          "value": "not-time-gated",
           "source": {
             "file": "src/config.ts",
             "symbol": "ENEMY_TYPES[7].unlockAtS"
@@ -277,7 +277,16 @@
       "visual": {
         "treatment": "approved-asset",
         "assetRefs": [
-          "assets/steam-demo/assets/2d/ref-field-engineer-front-v1.png"
+          "assets/steam-demo/assets/2d/ref-field-engineer-front-v1.png",
+          "assets/steam-demo/assets/2d/ref-field-engineer-side-v1.png",
+          "assets/steam-demo/assets/2d/ref-field-engineer-back-v1.png",
+          "assets/steam-demo/assets/2d/ref-field-engineer-side-depth-v1.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back",
+          "technical-side"
         ]
       },
       "facts": [
@@ -287,6 +296,31 @@
           "source": {
             "file": "src/characters.ts",
             "symbol": "CHARACTER_REGISTRY.field-engineer.modelKey"
+          }
+        },
+        {
+          "key": "visualReferences",
+          "value": [
+            {
+              "asset": "assets/2d/ref-field-engineer-front-v1.png",
+              "role": "front"
+            },
+            {
+              "asset": "assets/2d/ref-field-engineer-side-v1.png",
+              "role": "side"
+            },
+            {
+              "asset": "assets/2d/ref-field-engineer-back-v1.png",
+              "role": "back"
+            },
+            {
+              "asset": "assets/2d/ref-field-engineer-side-depth-v1.png",
+              "role": "technical-side"
+            }
+          ],
+          "source": {
+            "file": "src/models/registry.ts",
+            "symbol": "VOXEL_MODELS.field-engineer"
           }
         }
       ],
@@ -324,10 +358,6 @@
               "copyId": "characters.character.field-engineer.availability"
             },
             "sources": [
-              {
-                "file": "src/characters.ts",
-                "symbol": "CHARACTER_REGISTRY"
-              },
               {
                 "file": "src/characters.ts",
                 "symbol": "CHARACTER_REGISTRY.field-engineer.unlock"
@@ -393,22 +423,7 @@
                 "file": "src/config.ts",
                 "symbol": "PLAYER.maxHp"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.physical-max-hp.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "CHARACTER_REGISTRY.field-engineer.maxHp"
-                },
-                {
-                  "file": "src/player.ts",
-                  "symbol": "Player.maxHp"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "damage",
@@ -593,22 +608,7 @@
                 "file": "src/stats.ts",
                 "symbol": "defaultStats.moveSpeed"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.move-speed.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "PlayerStats.moveSpeed"
-                },
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "attack-range",
@@ -830,37 +830,7 @@
                 "file": "src/stats.ts",
                 "symbol": "defaultStats.armor"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.armor.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "PlayerStats.armor"
-                },
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "applyArmor"
-                }
-              ]
-            },
-            "formula": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.armor.formula"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "applyArmor"
-                },
-                {
-                  "file": "src/config.ts",
-                  "symbol": "STAT_RATING_UNITS.armorFullScale"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "regen",
@@ -897,22 +867,7 @@
                 "file": "src/stats.ts",
                 "symbol": "defaultStats.regen"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.regen.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "PlayerStats.regen"
-                },
-                {
-                  "file": "src/config.ts",
-                  "symbol": "PLAYER.regenTickS"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "luck",
@@ -949,22 +904,7 @@
                 "file": "src/stats.ts",
                 "symbol": "defaultStats.luck"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.luck.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "PlayerStats.luck"
-                },
-                {
-                  "file": "src/upgrades.ts",
-                  "symbol": "rollRarity"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "cursed-difficulty",
@@ -1075,33 +1015,7 @@
                 "file": "src/stats.ts",
                 "symbol": "defaultStats.evasion"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.evasion.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "PlayerStats.evasion"
-                },
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "dodgeChance"
-                }
-              ]
-            },
-            "formula": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.evasion.formula"
-              },
-              "sources": [
-                {
-                  "file": "src/stats.ts",
-                  "symbol": "dodgeChance"
-                }
-              ]
-            }
+            ]
           },
           {
             "id": "thorns",
@@ -1249,22 +1163,7 @@
                 "file": "src/config.ts",
                 "symbol": "PLAYER.moveSpeed"
               }
-            ],
-            "meaning": {
-              "copy": {
-                "copyId": "characters.field-engineer.stat.physical-move-speed.meaning"
-              },
-              "sources": [
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "CHARACTER_REGISTRY.field-engineer.moveSpeed"
-                },
-                {
-                  "file": "src/player.ts",
-                  "symbol": "Player.moveSpeed"
-                }
-              ]
-            }
+            ]
           }
         ],
         "signature": {
@@ -1273,6 +1172,17 @@
           },
           "badge": {
             "copyId": "characters.character.field-engineer.signatureBadge"
+          },
+          "description": {
+            "copy": {
+              "copyId": "characters.character.field-engineer.signatureDescription"
+            },
+            "sources": [
+              {
+                "file": "src/characters.ts",
+                "symbol": "CHARACTER_REGISTRY.field-engineer.signature.description"
+              }
+            ]
           },
           "nameSources": [
             {
@@ -1286,180 +1196,14 @@
               "symbol": "CHARACTER_REGISTRY.field-engineer.signature.badge"
             }
           ],
-          "trigger": {
-            "copy": {
-              "copyId": "characters.character.field-engineer.signature.trigger"
-            },
-            "sources": [
-              {
-                "file": "src/game.ts",
-                "symbol": "Game.applyUpgrade"
-              }
-            ]
-          },
-          "effect": {
-            "copy": {
-              "copyId": "characters.character.field-engineer.signature.effect"
-            },
-            "sources": [
-              {
-                "file": "src/characters.ts",
-                "symbol": "CHARACTER_REGISTRY.field-engineer.signature.description"
-              },
-              {
-                "file": "src/game.ts",
-                "symbol": "Game.applyUpgrade"
-              },
-              {
-                "file": "src/characters.ts",
-                "symbol": "fieldRepairHp"
-              },
-              {
-                "file": "src/config.ts",
-                "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
-              }
-            ]
-          },
-          "conditions": [
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.condition.install-repeat"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.applyUpgrade"
-                }
-              ]
-            },
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.condition.chaos"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.applyUpgrade"
-                },
-                {
-                  "file": "src/upgrades.ts",
-                  "symbol": "makeChaosCard"
-                }
-              ]
-            },
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.condition.recording"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.applyUpgrade"
-                },
-                {
-                  "file": "src/upgrades.ts",
-                  "symbol": "rollUpgradeChoices.RECORDING"
-                }
-              ]
-            },
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.condition.excluded"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.applyUpgrade"
-                }
-              ]
-            }
-          ],
-          "formula": {
-            "copy": {
-              "copyId": "characters.character.field-engineer.signature.formula"
-            },
-            "sources": [
-              {
-                "file": "src/game.ts",
-                "symbol": "Game.applyUpgrade"
-              },
-              {
-                "file": "src/characters.ts",
-                "symbol": "fieldRepairHp"
-              },
-              {
-                "file": "src/config.ts",
-                "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
-              }
-            ]
-          },
-          "edgeNotes": [
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.edge.max-hp-first"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.applyUpgrade"
-                },
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "fieldRepairHp"
-                },
-                {
-                  "file": "src/upgrades.ts",
-                  "symbol": "STAT_CARDS.max-hp.apply"
-                }
-              ]
-            },
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.edge.no-rounding"
-              },
-              "sources": [
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "fieldRepairHp"
-                }
-              ]
-            },
-            {
-              "copy": {
-                "copyId": "characters.character.field-engineer.signature.edge.replay"
-              },
-              "sources": [
-                {
-                  "file": "src/game.ts",
-                  "symbol": "Game.runBossLab"
-                },
-                {
-                  "file": "src/upgrades.ts",
-                  "symbol": "replayCoresOntoStats"
-                },
-                {
-                  "file": "src/characters.ts",
-                  "symbol": "fieldRepairHp"
-                }
-              ]
-            }
-          ],
-          "repairFraction": 0.01,
-          "timing": "post-upgrade",
-          "cap": "max-hp",
-          "rounding": "none",
           "sources": [
             {
-              "file": "src/game.ts",
-              "symbol": "Game.applyUpgrade"
-            },
-            {
               "file": "src/characters.ts",
-              "symbol": "fieldRepairHp"
+              "symbol": "CHARACTER_REGISTRY.field-engineer.signature"
             },
             {
               "file": "src/config.ts",
-              "symbol": "CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction"
+              "symbol": "CHARACTER_BALANCE.fieldEngineer"
             }
           ],
           "visual": {
@@ -1467,7 +1211,7 @@
             "relationship": "signature",
             "source": {
               "file": "src/hud.ts",
-              "symbol": "Hud.renderCharacterRoster.signature.icon"
+              "symbol": "renderCharacterRoster.signature.rigTileHtml.src"
             }
           }
         },
@@ -1479,14 +1223,6 @@
             {
               "file": "src/characters.ts",
               "symbol": "CHARACTER_REGISTRY.field-engineer.tradeoff"
-            },
-            {
-              "file": "src/config.ts",
-              "symbol": "CHARACTER_BALANCE.fieldEngineer.damage"
-            },
-            {
-              "file": "src/stats.ts",
-              "symbol": "defaultStats.damage"
             }
           ],
           "visual": {
@@ -1494,7 +1230,7 @@
             "relationship": "tradeoff",
             "source": {
               "file": "src/hud.ts",
-              "symbol": "Hud.renderCharacterRoster.tradeoff.icon"
+              "symbol": "renderCharacterRoster.tradeoff.rigTileHtml.src"
             }
           }
         },
@@ -1509,22 +1245,26 @@
             },
             "sources": [
               {
+                "file": "src/config.ts",
+                "symbol": "WEAPON_INFO.bolt.title"
+              },
+              {
                 "file": "src/characters.ts",
                 "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
               },
               {
                 "file": "src/characters.ts",
                 "symbol": "labelWeaponOptions"
-              },
-              {
-                "file": "src/upgrades.ts",
-                "symbol": "rollUpgradeChoices"
               }
             ]
           },
           "labelOnly": true,
           "altersDraftPool": false,
           "sources": [
+            {
+              "file": "src/config.ts",
+              "symbol": "WEAPON_INFO.bolt.title"
+            },
             {
               "file": "src/characters.ts",
               "symbol": "CHARACTER_REGISTRY.field-engineer.recommendedWeapon"
@@ -7672,6 +7412,11 @@
           "assets/steam-demo/assets/2d/ref-drone-front-v2.png",
           "assets/steam-demo/assets/2d/ref-drone-side-v2.png",
           "assets/steam-demo/assets/2d/ref-drone-back-v2.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -7822,6 +7567,11 @@
           "assets/steam-demo/assets/2d/ref-gunner-front.png",
           "assets/steam-demo/assets/2d/ref-gunner-side-v1.png",
           "assets/steam-demo/assets/2d/ref-gunner-back-v1.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -7980,6 +7730,11 @@
           "assets/steam-demo/assets/2d/ref-roller-front.png",
           "assets/steam-demo/assets/2d/ref-roller-side-v1.png",
           "assets/steam-demo/assets/2d/ref-roller-back-v1.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -8130,6 +7885,11 @@
           "assets/steam-demo/assets/2d/ref-rustbrute-front-v2.png",
           "assets/steam-demo/assets/2d/ref-rustbrute-side-v2.png",
           "assets/steam-demo/assets/2d/ref-rustbrute-back-v1.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -8288,6 +8048,11 @@
           "assets/steam-demo/assets/2d/ref-sparkrunner-front-v6.png",
           "assets/steam-demo/assets/2d/ref-sparkrunner-side-v6.png",
           "assets/steam-demo/assets/2d/ref-sparkrunner-back-v6.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -8438,6 +8203,11 @@
           "assets/steam-demo/assets/2d/ref-voltling-front.png",
           "assets/steam-demo/assets/2d/ref-voltling-side-v1.png",
           "assets/steam-demo/assets/2d/ref-voltling-back-v1.png"
+        ],
+        "assetRoles": [
+          "front",
+          "side",
+          "back"
         ]
       },
       "facts": [
@@ -8587,6 +8357,10 @@
         "assetRefs": [
           "assets/steam-demo/assets/2d/ground-factory-floor.png",
           "assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png"
+        ],
+        "assetRoles": [
+          "ground-texture",
+          "arena-wall"
         ]
       },
       "facts": [
@@ -10541,50 +10315,32 @@
       "cores.core.chaos.formula": "Selected magnitude = chosen stat card magnitudes[rolled rarity index].",
       "cores.core.chaos.edge.1": "The internal Chaos selection does not filter candidates by profile unlock state; do not treat this as a locked-profile filter.",
       "characters.field-engineer.stat.physical-max-hp.label": "Max HP",
-      "characters.field-engineer.stat.physical-max-hp.meaning": "The physical health cap on the player object.",
       "characters.field-engineer.stat.damage.label": "Damage",
       "characters.field-engineer.stat.attack-speed.label": "Attack speed",
       "characters.field-engineer.stat.crit-chance.label": "Critical chance",
       "characters.field-engineer.stat.crit-damage.label": "Critical damage bonus",
       "characters.field-engineer.stat.move-speed.label": "Move speed multiplier",
-      "characters.field-engineer.stat.move-speed.meaning": "This is the stats move-speed multiplier; it is separate from the physical movement speed.",
       "characters.field-engineer.stat.attack-range.label": "Attack range",
       "characters.field-engineer.stat.pickup-range.label": "Pickup range",
       "characters.field-engineer.stat.projectile-count.label": "Projectile count",
       "characters.field-engineer.stat.projectile-speed.label": "Projectile speed",
       "characters.field-engineer.stat.area.label": "Area size",
       "characters.field-engineer.stat.armor.label": "Armor",
-      "characters.field-engineer.stat.armor.meaning": "Armor is a rating, not a direct damage-reduction percentage.",
-      "characters.field-engineer.stat.armor.formula": "Damage reduction fraction = armor / (armor + 1); incoming damage is then rounded with a minimum of 1.",
       "characters.field-engineer.stat.regen.label": "Regeneration",
-      "characters.field-engineer.stat.regen.meaning": "HP healed on each 10-second regeneration tick.",
       "characters.field-engineer.stat.luck.label": "Luck",
-      "characters.field-engineer.stat.luck.meaning": "Luck shifts Core rarity weights; it is not a direct drop-chance percentage.",
       "characters.field-engineer.stat.cursed-difficulty.label": "Cursed difficulty",
       "characters.field-engineer.stat.xp-gain.label": "XP gain",
       "characters.field-engineer.stat.evasion.label": "Evasion",
-      "characters.field-engineer.stat.evasion.meaning": "Evasion is a points rating with diminishing returns.",
-      "characters.field-engineer.stat.evasion.formula": "Dodge chance = evasion / (evasion + 100).",
       "characters.field-engineer.stat.thorns.label": "Thorns",
       "characters.field-engineer.stat.lifesteal.label": "Lifesteal chance",
       "characters.field-engineer.stat.duration.label": "Effect duration",
       "characters.field-engineer.stat.physical-move-speed.label": "Physical move speed",
-      "characters.field-engineer.stat.physical-move-speed.meaning": "The physical speed assigned to the player; it is separate from stats.moveSpeed.",
+      "characters.character.field-engineer.availability": "Available from the start.",
       "characters.character.field-engineer.signatureName": "Field Repair",
       "characters.character.field-engineer.signatureBadge": "1% MAX HP / CORE UPGRADE",
-      "characters.character.field-engineer.availability": "Active registry content with default unlock kind, and included in the starting unlocked-character profile.",
-      "characters.character.field-engineer.signature.trigger": "After an eligible gameplay Core draft card applies and increases its own recorded Core level.",
-      "characters.character.field-engineer.signature.effect": "Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.",
-      "characters.character.field-engineer.signature.condition.install-repeat": "Covers both the first install and repeat upgrades of every Core except Max HP (Hull Plates).",
-      "characters.character.field-engineer.signature.condition.chaos": "Chaos qualifies because it increments coreLevels[\"chaos\"] after applying its selected stat.",
-      "characters.character.field-engineer.signature.condition.recording": "A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.",
-      "characters.character.field-engineer.signature.condition.excluded": "Max HP (Hull Plates), weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.",
-      "characters.character.field-engineer.signature.formula": "new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.01)",
-      "characters.character.field-engineer.signature.edge.max-hp-first": "Max HP (Hull Plates) Core upgrades are explicitly excluded from Field Repair.",
-      "characters.character.field-engineer.signature.edge.no-rounding": "There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.",
-      "characters.character.field-engineer.signature.edge.replay": "Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.",
+      "characters.character.field-engineer.signatureDescription": "Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.",
       "characters.character.field-engineer.tradeoff": "More durability and minor repair access, but 5% less damage.",
-      "characters.character.field-engineer.recommendation": "Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.",
+      "characters.character.field-engineer.recommendation": "Bolt Cannon is source-declared guidance and does not alter the draft pool.",
       "weapons.weapon.bolt.name": "Bolt Cannon",
       "weapons.weapon.bolt.description": "Fires bolts at the nearest enemy.",
       "weapons.weapon.pulse.name": "Volt Pulse",
@@ -10838,7 +10594,7 @@
           "entryId": "character.field-engineer",
           "source": {
             "file": "src/hud.ts",
-            "symbol": "Hud.renderCharacterRoster.signature.icon"
+            "symbol": "renderCharacterRoster.signature.rigTileHtml.src"
           }
         }
       ],
@@ -11175,7 +10931,7 @@
           "entryId": "character.field-engineer",
           "source": {
             "file": "src/hud.ts",
-            "symbol": "Hud.renderCharacterRoster.tradeoff.icon"
+            "symbol": "renderCharacterRoster.tradeoff.rigTileHtml.src"
           }
         }
       ],
@@ -11627,7 +11383,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.arena-wall-scrapyard.ref"
       },
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/prop-arena-wall-front-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/prop-arena-wall-front-v1.png",
       "sha256": "d6a25f2f254e9a06bb7e4d539b2dd1c02bc1294e8373766dbcaf1c186a60ac21"
     },
     {
@@ -11671,7 +11427,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-drone-back-v2.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-back-v2.png",
       "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
     },
     {
@@ -11693,7 +11449,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-drone-front-v2.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-front-v2.png",
       "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
     },
     {
@@ -11715,8 +11471,21 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-drone-side-v2.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-side-v2.png",
       "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
+    },
+    {
+      "sourceRef": "assets/2d/ref-field-engineer-back-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-field-engineer-back-v1.png",
+      "usedBy": [
+        "character.field-engineer"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.field-engineer.backPaintRef"
+      },
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-back-v1.png",
+      "sha256": "1581a655be0602d771f06b72943996163723eb52591c341d7b2e7de61921a936"
     },
     {
       "sourceRef": "assets/2d/ref-field-engineer-front-v1.png",
@@ -11725,11 +11494,37 @@
         "character.field-engineer"
       ],
       "source": {
-        "file": "src/characters.ts",
-        "symbol": "CHARACTER_REGISTRY.field-engineer.portrait"
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.field-engineer.ref"
       },
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
+    },
+    {
+      "sourceRef": "assets/2d/ref-field-engineer-side-depth-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-field-engineer-side-depth-v1.png",
+      "usedBy": [
+        "character.field-engineer"
+      ],
+      "source": {
+        "file": "src/models/registry.ts",
+        "symbol": "VOXEL_MODELS.field-engineer.sideProfileRef"
+      },
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-side-depth-v1.png",
+      "sha256": "b1b8b9a7350de0550b9354eda4d4749d2e5263e4962f2c2f447924cecf0960b3"
+    },
+    {
+      "sourceRef": "assets/2d/ref-field-engineer-side-v1.png",
+      "outputRef": "assets/steam-demo/assets/2d/ref-field-engineer-side-v1.png",
+      "usedBy": [
+        "character.field-engineer"
+      ],
+      "source": {
+        "file": "docs/PROMPTS_IMAGENES.md",
+        "symbol": "Refs runtime que deben viajar juntas"
+      },
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-side-v1.png",
+      "sha256": "5bf0bf6a06b0abb6049b53ad5a515dd824862e14883bb4c58869945c6b8e6278"
     },
     {
       "sourceRef": "assets/2d/ref-gunner-back-v1.png",
@@ -11750,7 +11545,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-gunner-back-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-back-v1.png",
       "sha256": "56b084ff6de46431db18a7d147ff0e23e279f507b6f526eae444050f4e5d649a"
     },
     {
@@ -11772,7 +11567,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-gunner-front.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-front.png",
       "sha256": "74ddbb67880ec44262ab3df86cd1eddf508da17c3e96996c1609509c5fea4bb7"
     },
     {
@@ -11794,7 +11589,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-gunner-side-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-side-v1.png",
       "sha256": "6361fc1148105ccf489c83153ea3e0604bad1bedb2f32a8bcc6771fceb0f0404"
     },
     {
@@ -11816,7 +11611,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-roller-back-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-back-v1.png",
       "sha256": "58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd"
     },
     {
@@ -11838,7 +11633,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-roller-front.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-front.png",
       "sha256": "58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd"
     },
     {
@@ -11860,7 +11655,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-roller-side-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-side-v1.png",
       "sha256": "dd298e7323077f777d69a9a1a6481c96395951fbd83d5e8aa37c76d5d62b7654"
     },
     {
@@ -11882,7 +11677,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-rustbrute-back-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-back-v1.png",
       "sha256": "8b5b9d261fb71d8f8655bf098cffc517f91d6f522388007757b2be9f7269819b"
     },
     {
@@ -11904,7 +11699,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-rustbrute-front-v2.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-front-v2.png",
       "sha256": "dd8d947e73e2c645114f8ff31bae214f089c06a2dda7b31463ae2cdedd4bc7d6"
     },
     {
@@ -11926,7 +11721,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-rustbrute-side-v2.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-side-v2.png",
       "sha256": "b2a71a9a7ea7b6524b90ca9ee7180d129c4a33ed70456b4267dacd993df66903"
     },
     {
@@ -11948,7 +11743,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-sparkrunner-back-v6.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-back-v6.png",
       "sha256": "a2c5aeb926711df5df67ae9fa2b8f4f68f437e9cb165f42b8426b849553f8b34"
     },
     {
@@ -11970,7 +11765,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-sparkrunner-front-v6.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-front-v6.png",
       "sha256": "be0b366f29ae27996878f629722c326da84692754e4d32a8e63695d24a7fe6af"
     },
     {
@@ -11992,7 +11787,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-sparkrunner-side-v6.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-side-v6.png",
       "sha256": "f548c8de214735de73c5738c8306f94e1786f1b1a18bc82e835952e72cdcb513"
     },
     {
@@ -12036,7 +11831,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-voltling-back-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-back-v1.png",
       "sha256": "4e7aec18f7dafffae1c6899ddac1201819f23decb7935227c878e86089968ebf"
     },
     {
@@ -12058,7 +11853,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-voltling-front.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-front.png",
       "sha256": "ca89f17e81145f0523c108ed3950509e6714160806b2c4f6d4e0a5356370dc95"
     },
     {
@@ -12080,7 +11875,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:640790ea83e4c290ba4da1fb754074b672806be6:public/assets/2d/ref-voltling-side-v1.png",
+      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-side-v1.png",
       "sha256": "a2aebd1dd5d3f85025cdfeb82ade30866574fd02389536133542d57a7d27f8e5"
     }
   ]

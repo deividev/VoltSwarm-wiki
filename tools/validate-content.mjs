@@ -1,12 +1,17 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import { inflateSync } from 'node:zlib';
+import sharp from 'sharp';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const factLocalization = JSON.parse(readFileSync(join(root, 'content', 'ui-fact-localization.json'), 'utf8'));
+const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'numeric-format-contract.json'), 'utf8'));
 const variants = ['steam-demo', 'full-game'];
-const categories = new Set(['weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts']);
+const categories = new Set(['weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts', 'achievements']);
 const coreIds = [
   'damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed',
   'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor',
@@ -73,6 +78,162 @@ function fail(message) {
   throw new Error(message);
 }
 
+function numericFormatIssues(numericKeys, numericFormats) {
+  const issues = [];
+  const formats = numericFormats && typeof numericFormats === 'object' && !Array.isArray(numericFormats) ? numericFormats : {};
+  const expected = [...numericKeys].sort();
+  const declared = Object.keys(formats).sort();
+  for (const key of expected) if (!formats[key]) issues.push(`Missing numeric display semantics for fact key '${key}'.`);
+  for (const key of declared) if (!numericKeys.has(key)) issues.push(`Numeric display semantics declare a non-emitted fact key '${key}'.`);
+  for (const key of declared) {
+    const format = formats[key];
+    if (!format || typeof format !== 'object' || Array.isArray(format)) { issues.push(`Invalid numeric display descriptor for '${key}'.`); continue; }
+    if (!['number', 'unit', 'percent', 'multiplier', 'color'].includes(format.style)) issues.push(`Unsupported numeric display style for '${key}'.`);
+    if (format.signDisplay !== undefined && !['auto', 'always'].includes(format.signDisplay)) issues.push(`Invalid numeric sign display for '${key}'.`);
+    if (format.scale !== undefined && (!Number.isFinite(format.scale) || format.scale <= 0)) issues.push(`Invalid numeric scale for '${key}'.`);
+    if (format.style === 'percent' && format.scale !== 100) issues.push(`Percentage fact '${key}' must explicitly scale its fractional source value by 100.`);
+    if (format.style === 'unit' && !['en', 'es'].every((locale) => format.unit?.[locale]?.trim())) issues.push(`Unit fact '${key}' requires explicit English and Spanish units.`);
+    if (format.suffix !== undefined && !['en', 'es'].every((locale) => format.suffix?.[locale]?.trim())) issues.push(`Suffixed fact '${key}' requires explicit English and Spanish suffixes.`);
+  }
+  return issues;
+}
+
+function assertCanonicalNumericFormats(numericFormats) {
+  const expectedKeys = Object.keys(canonicalNumericFormats).sort();
+  const actualKeys = Object.keys(numericFormats ?? {}).sort();
+  if (expectedKeys.length !== 90) fail(`Canonical numeric semantic contract must inventory exactly 90 keys; received ${expectedKeys.length}.`);
+  if (JSON.stringify(actualKeys) !== JSON.stringify(expectedKeys)) fail('Numeric semantic contract key inventory drifted by addition or removal.');
+  for (const key of expectedKeys) {
+    if (JSON.stringify(numericFormats[key]) !== JSON.stringify(canonicalNumericFormats[key])) {
+      fail(`Numeric display semantics drifted from the explicit canonical contract for '${key}'.`);
+    }
+  }
+}
+
+function assertPublicFactValue(value, path) {
+  if (value === null) fail(`${path}: unexpected null public fact value; possible non-finite JSON coercion.`);
+  if (typeof value === 'number' && !Number.isFinite(value)) fail(`${path}: non-finite public fact number is forbidden.`);
+  if (Array.isArray(value)) return value.forEach((nested, index) => assertPublicFactValue(nested, `${path}[${index}]`));
+  if (value && typeof value === 'object') for (const [key, nested] of Object.entries(value)) assertPublicFactValue(nested, `${path}.${key}`);
+}
+
+function formatNumericExample(key, value, locale, numericFormats) {
+  const format = numericFormats[key];
+  if (!format) throw new Error(`Missing numeric display semantics for fact key '${key}'.`);
+  const number = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
+    maximumFractionDigits: 3,
+    signDisplay: format.signDisplay ?? 'auto',
+  }).format(value * (format.scale ?? 1));
+  if (format.style === 'number') return number;
+  if (format.style === 'multiplier') return `×${number}`;
+  if (format.style === 'unit') return `${number} ${format.unit[locale]}`;
+  if (format.style === 'percent') return `${number}%${format.suffix?.[locale] ? ` ${format.suffix[locale]}` : ''}`;
+  if (format.style === 'color') return `#${value.toString(16).padStart(6, '0')}`;
+  throw new Error(`Unsupported numeric display style for fact key '${key}'.`);
+}
+
+function validateDisplayedFactLocalization(manifests) {
+  const hidden = new Set(factLocalization.hiddenFactKeys ?? []);
+  if (hidden.size !== 2 || !hidden.has('visualReferences') || !hidden.has('iconStates')) {
+    fail('Public-fact hiding must remain limited to internal visualReferences and iconStates metadata.');
+  }
+  const keys = new Set();
+  const numericKeys = new Set();
+  const values = new Set();
+  const units = new Set();
+  const visit = (value, key) => {
+    if (typeof value === 'number') { numericKeys.add(key); return; }
+    if (Array.isArray(value)) return value.forEach((nested) => visit(nested, key));
+    if (value && typeof value === 'object') {
+      if (typeof value.copyId === 'string') return;
+      for (const [key, nested] of Object.entries(value)) {
+        keys.add(key);
+        visit(nested, key);
+      }
+    } else if (typeof value === 'string' && !/^#[0-9a-f]{6}$/i.test(value)) values.add(value);
+  };
+  for (const manifest of manifests) for (const entry of manifest.entries ?? []) {
+    for (const fact of entry.facts ?? []) {
+      if (hidden.has(fact.key)) continue;
+      keys.add(fact.key);
+      visit(fact.value, fact.key);
+    }
+    for (const row of entry.character?.stats ?? []) if (row.display?.unit) units.add(row.display.unit);
+  }
+  for (const locale of ['en', 'es']) {
+    for (const key of keys) if (!factLocalization.labels?.[locale]?.[key]?.trim()) fail(`Missing explicit ${locale} display label for fact key '${key}'.`);
+    for (const value of values) if (!factLocalization.values?.[locale]?.[value]?.trim()) fail(`Missing explicit ${locale} localization for displayed fact token '${value}'.`);
+    for (const unit of units) if (!factLocalization.units?.[locale]?.[unit]?.trim()) fail(`Missing explicit ${locale} localization for Character stat unit '${unit}'.`);
+  }
+  const issues = numericFormatIssues(numericKeys, factLocalization.numericFormats);
+  if (issues.length) fail(issues.join('\n'));
+  assertCanonicalNumericFormats(factLocalization.numericFormats);
+  const examples = [
+    ['cooldownS', 3.5, 'en', '3.5 s'], ['cooldownS', 3.5, 'es', '3,5 s'],
+    ['damagePctPerLevel', 0.1, 'en', '+10%'], ['damagePctPerLevel', 0.1, 'es', '+10%'],
+    ['executeThreshold', 0.15, 'en', '15%'], ['contactDamageMult', 1.5, 'en', '×1.5'],
+  ];
+  for (const [key, value, locale, expected] of examples) {
+    const actual = formatNumericExample(key, value, locale, factLocalization.numericFormats);
+    if (actual !== expected) fail(`Numeric display example drifted for ${locale}:${key}; expected '${expected}', received '${actual}'.`);
+  }
+  const missingCooldown = structuredClone(factLocalization.numericFormats);
+  delete missingCooldown.cooldownS;
+  if (!numericFormatIssues(numericKeys, missingCooldown).includes("Missing numeric display semantics for fact key 'cooldownS'.")) {
+    fail('Numeric display validation no longer fails closed when an emitted numeric fact lacks metadata.');
+  }
+  console.log(`Validated explicit numeric display semantics for ${numericKeys.size} emitted fact keys: ${[...numericKeys].sort().join(', ')}.`);
+}
+
+function rgbaPngAlphaBounds(file) {
+  const png = readFileSync(file);
+  if (!png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) fail(`Invalid PNG signature: ${file}.`);
+  let offset = 8;
+  let width;
+  let height;
+  const idat = [];
+  while (offset < png.length) {
+    const length = png.readUInt32BE(offset);
+    const type = png.toString('ascii', offset + 4, offset + 8);
+    const data = png.subarray(offset + 8, offset + 8 + length);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      if (data[8] !== 8 || data[9] !== 6 || data[12] !== 0) fail(`Rack Hauler framing guard requires non-interlaced 8-bit RGBA PNG: ${file}.`);
+    } else if (type === 'IDAT') idat.push(data);
+    else if (type === 'IEND') break;
+    offset += length + 12;
+  }
+  if (!width || !height || idat.length === 0) fail(`Incomplete PNG framing metadata: ${file}.`);
+  const packed = inflateSync(Buffer.concat(idat));
+  const stride = width * 4;
+  const rows = Buffer.alloc(stride * height);
+  const paeth = (a, b, c) => {
+    const p = a + b - c;
+    const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c);
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  };
+  let sourceOffset = 0;
+  for (let y = 0; y < height; y += 1) {
+    const filter = packed[sourceOffset++];
+    for (let x = 0; x < stride; x += 1) {
+      const raw = packed[sourceOffset++];
+      const left = x >= 4 ? rows[y * stride + x - 4] : 0;
+      const up = y > 0 ? rows[(y - 1) * stride + x] : 0;
+      const upperLeft = y > 0 && x >= 4 ? rows[(y - 1) * stride + x - 4] : 0;
+      const predictor = filter === 0 ? 0 : filter === 1 ? left : filter === 2 ? up : filter === 3 ? Math.floor((left + up) / 2) : filter === 4 ? paeth(left, up, upperLeft) : NaN;
+      if (!Number.isFinite(predictor)) fail(`Unsupported PNG filter ${filter}: ${file}.`);
+      rows[y * stride + x] = (raw + predictor) & 255;
+    }
+  }
+  let minX = width; let minY = height; let maxX = -1; let maxY = -1;
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+    if (rows[y * stride + x * 4 + 3] === 0) continue;
+    minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+  }
+  return { width, height, margins: [minX, minY, width - maxX - 1, height - maxY - 1] };
+}
+
 function readJson(file) {
   if (!existsSync(file)) fail(`Missing generated public snapshot: ${file}. Run npm run sync; do not create a hand-authored substitute.`);
   try {
@@ -80,6 +241,26 @@ function readJson(file) {
   } catch (error) {
     fail(`Invalid JSON at ${file}: ${error.message}`);
   }
+}
+
+function committedLegacyAsset(variant, asset) {
+  let manifest;
+  try {
+    manifest = JSON.parse(execFileSync('git', ['-C', root, 'show', `HEAD:public/content/${variant}.json`], { encoding: 'utf8' }));
+  } catch (error) {
+    fail(`${variant}: committed Wiki HEAD manifest is required to verify legacy provenance: ${error.message}`);
+  }
+  const previous = manifest.assetInventory?.find((item) => item.outputRef === asset.outputRef && item.sourceRef === asset.sourceRef);
+  if (!previous || previous.sourceOrigin !== asset.sourceOrigin || previous.sha256 !== asset.sha256) {
+    fail(`${variant}: legacy asset is not declared with the exact origin and hash in committed Wiki HEAD: ${asset.outputRef}.`);
+  }
+  let bytes;
+  try {
+    bytes = execFileSync('git', ['-C', root, 'show', `HEAD:public/${asset.outputRef}`], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+  } catch (error) {
+    fail(`${variant}: committed Wiki HEAD lacks legacy asset bytes for ${asset.outputRef}: ${error.message}`);
+  }
+  if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) fail(`${variant}: committed legacy asset hash is inconsistent: ${asset.outputRef}.`);
 }
 
 function assertFact(entry, key, source) {
@@ -98,8 +279,100 @@ function isCopyValue(value) {
     && typeof value.copyId === 'string';
 }
 
+function normalizeNumberToken(token) {
+  const normalizedSign = token.replaceAll('−', '-');
+  const sign = normalizedSign.startsWith('+') ? '+' : normalizedSign.startsWith('-') ? '-' : '';
+  const unsigned = sign ? normalizedSign.slice(1) : normalizedSign;
+  const separators = [...unsigned.matchAll(/[.,]/g)].map((match) => match.index);
+  let canonical = unsigned;
+  if (separators.length > 0) {
+    const groups = unsigned.split(/[.,]/);
+    const thousandsOnly = groups[0] !== '0' && groups.slice(1).every((group) => group.length === 3);
+    canonical = thousandsOnly
+      ? groups.join('')
+      : `${groups.slice(0, -1).join('')}.${groups.at(-1)}`;
+  }
+  const numeric = Number(canonical);
+  return `${sign}${Number.isFinite(numeric) ? String(numeric) : canonical}`;
+}
+
 function numericTokens(value) {
-  return value.match(/\d+(?:[.,]\d+)?/g) ?? [];
+  const normalized = value.normalize('NFKC').replaceAll('−', '-');
+  const pattern = /[+\-]?\d+(?:[.,]\d+)*/g;
+  return [...normalized.matchAll(pattern)].map((match) => {
+    const start = match.index ?? 0;
+    const end = start + match[0].length;
+    const before = normalized.slice(Math.max(0, start - 18), start).toLocaleLowerCase('es');
+    const after = normalized.slice(end, Math.min(normalized.length, end + 18)).toLocaleLowerCase('es');
+    const unit = /^\s*%/.test(after) ? 'percent'
+      : /^\s*(?:[-‑]\s*)?(?:seconds?|segundos?|s)\b/i.test(after) ? 'seconds'
+        : /^\s*(?:[-‑]\s*)?(?:minutes?|minutos?|min)\b/i.test(after) ? 'minutes'
+          : /^\s*(?:(?:max(?:imum)?\s+)?hp|pv\b)/i.test(after) || /(?:\bhp\s*(?:per|por|\/)?\s*)$/i.test(before) ? 'hp'
+            : /(?:\b(?:level|nivel)\s*)$/i.test(before) ? 'level'
+              : /(?:\bx\s*)$/i.test(before) || /^\s*x\b/i.test(after) ? 'multiplier'
+                : 'count';
+    return `${normalizeNumberToken(match[0])}|${unit}`;
+  });
+}
+
+function assertNumericTokenContract() {
+  const equal = (left, right) => JSON.stringify(numericTokens(left)) === JSON.stringify(numericTokens(right));
+  for (const [english, spanish] of [
+    ['Deal 50,000 damage.', 'Inflige 50.000 de daño.'],
+    ['Gain +1 projectile.', 'Obtén +1 proyectil.'],
+    ['Restore 1.5 HP every 10 seconds.', 'Restaura 1,5 HP cada 10 segundos.'],
+    ['Gain +10%.', 'Obtén +10%.'],
+    ['Lose -1 HP.', 'Pierde −1 HP.'],
+  ]) if (!equal(english, spanish)) fail(`Numeric-token validator rejected an equivalent localization: ${english} / ${spanish}`);
+  for (const [left, right] of [
+    ['Gain +1 projectile.', 'Obtén -1 proyectil.'],
+    ['Gain +1 projectile.', 'Obtén −1 proyectil.'],
+    ['Gain +10%.', 'Obtén +10.'],
+    ['Wait 10 seconds.', 'Espera 10 minutos.'],
+    ['Deal 50,000 damage.', 'Inflige 5.000 de daño.'],
+  ]) if (equal(left, right)) fail(`Numeric-token validator accepted semantic drift: ${left} / ${right}`);
+  if (numericTokens('+8% Area')[0] !== expectedMagnitudeToken('area', 0.08)) {
+    fail('Numeric-token validator rejected signed percentage display +8% for canonical magnitude 0.08.');
+  }
+}
+
+assertNumericTokenContract();
+
+function validateSpanishCanonicalEntities(variant, spanish) {
+  const exactNames = {
+    'characters.character.field-engineer.name': 'Ingeniero de campo',
+    'bosses.boss.crusher-king.name': 'Rey Aplastador',
+    ...(variant === 'full-game' ? {
+      'characters.character.rack-hauler.name': 'Rack Hauler',
+      'bosses.boss.hazard-marshal.name': 'Mariscal de riesgos',
+    } : {}),
+  };
+  for (const [copyId, expected] of Object.entries(exactNames)) {
+    if (spanish.copy?.[copyId] !== expected) fail(`${variant}:${copyId}: canonical Spanish entity name drifted from '${expected}'.`);
+  }
+  const canonicalMentions = [
+    [/Rey (?:Aplastador|Triturador)/giu, 'Rey Aplastador'],
+    [/Mariscal de riesgos/giu, 'Mariscal de riesgos'],
+    [/Ingeniero de campo/giu, 'Ingeniero de campo'],
+    [/(?:Rack Hauler|Portabastidores)/giu, 'Rack Hauler'],
+  ];
+  for (const [copyId, value] of Object.entries(spanish.copy ?? {})) {
+    if (typeof value !== 'string') continue;
+    for (const [pattern, canonical] of canonicalMentions) {
+      for (const match of value.matchAll(pattern)) if (match[0] !== canonical) {
+        fail(`${variant}:${copyId}: cross-category Spanish entity name '${match[0]}' drifted from '${canonical}'.`);
+      }
+    }
+    if (/\b(?:1500|5000|12000|1,500|5,000|12,000)\b/u.test(value)) {
+      fail(`${variant}:${copyId}: Spanish thousands must use locale grouping (1.500, 5.000, 12.000).`);
+    }
+  }
+  if (variant === 'full-game') {
+    if (spanish.copy?.['contracts.contract.two-of-a-kind.name'] !== 'Dos iguales'
+      || spanish.copy?.['characters.character.overclocker.availability'] !== 'Se desbloquea al completar el contrato Dos iguales.') {
+      fail("full-game: Overclocker unlock and Contract title must use the canonical Spanish name 'Dos iguales'.");
+    }
+  }
 }
 
 function collectCopyIds(value, output = new Set()) {
@@ -112,6 +385,12 @@ function collectCopyIds(value, output = new Set()) {
 function hasSources(value) {
   return Array.isArray(value) && value.length > 0
     && value.every((source) => typeof source?.file === 'string' && typeof source?.symbol === 'string');
+}
+
+function hasExactSources(value, expected) {
+  return Array.isArray(value)
+    && value.length === expected.length
+    && value.every((source, index) => source?.file === expected[index].file && source?.symbol === expected[index].symbol);
 }
 
 function validateCharacterVisual(variant, entry, field, visual, expected, inventory) {
@@ -139,11 +418,12 @@ function validateSourcedCopy(variant, entry, field, value, manifest, spanish) {
 
 function expectedMagnitudeToken(coreId, magnitude) {
   if (['damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed', 'attack-range', 'pickup-range', 'projectile-speed', 'area', 'armor', 'duration', 'luck'].includes(coreId)) {
-    return String(Math.round(magnitude * 100));
+    return `+${Math.round(magnitude * 100)}|percent`;
   }
-  if (coreId === 'regen') return String((magnitude * 60) / 10);
-  if (coreId === 'cursed') return String(Math.round(magnitude * 100));
-  return String(magnitude);
+  if (coreId === 'cursed') return `+${Math.round(magnitude * 100)}|percent`;
+  if (coreId === 'lifesteal') return `+${magnitude}|percent`;
+  if (coreId === 'max-hp') return `+${magnitude}|hp`;
+  return `+${magnitude}|count`;
 }
 
 function validateCoreEntry(variant, entry, manifest, spanish) {
@@ -192,13 +472,13 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
       if (tier.magnitude !== 1 || tier.available !== ammoAvailable) {
         fail(`${variant}:${entry.id}:${tier.tier}: Ammo Feeder must be +1 and ordinary-draft legal only at Purple/Gold.`);
       }
-      if (tier.available && numericTokens(english)[0] !== '1') fail(`${variant}:${entry.id}:${tier.tier}: Ammo Feeder display must show +1 projectile.`);
+      if (tier.available && numericTokens(english)[0] !== '+1|count') fail(`${variant}:${entry.id}:${tier.tier}: Ammo Feeder display must show +1 projectile.`);
       if (!tier.available && numericTokens(english).length !== 0) fail(`${variant}:${entry.id}:${tier.tier}: unavailable Ammo Feeder tiers must not display a usable magnitude.`);
       return;
     }
     if (coreId === 'regen') {
       const tickSeconds = 10;
-      const expected = [String(tier.magnitude), String(tickSeconds), String((tier.magnitude * 60) / tickSeconds)];
+      const expected = [`+${tier.magnitude}|hp`, `${tickSeconds}|seconds`, `+${(tier.magnitude * 60) / tickSeconds}|hp`];
       if (!tier.available || JSON.stringify(numericTokens(english)) !== JSON.stringify(expected)) {
         fail(`${variant}:${entry.id}:${tier.tier}: Nanobot Swarm must display both canonical HP per ${tickSeconds}-second tick and derived HP/min.`);
       }
@@ -209,7 +489,7 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
     }
     if (coreId === 'cursed') {
       const tokens = numericTokens(english);
-      if (tokens[1] !== String(Math.round(tier.magnitude * 1.6 * 100))) {
+      if (tokens[1] !== `+${Math.round(tier.magnitude * 1.6 * 100)}|percent`) {
         fail(`${variant}:${entry.id}:${tier.tier}: Cursed XP gain must be exactly 1.6 times its difficulty magnitude.`);
       }
     }
@@ -265,7 +545,13 @@ function validateAssetSource(variant, entry, asset) {
     }
   } else if (entry.category === 'characters') {
     const characterId = entry.id.replace(/^character\./, '');
-    if (source.file !== 'src/characters.ts' || source.symbol !== `CHARACTER_REGISTRY.${characterId}.portrait`) {
+    const portrait = source.file === 'src/characters.ts' && source.symbol === `CHARACTER_REGISTRY.${characterId}.portrait`;
+    const modelReference = source.file === 'src/models/registry.ts'
+      && source.symbol.startsWith(`VOXEL_MODELS.${characterId}.`);
+    const approvedSupplement = characterId === 'field-engineer'
+      && source.file === 'docs/PROMPTS_IMAGENES.md'
+      && source.symbol === 'Refs runtime que deben viajar juntas';
+    if (!portrait && !modelReference && !approvedSupplement) {
       fail(`${variant}:${entry.id}: character art must be declared by its CHARACTER_REGISTRY portrait field.`);
     }
   } else if (entry.category === 'enemies' || entry.category === 'bosses') {
@@ -319,6 +605,13 @@ function validateAssetSource(variant, entry, asset) {
     if (!expected || source.file !== (expected.file ?? 'src/config.ts') || source.symbol !== expected.symbol) {
       fail(`${variant}:${entry.id}: map art must preserve its exact src/config.ts texture declaration and canonical asset path.`);
     }
+  } else if (entry.category === 'achievements') {
+    const achievementId = `ach_${entry.id.replace(/^achievement\./, '').replaceAll('-', '_')}`;
+    if (source.file !== 'src/achievements.ts'
+      || ![`ACHIEVEMENT_REGISTRY.${achievementId}.iconRefs.achieved`, `ACHIEVEMENT_REGISTRY.${achievementId}.iconRefs.locked`].includes(source.symbol)
+      || !asset.sourceRef.startsWith('art/concept/achievements/')) {
+      fail(`${variant}:${entry.id}: achievement art must preserve exact registry state and concept-art provenance.`);
+    }
   } else {
     fail(`${variant}:${entry.id}: ${entry.category} cannot publish an approved raster asset.`);
   }
@@ -327,101 +620,148 @@ function validateAssetSource(variant, entry, asset) {
 function validateCharacterFacts(entry, manifest, spanish, inventory) {
   if (entry.category !== 'characters') return;
   const characterId = entry.id.replace(/^character\./, '');
-  if (characterId !== 'field-engineer') fail(`${entry.id}: active Character set must be exactly field-engineer.`);
-  if (entry.facts.length !== 1) fail(`${entry.id}: dense legacy stats/unlock facts must not duplicate typed Character details.`);
-  assertFact(entry, 'modelKey', { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.field-engineer.modelKey' });
+  const expectedIds = manifest.variant === 'full-game'
+    ? ['field-engineer', 'rack-hauler', 'overclocker']
+    : ['field-engineer'];
+  if (!expectedIds.includes(characterId)) fail(manifest.variant + ':' + entry.id + ': character is outside the exact active registry.');
+
+  const factKeys = entry.facts.map((fact) => fact.key);
+  if (factKeys.join('|') !== 'modelKey|visualReferences') fail(manifest.variant + ':' + entry.id + ': Character facts must be exactly modelKey and visualReferences.');
+  if (assertFact(entry, 'modelKey', { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.' + characterId + '.modelKey' }).value !== characterId) {
+    fail(manifest.variant + ':' + entry.id + ': registry/model identity drifted.');
+  }
+  const references = assertFact(entry, 'visualReferences', { file: 'src/models/registry.ts', symbol: 'VOXEL_MODELS.' + characterId }).value;
+  const expectedRoles = characterId === 'field-engineer'
+    ? ['front', 'side', 'back', 'technical-side']
+    : ['front', 'side', 'back', 'top'];
+  if (!Array.isArray(references) || references.length !== 4 || references.map((item) => item.role).join('|') !== expectedRoles.join('|')) {
+    fail(manifest.variant + ':' + entry.id + ': exact ordered visual-reference roles drifted.');
+  }
+  if (entry.visual?.assetRefs?.length !== 4 || entry.visual?.assetRoles?.join('|') !== expectedRoles.join('|') || references.some((item) => !entry.visual.assetRefs.includes('assets/' + manifest.variant + '/' + item.asset))) {
+    fail(manifest.variant + ':' + entry.id + ': visual references and gallery assets are not exactly bound.');
+  }
+
   const detail = entry.character;
-  if (!detail || detail.identity?.registryId !== characterId || detail.identity?.modelKey !== 'field-engineer') fail(`${entry.id}: missing canonical typed identity/model projection.`);
-  if (!hasSources(detail.identity.registrySources) || !hasSources(detail.identity.modelSources)) fail(`${entry.id}: identity and model claims require source arrays.`);
-  if (detail.availability?.registryActive !== true || detail.availability?.unlockKind !== 'default' || detail.availability?.startingProfile !== true) fail(`${entry.id}: registry activity, default unlock kind, and starting-profile membership must remain distinct and exact.`);
-  if (Object.prototype.hasOwnProperty.call(detail.availability, 'visual')) fail(`${entry.id}: availability has no honest dedicated icon and must remain text-only.`);
-  for (const [field, sources] of [['registrySources', detail.availability.registrySources], ['unlockSources', detail.availability.unlockSources], ['profileSources', detail.availability.profileSources]]) {
-    if (!hasSources(sources)) fail(`${entry.id}:availability.${field}: missing exact source array.`);
+  if (!detail || detail.identity?.registryId !== characterId || detail.identity?.modelKey !== characterId
+    || !hasSources(detail.identity.registrySources) || !hasSources(detail.identity.modelSources)) {
+    fail(manifest.variant + ':' + entry.id + ': typed Character identity/model schema drifted.');
+  }
+  const unlockKind = characterId === 'field-engineer' ? 'default' : 'contract';
+  if (detail.availability?.registryActive !== true || detail.availability?.unlockKind !== unlockKind
+    || detail.availability?.startingProfile !== (characterId === 'field-engineer')
+    || Object.prototype.hasOwnProperty.call(detail.availability, 'visual')) {
+    fail(manifest.variant + ':' + entry.id + ': activity, unlock, and starting-profile semantics drifted.');
   }
   validateSourcedCopy(manifest.variant, entry, 'availability.summary', detail.availability.summary, manifest, spanish);
+  for (const sources of [detail.availability.registrySources, detail.availability.unlockSources, detail.availability.profileSources]) {
+    if (!hasSources(sources)) fail(manifest.variant + ':' + entry.id + ': availability provenance is incomplete.');
+  }
 
-  const statVisual = (key, file) => ({ file: `assets/2d/${file}`, relationship: 'exact-stat', source: { file: 'src/hud.ts', symbol: `STAT_ICON_IMAGES.${key}` } });
-  const physicalVisual = (id, file) => ({ file: `assets/2d/${file}`, relationship: 'exact-physical-stat', source: { file: 'src/characters.ts', symbol: `characterStatRows.${id}.icon` } });
-  const expectedRows = [
-    ['physical-max-hp', 110, 100, 'flat', 'HP', physicalVisual('max-hp', 'icon-card-max-hp.png')],
-    ['damage', .95, 1, 'multiplier', 'x', statVisual('damage', 'icon-stat-damage.png')], ['attack-speed', 1, 1, 'multiplier', 'x', statVisual('attackSpeed', 'icon-stat-attack-speed.png')],
-    ['crit-chance', .05, .05, 'chance-fraction', '%', statVisual('critChance', 'icon-stat-crit.png')], ['crit-damage', .5, .5, 'fraction-percent', '% bonus', statVisual('critDamage', 'icon-stat-crit-damage.png')],
-    ['move-speed', 1, 1, 'multiplier', 'x', statVisual('moveSpeed', 'icon-stat-move-speed.png')], ['attack-range', 1, 1, 'multiplier', 'x', statVisual('attackRange', 'icon-stat-range.png')],
-    ['pickup-range', 4.5, 4.5, 'world-units', 'world units', statVisual('pickupRange', 'icon-stat-pickup.png')], ['projectile-count', 0, 0, 'flat', 'projectiles', statVisual('projectileCount', 'icon-stat-projectiles-v2.png')],
-    ['projectile-speed', 1, 1, 'multiplier', 'x', statVisual('projectileSpeed', 'icon-stat-proj-speed.png')], ['area', 1, 1, 'multiplier', 'x', statVisual('area', 'icon-stat-area.png')],
-    ['armor', .05, 0, 'rating', 'rating', statVisual('armor', 'icon-stat-armor-v2.png')], ['regen', 0, 0, 'hp-per-tick', 'HP / 10 s tick', statVisual('regen', 'icon-stat-regen.png')],
-    ['luck', 0, 0, 'rating', 'rarity-weight rating', statVisual('luck', 'icon-stat-luck.png')], ['cursed-difficulty', 0, 0, 'fraction-percent', '%', statVisual('cursedDifficulty', 'icon-stat-cursed.png')],
-    ['xp-gain', 1, 1, 'multiplier', 'x', statVisual('xpGain', 'icon-stat-xp-gain-v2.png')], ['evasion', 0, 0, 'rating', 'points', statVisual('evasion', 'icon-stat-evasion.png')],
-    ['thorns', 0, 0, 'flat', 'contact damage', statVisual('thorns', 'icon-stat-thorns.png')], ['lifesteal', 0, 0, 'percentage-points', '%', statVisual('lifesteal', 'icon-stat-lifesteal.png')],
-    ['duration', 1, 1, 'multiplier', 'x', statVisual('duration', 'icon-stat-duration.png')], ['physical-move-speed', 11, 11, 'world-units', 'world units / s', physicalVisual('move-speed', 'icon-stat-move-speed.png')],
-  ];
-  if (!Array.isArray(detail.stats) || detail.stats.length !== expectedRows.length || detail.stats.map((row) => row.id).join('|') !== expectedRows.map(([id]) => id).join('|')) {
-    fail(`${entry.id}: Character comparison rows must preserve the exact physical/defaultStats order (${expectedRows.length} rows).`);
+  const rowIds = ['physical-max-hp','damage','attack-speed','crit-chance','crit-damage','move-speed','attack-range','pickup-range','projectile-count','projectile-speed','area','armor','regen','luck','cursed-difficulty','xp-gain','evasion','thorns','lifesteal','duration','physical-move-speed'];
+  if (!Array.isArray(detail.stats) || detail.stats.map((row) => row.id).join('|') !== rowIds.join('|')) {
+    fail(manifest.variant + ':' + entry.id + ': complete Character stat schema/order drifted.');
   }
-  const sourceFiles = new Set(['src/characters.ts', 'src/config.ts', 'src/stats.ts', 'src/player.ts', 'src/upgrades.ts']);
-  detail.stats.forEach((row, index) => {
-    const [id, value, baseline, kind, unit, expectedVisual] = expectedRows[index];
-    if (row.id !== id || row.value !== value || row.baseline !== baseline || Math.abs(row.delta - (row.value - row.baseline)) > 1e-12 || !Number.isFinite(row.value) || !Number.isFinite(row.baseline) || !Number.isFinite(row.delta)) fail(`${entry.id}:${id}: invalid value, baseline, or delta arithmetic.`);
-    if (row.display?.kind !== kind || row.display?.unit !== unit) fail(`${entry.id}:${id}: incorrect semantic kind or unit.`);
-    if (!isCopyValue(row.label) || !hasSources(row.valueSources) || !hasSources(row.baselineSources)) fail(`${entry.id}:${id}: stat label and value/baseline source arrays are required.`);
-    validateCharacterVisual(manifest.variant, entry, `stats.${id}.visual`, row.visual, expectedVisual, inventory);
-    for (const source of [...row.valueSources, ...row.baselineSources]) if (!sourceFiles.has(source.file)) fail(`${entry.id}:${id}: source '${source.file}' is outside the Character stat allowlist.`);
-    if (row.meaning) validateSourcedCopy(manifest.variant, entry, `stats.${id}.meaning`, row.meaning, manifest, spanish);
-    if (row.formula) validateSourcedCopy(manifest.variant, entry, `stats.${id}.formula`, row.formula, manifest, spanish);
-  });
-  const xpVisual = detail.stats.find((row) => row.id === 'xp-gain')?.visual;
-  const cursedVisual = detail.stats.find((row) => row.id === 'cursed-difficulty')?.visual;
-  if (xpVisual?.assetRef.endsWith('/icon-stat-cursed.png') || xpVisual?.source?.symbol === 'STAT_ICON_IMAGES.cursedDifficulty'
-    || cursedVisual?.assetRef.endsWith('/icon-stat-xp-gain-v2.png') || cursedVisual?.source?.symbol === 'STAT_ICON_IMAGES.xpGain') {
-    fail(`${entry.id}: XP Gain and Cursed Difficulty visual substitution is explicitly forbidden.`);
+  for (const row of detail.stats) {
+    if (!Number.isFinite(row.value) || !Number.isFinite(row.baseline) || !Number.isFinite(row.delta)
+      || Math.abs(row.delta - (row.value - row.baseline)) > 1e-12
+      || !isCopyValue(row.label) || !row.display?.kind || !hasSources(row.valueSources) || !hasSources(row.baselineSources)
+      || !row.visual?.assetRef || !inventory.get(row.visual.assetRef)?.usedBy.includes(entry.id)) {
+      fail(manifest.variant + ':' + entry.id + ':' + row.id + ': stat value, semantics, provenance, or visual binding drifted.');
+    }
+    if (row.id === 'regen' && row.display.unit !== 'HP / 10 s tick') fail(manifest.variant + ':' + entry.id + ': regeneration tick must be exactly 10 seconds.');
+    if (row.meaning) validateSourcedCopy(manifest.variant, entry, 'stats.' + row.id + '.meaning', row.meaning, manifest, spanish);
+    if (row.formula) validateSourcedCopy(manifest.variant, entry, 'stats.' + row.id + '.formula', row.formula, manifest, spanish);
   }
-  const armor = detail.stats.find((row) => row.id === 'armor');
-  if (!armor?.meaning || !armor?.formula || /5% damage reduction/i.test(manifest.copy.en[armor.meaning.copy.copyId] ?? '')) fail(`${entry.id}: armor .05 must remain a rating with its diminishing-returns formula, never a 5% reduction claim.`);
-  if (!detail.stats.find((row) => row.id === 'move-speed')?.meaning || !detail.stats.find((row) => row.id === 'physical-move-speed')?.meaning) fail(`${entry.id}: stats.moveSpeed multiplier and physical move speed require explicit distinct meanings.`);
 
   const signature = detail.signature;
-  const expectedRepairFraction = .01;
-  if (!isCopyValue(signature?.name) || !isCopyValue(signature?.badge) || signature.repairFraction !== expectedRepairFraction || signature.timing !== 'post-upgrade' || signature.cap !== 'max-hp' || signature.rounding !== 'none' || !hasSources(signature.sources)) fail(`${entry.id}: Field Repair fraction/order/cap/rounding projection is invalid.`);
-  if (manifest.variant === 'steam-demo') {
-    const exactCopy = new Map([
-      [entry.copy.descriptionId, 'A forgiving chassis that turns Core upgrades into small repairs.'],
-      [signature.name.copyId, 'Field Repair'],
-      [signature.badge.copyId, '1% MAX HP / CORE UPGRADE'],
-      [signature.effect.copy.copyId, 'Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.'],
-      [signature.formula.copy.copyId, 'new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × 0.01)'],
-      [detail.tradeoff.copy.copyId, 'More durability and minor repair access, but 5% less damage.'],
-    ]);
-    for (const [copyId, expected] of exactCopy) if (manifest.copy.en[copyId] !== expected) fail(`${entry.id}:${copyId}: canonical Field Engineer copy drifted.`);
-    if (!hasSources(signature.nameSources) || signature.nameSources[0].symbol !== 'CHARACTER_REGISTRY.field-engineer.signature.name'
-      || !hasSources(signature.badgeSources) || signature.badgeSources[0].symbol !== 'CHARACTER_REGISTRY.field-engineer.signature.badge'
-      || !signature.effect.sources.some((source) => source.file === 'src/characters.ts' && source.symbol === 'CHARACTER_REGISTRY.field-engineer.signature.description')) fail(`${entry.id}: signature name, badge, and description provenance is incomplete.`);
-    for (const expected of [
-      ['src/game.ts', 'Game.applyUpgrade'], ['src/characters.ts', 'fieldRepairHp'], ['src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'],
-    ]) if (!signature.sources.some((source) => source.file === expected[0] && source.symbol === expected[1])) fail(`${entry.id}: Field Repair provenance is incomplete.`);
+  const signatureKeys = Object.keys(signature ?? {}).sort();
+  const expectedSignatureKeys = ['badge','badgeSources','description','name','nameSources','sources','visual'].sort();
+  if (signatureKeys.join('|') !== expectedSignatureKeys.join('|')
+    || !isCopyValue(signature.name) || !isCopyValue(signature.badge)
+    || !hasSources(signature.nameSources) || !hasSources(signature.badgeSources) || !hasSources(signature.sources)) {
+    fail(manifest.variant + ':' + entry.id + ': signature must expose only exact source-backed name, badge, description, sources, and visual.');
   }
-  validateSourcedCopy(manifest.variant, entry, 'signature.trigger', signature.trigger, manifest, spanish);
-  validateSourcedCopy(manifest.variant, entry, 'signature.effect', signature.effect, manifest, spanish);
-  validateSourcedCopy(manifest.variant, entry, 'signature.formula', signature.formula, manifest, spanish);
-  if (!Array.isArray(signature.conditions) || signature.conditions.length !== 4 || !Array.isArray(signature.edgeNotes) || signature.edgeNotes.length !== 3) fail(`${entry.id}: Field Repair must publish the recognized trigger conditions and runtime edges.`);
-  signature.conditions.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.conditions[${index}]`, item, manifest, spanish));
-  signature.edgeNotes.forEach((item, index) => validateSourcedCopy(manifest.variant, entry, `signature.edgeNotes[${index}]`, item, manifest, spanish));
-  const signatureText = [signature.trigger, signature.effect, signature.formula, ...signature.conditions, ...signature.edgeNotes].map((item) => manifest.copy.en[item.copy.copyId]).join(' ');
-  const expectedSignatureFragments = manifest.variant === 'steam-demo'
-    ? ['increases its own recorded Core level', 'first install', 'except Max HP', 'Hull Plates', 'Chaos', 'recording-forced', 'Max HP (Hull Plates), weapons, weapon branches, Mods, fallback', 'post-upgrade max HP', 'explicitly excluded', 'no rounding, minimum heal, or overheal', 'Boss Lab']
-    : ['increases its own recorded Core level', 'first install', 'except Max HP', 'Chaos', 'recording-forced', 'Max HP, weapons, weapon branches, Mods, fallback', 'post-upgrade maximum HP', 'explicitly excluded', 'no rounding, minimum heal, or overheal', 'Boss Lab'];
-  for (const fragment of expectedSignatureFragments) if (!signatureText.includes(fragment)) fail(`${entry.id}: Field Repair runtime copy is missing recognized edge '${fragment}'.`);
-  validateCharacterVisual(manifest.variant, entry, 'signature.visual', signature.visual, { file: 'assets/2d/icon-item-repair.png', relationship: 'signature', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.signature.icon' } }, inventory);
+  validateSourcedCopy(manifest.variant, entry, 'signature.description', signature.description, manifest, spanish);
+  if (signature.description.sources.length !== 1
+    || signature.description.sources[0].file !== 'src/characters.ts'
+    || signature.description.sources[0].symbol !== 'CHARACTER_REGISTRY.' + characterId + '.signature.description') {
+    fail(manifest.variant + ':' + entry.id + ': signature description provenance drifted.');
+  }
+  for (const forbidden of ['trigger','effect','conditions','formula','edgeNotes','repairFraction','timing','cap','rounding']) {
+    if (Object.prototype.hasOwnProperty.call(signature, forbidden)) fail(manifest.variant + ':' + entry.id + ': invented signature field is forbidden: ' + forbidden + '.');
+  }
+  for (const field of ['visual']) {
+    const visual = signature[field];
+    if (!visual?.assetRef || visual.relationship !== 'signature' || !inventory.get(visual.assetRef)?.usedBy.includes(entry.id)) {
+      fail(manifest.variant + ':' + entry.id + ': signature visual binding drifted.');
+    }
+  }
+  const expectedSignatureVisualSource = manifest.variant === 'steam-demo'
+    ? { file: 'src/hud.ts', symbol: 'renderCharacterRoster.signature.rigTileHtml.src' }
+    : { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.' + characterId + '.signature.icon' };
+  if (signature.visual.source?.file !== expectedSignatureVisualSource.file
+    || signature.visual.source?.symbol !== expectedSignatureVisualSource.symbol) {
+    fail(manifest.variant + ':' + entry.id + ': signature visual must cite the exact declaration that supplied its icon.');
+  }
 
   validateSourcedCopy(manifest.variant, entry, 'tradeoff', detail.tradeoff, manifest, spanish);
-  validateCharacterVisual(manifest.variant, entry, 'tradeoff.visual', detail.tradeoff.visual, { file: 'assets/2d/icon-stat-damage.png', relationship: 'tradeoff', source: { file: 'src/hud.ts', symbol: 'Hud.renderCharacterRoster.tradeoff.icon' } }, inventory);
+  if (!detail.tradeoff.visual?.assetRef || detail.tradeoff.visual.relationship !== 'tradeoff'
+    || !inventory.get(detail.tradeoff.visual.assetRef)?.usedBy.includes(entry.id)) {
+    fail(manifest.variant + ':' + entry.id + ': tradeoff visual binding drifted.');
+  }
+  const expectedTradeoffVisualSource = manifest.variant === 'steam-demo'
+    ? { file: 'src/hud.ts', symbol: 'renderCharacterRoster.tradeoff.rigTileHtml.src' }
+    : { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.' + characterId + '.tradeoffIcon' };
+  if (detail.tradeoff.visual.source?.file !== expectedTradeoffVisualSource.file
+    || detail.tradeoff.visual.source?.symbol !== expectedTradeoffVisualSource.symbol) {
+    fail(manifest.variant + ':' + entry.id + ': tradeoff visual must cite the exact declaration that supplied its icon.');
+  }
+  const recommended = { 'field-engineer': 'bolt', 'rack-hauler': 'blades', overclocker: 'pulse' }[characterId];
   const recommendation = detail.recommendation;
-  if (recommendation?.weaponId !== 'bolt' || recommendation?.weaponName?.copyId !== 'weapons.weapon.bolt.name' || recommendation?.labelOnly !== true || recommendation?.altersDraftPool !== false || !hasSources(recommendation.sources)) fail(`${entry.id}: recommended weapon must be active Bolt Cannon with label-only semantics.`);
+  const recommendationSources = [
+    { file: 'src/config.ts', symbol: 'WEAPON_INFO.' + recommended + '.title' },
+    { file: 'src/characters.ts', symbol: 'CHARACTER_REGISTRY.' + characterId + '.recommendedWeapon' },
+    { file: 'src/characters.ts', symbol: 'labelWeaponOptions' },
+  ];
+  if (recommendation?.weaponId !== recommended || recommendation.weaponName?.copyId !== 'weapons.weapon.' + recommended + '.name'
+    || recommendation.labelOnly !== true || recommendation.altersDraftPool !== false
+    || !hasExactSources(recommendation.sources, recommendationSources)) {
+    fail(manifest.variant + ':' + entry.id + ': recommendation identity or label-only contract drifted.');
+  }
   validateSourcedCopy(manifest.variant, entry, 'recommendation.guidance', recommendation.guidance, manifest, spanish);
-  const recommendationText = manifest.copy.en[recommendation.guidance.copy.copyId];
-  if (!recommendationText.includes('label-only') || !recommendationText.includes('not a full loadout') || !recommendationText.includes('does not add, remove, reorder, or reweight')) fail(`${entry.id}: recommendation scope must explicitly exclude draft-pool and full-loadout semantics.`);
-  validateCharacterVisual(manifest.variant, entry, 'recommendation.visual', recommendation.visual, { file: 'assets/2d/icon-weapon-bolt.png', relationship: 'recommendedWeapon', source: { file: 'src/hud.ts', symbol: 'WEAPON_ICON_IMAGES.bolt' } }, inventory);
-}
+  if (!hasExactSources(recommendation.guidance.sources, recommendationSources)) {
+    fail(manifest.variant + ':' + entry.id + ': recommendation guidance must cite exactly the weapon title, registry recommendation, and labelWeaponOptions semantics.');
+  }
+  const recommendedWeaponNameId = 'weapons.weapon.' + recommended + '.name';
+  const expectedEnglishGuidance = `${manifest.copy.en[recommendedWeaponNameId]} is source-declared guidance and does not alter the draft pool.`;
+  const expectedSpanishGuidance = {
+    bolt: 'El Cañón de pernos es una recomendación declarada por la fuente y no altera el conjunto de selección.',
+    blades: 'Las Cuchillas orbitales son una recomendación declarada por la fuente y no alteran el conjunto de selección.',
+    pulse: 'Pulso de voltaje es una recomendación declarada por la fuente y no altera el conjunto de selección.',
+  }[recommended];
+  if (manifest.copy.en[recommendation.guidance.copy.copyId] !== expectedEnglishGuidance
+    || spanish.copy[recommendation.guidance.copy.copyId] !== expectedSpanishGuidance) {
+    fail(manifest.variant + ':' + entry.id + ': localized recommendation must faithfully preserve only the source-declared, label-only claim.');
+  }
+  if (!recommendation.visual?.assetRef || recommendation.visual.relationship !== 'recommendedWeapon'
+    || !inventory.get(recommendation.visual.assetRef)?.usedBy.includes(entry.id)) {
+    fail(manifest.variant + ':' + entry.id + ': recommendation visual binding drifted.');
+  }
 
+  for (const copyId of collectCopyIds(entry)) {
+    const english = manifest.copy.en[copyId];
+    const translated = spanish.copy[copyId];
+    if (JSON.stringify(numericTokens(english)) !== JSON.stringify(numericTokens(translated))) {
+      fail(manifest.variant + ':' + entry.id + ':' + copyId + ': English/Spanish numeric semantics drifted.');
+    }
+  }
+  if (characterId === 'field-engineer') {
+    if (manifest.copy.en[signature.description.copy.copyId] !== 'Installing or upgrading a Core restores 1% of maximum HP, except Hull Plates.'
+      || !manifest.copy.en[signature.badge.copyId].startsWith('1%')) {
+      fail(manifest.variant + ':' + entry.id + ': Field Repair must remain 1% per applicable Core upgrade.');
+    }
+  }
+}
 function validateCombatFacts(entry) {
   if (entry.category === 'enemies') {
     const contact = assertFact(entry, 'rawContactDamage', { file: 'src/config.ts', symbol: 'PLAYER.contactDamage' });
@@ -447,6 +787,38 @@ function validateCombatFacts(entry) {
     if (entry.id === 'boss.tesla-titan') {
       assertFact(entry, 'rawBurstProjectileDamage', { file: 'src/config.ts', symbol: 'BOSS.tesla.projectileDamage' });
     }
+  }
+}
+
+function validateAchievement(entry, manifest, inventory) {
+  if (entry.category !== 'achievements') return;
+  if (manifest.variant !== 'full-game') fail(`${manifest.variant}:${entry.id}: achievements are unavailable in the Demo snapshot.`);
+  const registryId = `ach_${entry.id.replace(/^achievement\./, '').replaceAll('-', '_')}`;
+  if (entry.source?.file !== 'src/achievements.ts' || entry.source.symbol !== `ACHIEVEMENT_REGISTRY.${registryId}`) fail(`${entry.id}: registry identity mapping drifted.`);
+  if (entry.facts.map((fact) => fact.key).join('|') !== 'steamApiName|hidden|iconStates') fail(`${entry.id}: achievement facts must be exactly steamApiName, hidden, and iconStates.`);
+  const api = assertFact(entry, 'steamApiName', { file: 'src/achievements.ts', symbol: `ACHIEVEMENT_REGISTRY.${registryId}.steamApiName` });
+  const hidden = assertFact(entry, 'hidden', { file: 'src/achievements.ts', symbol: `ACHIEVEMENT_REGISTRY.${registryId}.hidden` });
+  const states = assertFact(entry, 'iconStates', { file: 'src/achievements.ts', symbol: `ACHIEVEMENT_REGISTRY.${registryId}.iconRefs` });
+  if (api.value !== registryId.toUpperCase() || typeof hidden.value !== 'boolean'
+    || !states.value || Object.keys(states.value).join('|') !== 'achieved|locked') fail(`${entry.id}: achievement API, hidden, or state schema drifted.`);
+  const expectedRefs = ['achieved', 'locked'].map((state) => `assets/${manifest.variant}/${states.value[state]}`);
+  if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail(`${entry.id}: achieved/locked icon order or file mapping drifted.`);
+  if (entry.visual?.assetRoles?.join('|') !== 'achieved|locked') fail(`${entry.id}: achieved/locked icon role mapping drifted.`);
+  const expectedThumbnail = `assets/${manifest.variant}/thumbnails/achievements/${entry.id.replace(/^achievement\./, '')}.webp`;
+  if (entry.visual?.thumbnailRef !== expectedThumbnail) fail(`${entry.id}: deterministic achieved-state thumbnail mapping drifted.`);
+  for (const [index, state] of ['achieved', 'locked'].entries()) {
+    const asset = inventory.get(expectedRefs[index]);
+    if (!asset || asset.sourceRef !== states.value[state] || !asset.usedBy.includes(entry.id)
+      || asset.source?.file !== 'src/achievements.ts'
+      || asset.source.symbol !== `ACHIEVEMENT_REGISTRY.${registryId}.iconRefs.${state}`) fail(`${entry.id}: ${state} icon provenance or reverse binding drifted.`);
+  }
+  const thumbnail = inventory.get(expectedThumbnail);
+  const expectedDerivative = { sourceOutputRef: expectedRefs[0], width: 320, height: 320, format: 'webp', quality: 82, effort: 6 };
+  if (!thumbnail || thumbnail.sourceRef !== states.value.achieved || !thumbnail.usedBy.includes(entry.id)
+    || thumbnail.source?.file !== 'src/achievements.ts'
+    || thumbnail.source.symbol !== `ACHIEVEMENT_REGISTRY.${registryId}.iconRefs.achieved`
+    || JSON.stringify(thumbnail.derivative) !== JSON.stringify(expectedDerivative)) {
+    fail(`${entry.id}: thumbnail must be a deterministic 320px WebP derived from its immutable achieved-state art.`);
   }
 }
 
@@ -505,7 +877,7 @@ function validateModTierData(variant, manifest) {
 }
 
 function entryAssetRefs(entry) {
-  const refs = [...(entry.visual?.assetRefs ?? [])];
+  const refs = [...(entry.visual?.assetRefs ?? []), ...(entry.visual?.thumbnailRef ? [entry.visual.thumbnailRef] : [])];
   if (entry.character) {
     refs.push(...entry.character.stats.map((row) => row.visual?.assetRef).filter(Boolean));
     for (const visual of [entry.character.signature?.visual, entry.character.tradeoff?.visual, entry.character.recommendation?.visual]) {
@@ -532,6 +904,7 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
     if (!expectedViews) fail(`${variant}:${entry.id}: unexpected active enemy identity.`);
     const expectedRefs = expectedViews.map(([file]) => `assets/${variant}/assets/2d/${file}`);
     if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail(`${variant}:${entry.id}: every active enemy requires exact canonical front/side/back views.`);
+    if (entry.visual?.assetRoles?.join('|') !== 'front|side|back') fail(`${variant}:${entry.id}: canonical front/side/back visual roles drifted.`);
     expectedRefs.forEach((ref, index) => {
       const asset = inventory.get(ref);
       if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}` || asset.sha256 !== expectedViews[index][1]) fail(`${variant}:${entry.id}: canonical view lacks immutable Git provenance or exact hash: ${ref}.`);
@@ -541,6 +914,7 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
     const expected = ['front-v2', 'side-v2', 'back-v2'].map((view) => `assets/${variant}/assets/2d/ref-drone-${view}.png`);
     const expectedHashes = ['81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402', '0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa', '9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c'];
     if (entry.visual?.assetRefs?.join('|') !== expected.join('|')) fail(`${variant}:${entry.id}: Drone must use its exact canonical v2 front/side/back views.`);
+    if (entry.visual?.assetRoles?.join('|') !== 'front|side|back') fail(`${variant}:${entry.id}: Drone visual roles must remain front/side/back.`);
     for (const [index, ref] of expected.entries()) {
       const asset = inventory.get(ref);
       if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}` || asset.sha256 !== expectedHashes[index]) fail(`${variant}:${entry.id}: Drone v2 asset must come from the immutable Git snapshot with its exact hash: ${ref}.`);
@@ -552,7 +926,7 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
   const derived = {
     'enemy.furnace-mite': { slot: 0, baseId: 'enemy.voltling', name: 'Furnace Mite', gameplayIdentity: 'Voltling', modelKey: 'furnace-mite', views: ['front-v1', 'side-v1', 'back-v1', 'top-v1'] },
     'enemy.axle-runner': { slot: 1, baseId: 'enemy.sparkrunner', name: 'Axle Runner', gameplayIdentity: 'Sparkrunner', modelKey: 'axle-runner', views: ['front-v1', 'side-v1', 'back-v1'] },
-    'enemy.slagcaster': { slot: 4, baseId: 'enemy.gunner', name: 'Slagcaster', gameplayIdentity: 'Gunner', modelKey: 'slagcaster', views: ['deployed-front-v1', 'deployed-side-v1', 'deployed-back-v1', 'closed-front-v1', 'closed-side-v1', 'closed-back-v1'], provisional: true },
+    'enemy.slagcaster': { slot: 4, baseId: 'enemy.gunner', name: 'Slagcaster', gameplayIdentity: 'Gunner', modelKey: 'slagcaster', views: ['deployed-front-v3', 'deployed-side-v3', 'deployed-back-v3', 'closed-front-v1', 'closed-side-v1', 'closed-back-v1'], provisional: undefined },
   }[entry.id];
   if (derived) {
     const relationship = { file: 'src/config.ts', symbol: `ENEMY_TYPES[${derived.slot}].mapModelKeys.megafactory` };
@@ -579,6 +953,8 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
       return `assets/full-game/assets/2d/ref-${derived.modelKey}-${view}.png`;
     });
     if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail(`${variant}:${entry.id}: exact versioned runtime asset order drifted.`);
+    const expectedRoles = entry.id === 'enemy.slagcaster' ? ['deployed-front', 'deployed-side', 'deployed-back', 'closed-front', 'closed-side', 'closed-back'] : derived.views.map((view) => view.startsWith('front') ? 'front' : view.startsWith('side') ? 'side' : view.startsWith('back') ? 'back' : 'top');
+    if (entry.visual?.assetRoles?.join('|') !== expectedRoles.join('|')) fail(`${variant}:${entry.id}: canonical gallery visual roles drifted.`);
     for (const ref of expectedRefs) {
       const asset = inventory.get(ref);
       if (!asset || asset.sourceOrigin !== `git:${manifest.sourceRef}:public/${asset.sourceRef}`) fail(`${variant}:${entry.id}: asset must come from the immutable Git snapshot: ${ref}.`);
@@ -588,11 +964,17 @@ function validateFullGameEnemySnapshot(variant, entry, manifest, spanish, invent
       for (const [key, value] of Object.entries(expectedBehavior)) {
         if (assertFact(entry, `slagcaster.${key}`, { file: 'src/config.ts', symbol: `SLAGCASTER.${key}` }).value !== value) fail(`${variant}:${entry.id}: SLAGCASTER.${key} drifted.`);
       }
-      for (const key of ['projectile', 'transform']) assertFact(entry, `slagcaster.${key}`, { file: 'src/config.ts', symbol: `SLAGCASTER.${key}` });
+      assertFact(entry, 'slagcaster.projectile', { file: 'src/config.ts', symbol: 'SLAGCASTER.projectile' });
     }
     const allowedFacts = new Set(['gameplayIdentity', 'mapName', 'modelKey', ...statKeys, ...combatKeys]);
-    if (entry.id === 'enemy.slagcaster') for (const key of ['preferredDist', 'deployDurationS', 'retractDurationS', 'fullyDeployedProgress', 'firstShotDelayS', 'rollingRadius', 'projectile', 'transform']) allowedFacts.add(`slagcaster.${key}`);
+    if (entry.id === 'enemy.slagcaster') for (const key of ['preferredDist', 'deployDurationS', 'retractDurationS', 'fullyDeployedProgress', 'firstShotDelayS', 'rollingRadius', 'projectile']) allowedFacts.add(`slagcaster.${key}`);
     if (entry.facts.some((fact) => !allowedFacts.has(fact.key)) || entry.facts.length !== allowedFacts.size) fail(`${variant}:${entry.id}: derived identity contains invented or duplicate gameplay facts.`);
+  }
+  const untimedBossIndexes = { 'boss.crusher-king': 6, 'boss.tesla-titan': 7, 'boss.hazard-marshal': 8 };
+  const bossIndex = untimedBossIndexes[entry.id];
+  if (bossIndex !== undefined) {
+    const unlock = assertFact(entry, 'unlockAtS', { file: 'src/config.ts', symbol: `ENEMY_TYPES[${bossIndex}].unlockAtS` });
+    if (unlock.value !== 'not-time-gated') fail(`${variant}:${entry.id}: Infinity unlockAtS must project exactly as 'not-time-gated'.`);
   }
   if (entry.id === 'boss.hazard-marshal') {
     const exact = { hp: 100000, speed: 4.8, contactRadius: 2.2 };
@@ -631,11 +1013,12 @@ function validateDemoScrapyard(manifest, inventory) {
   for (const [key, [value, file, symbol]] of Object.entries(expectedFacts)) if (assertFact(entry, key, { file, symbol }).value !== value) fail(`steam-demo:map.scrapyard:${key}: canonical runtime map fact drifted.`);
   const expectedRefs = ['assets/steam-demo/assets/2d/ground-factory-floor.png', 'assets/steam-demo/assets/2d/prop-arena-wall-front-v1.png'];
   if (entry.visual?.assetRefs?.join('|') !== expectedRefs.join('|')) fail('steam-demo:map.scrapyard: ground and arena wall assets must remain in canonical order.');
+  if (entry.visual?.assetRoles?.join('|') !== 'ground-texture|arena-wall') fail('steam-demo:map.scrapyard: ground texture and arena wall require distinct canonical visual roles.');
   const wall = inventory.get(expectedRefs[1]);
   if (!wall || wall.sourceOrigin !== `git:${manifest.sourceRef}:public/assets/2d/prop-arena-wall-front-v1.png` || wall.sha256 !== 'd6a25f2f254e9a06bb7e4d539b2dd1c02bc1294e8373766dbcaf1c186a60ac21') fail('steam-demo:map.scrapyard: arena wall must come from the immutable target with its exact hash.');
 }
 
-function validateVariant(variant) {
+async function validateVariant(variant) {
   const manifest = readJson(join(root, 'public', 'content', `${variant}.json`));
   const spanish = readJson(join(root, 'public', 'content', `${variant}.es.json`));
   for (const [copyId, value] of Object.entries(spanish.copy ?? {})) {
@@ -648,11 +1031,12 @@ function validateVariant(variant) {
     fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
   }
   const expectedIdentity = variant === 'full-game'
-    ? { sourceRef: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', gameVersion: '0.25.0' }
-    : { sourceRef: '640790ea83e4c290ba4da1fb754074b672806be6', gameVersion: '0.13.41-demo' };
+    ? { sourceRef: '24a440a7d07552aab77ef0e2f51420c7bf85698a', gameVersion: '0.30.14', entries: 113, assets: 147 }
+    : { sourceRef: '3ae4a464a731dfac118b7757a27c081c1a372045', gameVersion: '0.13.47-demo', entries: 84, assets: 74 };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
   }
+  if (manifest.entries.length !== expectedIdentity.entries || manifest.assetInventory.length !== expectedIdentity.assets) fail(`${variant}: exact entry or asset count drifted.`);
   if (variant === 'full-game') {
     const serialized = JSON.stringify(manifest);
     if (/(?:arc[- ]courier|forge[- ]dart)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);
@@ -660,28 +1044,52 @@ function validateVariant(variant) {
     const enemyIds = manifest.entries.filter((entry) => entry.category === 'enemies').map((entry) => entry.id);
     const expectedEnemyIds = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
     if (enemyIds.join('|') !== expectedEnemyIds.join('|')) fail(`${variant}: publish the nine audited independent enemy identities in canonical unlock/map-slot order.`);
+    const rackHauler = manifest.entries.find((entry) => entry.id === 'character.rack-hauler');
+    const rackHaulerRefs = ['front', 'side', 'back', 'top'].map((view) => `assets/full-game/assets/2d/ref-rack-hauler-${view}-v4-seafoam.png`);
+    if (rackHauler?.visual?.assetRefs?.join('|') !== rackHaulerRefs.join('|')
+      || /ref-rack-hauler-(?:front|side|back|top)-v3-seafoam\.png/.test(serialized)) {
+      fail(`${variant}: Rack Hauler must publish only the four canonical v4 framed views in front/side/back/top order.`);
+    }
+    for (const ref of rackHaulerRefs) {
+      const bounds = rgbaPngAlphaBounds(join(root, 'public', ref));
+      if (bounds.margins.join('|') !== '24|24|24|24') fail(`${variant}: ${ref} must retain exactly 24 transparent pixels on every edge.`);
+    }
   }
   if (spanish.schemaVersion !== 1 || spanish.variant !== variant || spanish.locale !== 'es') fail(`${variant}: invalid Spanish catalog identity.`);
+  validateSpanishCanonicalEntities(variant, spanish);
   validateModTierData(variant, manifest);
   const seenEntries = new Set();
   const seenCopyIds = new Set();
   const seenCategories = new Set();
   const inventory = new Map();
   for (const asset of manifest.assetInventory ?? []) {
-    if (!asset.sourceRef?.startsWith('assets/2d/') || !asset.outputRef?.startsWith(`assets/${variant}/assets/2d/`) || !/^[0-9a-f]{64}$/.test(asset.sha256 ?? '')) fail(`${variant}: invalid, untracked, or cross-variant asset inventory record.`);
+    if (!/^(?:assets\/2d\/|art\/concept\/achievements\/)/.test(asset.sourceRef ?? '') || !asset.outputRef?.startsWith(`assets/${variant}/`) || !/^[0-9a-f]{64}$/.test(asset.sha256 ?? '')) fail(`${variant}: invalid, untracked, or cross-variant asset inventory record.`);
     if (!asset.source?.file || !asset.source?.symbol || !Array.isArray(asset.usedBy) || asset.usedBy.length === 0 || new Set(asset.usedBy).size !== asset.usedBy.length) {
       fail(`${variant}: asset inventory needs explicit source provenance and non-duplicated entry usage.`);
     }
     if (inventory.has(asset.outputRef)) fail(`${variant}: duplicate generated asset inventory path ${asset.outputRef}.`);
-    const immutableOrigin = `git:${manifest.sourceRef}:public/${asset.sourceRef}`;
+    const immutableOrigin = `git:${manifest.sourceRef}:${asset.sourceRef.startsWith('art/') ? asset.sourceRef : `public/${asset.sourceRef}`}`;
     const declaredLegacyOrigin = `game-worktree:public/${asset.sourceRef}`;
-    if (asset.sourceOrigin !== immutableOrigin && asset.sourceOrigin !== declaredLegacyOrigin) {
+    const derivativeSource = asset.derivative
+      ? manifest.assetInventory.find((item) => item.outputRef === asset.derivative.sourceOutputRef && !item.derivative)
+      : null;
+    const derivativeOrigin = asset.derivative && derivativeSource
+      ? `derived:sharp:${sharp.versions.sharp}:${asset.derivative.width}x${asset.derivative.height}:${derivativeSource.sourceOrigin}`
+      : null;
+    if (asset.sourceOrigin !== immutableOrigin && asset.sourceOrigin !== declaredLegacyOrigin && asset.sourceOrigin !== derivativeOrigin) {
       fail(`${variant}: asset source origin is not the selected immutable ref or its exact ref-declared legacy path: ${asset.outputRef}.`);
     }
+    if (asset.sourceOrigin === declaredLegacyOrigin) committedLegacyAsset(variant, asset);
     inventory.set(asset.outputRef, asset);
     const file = join(root, 'public', asset.outputRef);
     if (!existsSync(file) || !statSync(file).isFile()) fail(`${variant}: copied asset missing from generated output: ${asset.outputRef}.`);
     if (createHash('sha256').update(readFileSync(file)).digest('hex') !== asset.sha256) fail(`${variant}: asset fingerprint does not match the generated snapshot: ${asset.outputRef}.`);
+    if (asset.derivative) {
+      const metadata = await sharp(file).metadata();
+      if (metadata.format !== asset.derivative.format || metadata.width !== asset.derivative.width || metadata.height !== asset.derivative.height) {
+        fail(`${variant}: generated thumbnail dimensions or format drifted: ${asset.outputRef}.`);
+      }
+    }
   }
   for (const entry of manifest.entries ?? []) {
     if (!entry.id || seenEntries.has(entry.id)) fail(`${variant}: duplicate or missing stable entry ID.`);
@@ -689,6 +1097,7 @@ function validateVariant(variant) {
     if (entry.availability !== 'active' || !categories.has(entry.category)) fail(`${variant}:${entry.id}: inactive or unsupported category reached the public snapshot.`);
     seenCategories.add(entry.category);
     if (!Array.isArray(entry.facts) || entry.facts.length === 0 || entry.facts.some((fact) => !fact.key || !fact.source?.file || !fact.source?.symbol)) fail(`${variant}:${entry.id}: every displayed fact must have source provenance.`);
+    for (const fact of entry.facts) assertPublicFactValue(fact.value, `${variant}:${entry.id}:${fact.key}`);
     if (!entry.copy?.nameId || !manifest.copy?.en?.[entry.copy.nameId] || !spanish.copy?.[entry.copy.nameId]) fail(`${variant}:${entry.id}: unresolved bilingual name copy.`);
     for (const copyId of [entry.copy.nameId, entry.copy.descriptionId].filter(Boolean)) {
       if (seenCopyIds.has(copyId)) fail(`${variant}: duplicate public copy ID ${copyId}.`);
@@ -699,10 +1108,19 @@ function validateVariant(variant) {
       if (typeof manifest.copy?.en?.[copyId] !== 'string' || typeof spanish.copy?.[copyId] !== 'string' || spanish.copy[copyId].trim() === '') {
         fail(`${variant}:${entry.id}: recursively discovered copy ID '${copyId}' is unresolved in English or Spanish.`);
       }
+      if (JSON.stringify(numericTokens(manifest.copy.en[copyId])) !== JSON.stringify(numericTokens(spanish.copy[copyId]))) {
+        fail(`${variant}:${entry.id}:${copyId}: English/Spanish numeric semantics drifted.`);
+      }
     }
     const refs = entry.visual?.assetRefs ?? [];
     if (entry.visual?.treatment === 'industrial-voxel-ui' && refs.length !== 0) fail(`${variant}:${entry.id}: industrial treatment cannot use visual assets.`);
     if (entry.visual?.treatment === 'approved-asset' && refs.length === 0) fail(`${variant}:${entry.id}: approved-asset treatment needs a synchronized source asset.`);
+    if (refs.length > 1) {
+      const allowedRoles = new Set(['portrait', 'front', 'side', 'back', 'top', 'technical-side', 'deployed-front', 'deployed-side', 'deployed-back', 'closed-front', 'closed-side', 'closed-back', 'ground-texture', 'arena-wall', 'achieved', 'locked']);
+      if (!Array.isArray(entry.visual.assetRoles) || entry.visual.assetRoles.length !== refs.length || entry.visual.assetRoles.some((role) => !allowedRoles.has(role))) {
+        fail(`${variant}:${entry.id}: every gallery asset requires one recognized source-backed visual role.`);
+      }
+    } else if (entry.visual?.assetRoles !== undefined) fail(`${variant}:${entry.id}: assetRoles are reserved for multiasset galleries.`);
     if (variant === 'full-game' && entry.id === 'map.megafactory') {
       const expectedRef = 'assets/full-game/assets/2d/ground-megafactory-floor-v14.png';
       if (entry.visual?.treatment !== 'approved-asset' || refs.length !== 1 || refs[0] !== expectedRef) {
@@ -716,6 +1134,7 @@ function validateVariant(variant) {
       validateAssetSource(variant, entry, asset);
     }
     validateCharacterFacts(entry, manifest, spanish, inventory);
+    validateAchievement(entry, manifest, inventory);
     validateEnemyVisualVariants(variant, entry, manifest, inventory);
     validateFullGameEnemySnapshot(variant, entry, manifest, spanish, inventory);
     validateCombatFacts(entry);
@@ -731,21 +1150,56 @@ function validateVariant(variant) {
   }
   validateDemoContracts(manifest, spanish);
   validateDemoScrapyard(manifest, inventory);
-  for (const category of categories) if (!seenCategories.has(category)) fail(`${variant}: no active ${category} entries were projected.`);
+  for (const category of categories) if (!(variant === 'steam-demo' && category === 'achievements') && !seenCategories.has(category)) fail(`${variant}: no active ${category} entries were projected.`);
   const actualCoreIds = (manifest.entries ?? []).filter((entry) => entry.category === 'cores').map((entry) => entry.id.replace(/^core\./, '')).sort();
   if (actualCoreIds.length !== 20 || actualCoreIds.join('|') !== [...coreIds].sort().join('|')) {
     fail(`${variant}: active Core set must be exactly the 20 ids in PROFILE.unlockedCores ∪ CORE_QUEUE.`);
   }
   const actualCharacterIds = (manifest.entries ?? []).filter((entry) => entry.category === 'characters').map((entry) => entry.id.replace(/^character\./, ''));
-  if (actualCharacterIds.join('|') !== 'field-engineer') fail(`${variant}: active Character set must be exactly field-engineer.`);
+  const expectedCharacterIds = variant === 'full-game' ? 'field-engineer|rack-hauler|overclocker' : 'field-engineer';
+  if (actualCharacterIds.join('|') !== expectedCharacterIds) fail(`${variant}: active Character registry order drifted.`);
+  const expectedCategoryCounts = variant === 'full-game'
+    ? { achievements: 20, bosses: 3, characters: 3, contracts: 29, cores: 20, enemies: 9, maps: 2, mods: 17, weapons: 10 }
+    : { bosses: 2, characters: 1, contracts: 27, cores: 20, enemies: 6, maps: 1, mods: 17, weapons: 10, achievements: 0 };
+  for (const [category, count] of Object.entries(expectedCategoryCounts)) {
+    if ((manifest.entries ?? []).filter((entry) => entry.category === category).length !== count) fail(`${variant}: exact ${category} count drifted.`);
+  }
+  const expectedAchievementIds = ['cache-opened','field-engineer-clear','first-boss-down','first-contract','first-shift','five-mod-rig','foundry-bound','four-core-array','full-capacity','full-circuit','hazard-contained','overclocker-clear','overkill','purist','rack-hauler-clear','scrapyard-command','systems-online','untouchable','weapon-level-20','weapon-mastery'].map((id) => `achievement.${id}`);
+  const achievementIds = (manifest.entries ?? []).filter((entry) => entry.category === 'achievements').map((entry) => entry.id);
+  if (achievementIds.join('|') !== (variant === 'full-game' ? expectedAchievementIds.join('|') : '')) fail(`${variant}: exact achievement identities/order drifted.`);
+  if (variant === 'full-game') {
+    const contracts = (manifest.entries ?? []).filter((entry) => entry.category === 'contracts');
+    const contractCopyIds = contracts.flatMap((entry) => [entry.copy.nameId, entry.copy.descriptionId]);
+    if (contracts.length !== 29 || contractCopyIds.length !== 58 || new Set(contractCopyIds).size !== 58) {
+      fail('full-game: all 29 Contracts require unique title and description copy.');
+    }
+    const contractText = contractCopyIds.map((copyId) => spanish.copy[copyId]).join('\n');
+    if (/(?:Crusher King|Tesla Titan|Hazard Marshal|Scrapyard|Swarm Foundry)|\b(?:50|1|5|12),000\b/.test(contractText)) {
+      fail('full-game: Spanish Contract copy contains an English canonical name or non-Spanish thousands punctuation.');
+    }
+    const exactSpanishContracts = {
+      'contracts.contract.second-wind.description': 'Completa 1 partida despejando los 2 sectores actuales en orden: Mapa 1: Desguace y Mapa 2: Fundición del Enjambre; un despeje parcial o una derrota no cuentan.',
+      'contracts.contract.boss-hunter.description': 'Derrota a los 2 tipos de jefe distintos, Rey Aplastador y Titán Tesla, a lo largo de tu carrera.',
+      'contracts.contract.purist.description': 'Despeja los 2 sectores actuales en una sola partida —Mapa 1: Desguace y Mapa 2: Fundición del Enjambre— llevando exactamente 1 arma jugable con nivel positivo y 0 Mods permanentes instalados; los consumibles instantáneos no ocupan ranuras de Mod, y un despeje parcial o una derrota no cuentan.',
+      'contracts.contract.foreman.description': 'Derrota a los 3 tipos de jefe distintos, Rey Aplastador, Titán Tesla y Mariscal de riesgos, a lo largo de tu carrera.',
+      'contracts.contract.two-of-a-kind.name': 'Dos iguales',
+      'contracts.contract.arsenal-1.description': 'Inflige al menos 50.000 de daño acumulado con 1 arma.',
+      'contracts.contract.scrap-quota-2.description': 'Destruye 1.500 máquinas a lo largo de tu carrera.',
+      'contracts.contract.scrap-quota-3.description': 'Destruye 5.000 máquinas a lo largo de tu carrera.',
+      'contracts.contract.scrap-quota-4.description': 'Destruye 12.000 máquinas a lo largo de tu carrera.',
+    };
+    for (const [copyId, value] of Object.entries(exactSpanishContracts)) if (spanish.copy[copyId] !== value) fail(`full-game:${copyId}: reviewed neutral Spanish Contract translation drifted.`);
+  }
   return manifest;
 }
 
 try {
-  const manifests = variants.map(validateVariant);
+  const manifests = await Promise.all(variants.map(validateVariant));
+  validateDisplayedFactLocalization(manifests);
   if (manifests[0].sourceBuildVersion === manifests[1].sourceBuildVersion) fail('Variant source build versions must remain independent.');
   if (manifests[0].gameVersion === manifests[1].gameVersion) fail('Variant game versions must remain independently source-projected.');
-  console.log(`Validated ${manifests.map((manifest) => `${manifest.variant} (${manifest.entries.length} entries)`).join(' and ')}.`);
+  execFileSync(process.execPath, [join(root, 'tools', 'sync-content.mjs'), '--variant', 'all', '--check'], { cwd: root, stdio: 'inherit' });
+  console.log(`Validated ${manifests.map((manifest) => `${manifest.variant} (${manifest.entries.length} entries)`).join(' and ')} against exact source projections.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

@@ -31,6 +31,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | Bosses | Catalogue, visual cards, comparison table, and one detail page per active boss. |
 | Maps | Catalogue, visual cards, comparison table, and one detail page per active map. |
 | Contracts | Catalogue, visual cards, comparison table, and one detail page per active contract. |
+| Achievements | Full Game catalogue of all 20 active achievements with achieved/locked art and deterministic lightweight catalogue thumbnails; the Demo route explicitly states that achievements are unavailable. |
 
 ### Excluded from v1
 
@@ -161,7 +162,8 @@ Create and validate one independent manifest per variant. A manifest must not re
       },
       "visual": {
         "treatment": "approved-asset | industrial-voxel-ui",
-        "assetRefs": ["selected-variant source-approved asset reference when treatment is approved-asset"]
+        "assetRefs": ["selected-variant source-approved asset reference when treatment is approved-asset"],
+        "assetRoles": ["ordered source-backed role for each asset when the entry has a gallery"]
       },
       "facts": "declarative, source-projected category facts only"
     }
@@ -180,13 +182,16 @@ For each selected variant, the manual sync must treat the source-approved asset 
 
 - Copy/synchronize every source-approved icon, portrait, and map-art asset actually referenced by active content.
 - Keep copied assets variant-isolated. A selected variant may not resolve, copy, substitute, or borrow an asset from the other variant.
-- An active entry with one or more source-approved visual references must use `visual.treatment: "approved-asset"`; every referenced asset must resolve and copy successfully.
+- An active entry with one or more source-approved visual references must use `visual.treatment: "approved-asset"`; every referenced asset must resolve and copy successfully. A multiasset gallery must inventory one ordered, localized, source-backed `assetRoles` token per reference; numbered fallback views are forbidden.
 - An active entry with no source-approved visual asset may use `visual.treatment: "industrial-voxel-ui"` only. This is the sole permitted no-art presentation and must not create substitute visual art.
 - On any expected asset failure, stop the sync before writing a publishable snapshot. The diagnostic must identify the selected variant, stable entry ID, asset reference/path, and the corrective action needed (for example, approve the selected-variant asset, fix its source reference/path, or remove a stale reference from canonical active content).
 
 ### 6.4 Validation requirements
 
 The manual sync validation must fail when any of the following occurs:
+
+- A public fact contains an unexpected `null`, or any public manifest value contains `NaN`, `Infinity`, or `-Infinity` before serialization. Source `unlockAtS: Infinity` is the sole semantic projection exception and must become the explicit `not-time-gated` token.
+- The 90-key numeric display map differs from `content/numeric-format-contract.json` in key inventory, style, scale, sign, localized unit, or suffix semantics.
 
 - [ ] A required active entry lacks its stable ID, category, active availability, English name copy ID, or source build version.
 - [ ] A category-specific required projection is absent.
@@ -218,17 +223,19 @@ Every active entry, regardless of category, requires the common manifest fields 
 
 Character entries use optional typed `CharacterDetails`; they do not expose the registry's dense `stats` and `unlock` objects as generic facts. The comparison row order is source-derived from the canonical `PlayerStats`/`defaultStats()` key order, with physical Max HP before it and physical move speed after it. Every row carries a stable localized label, raw character value, source baseline, arithmetic delta, explicit display semantic/unit, and separate value/baseline provenance arrays. Rating values remain ratings: in particular, Armor `0.05` is not presented as 5% damage reduction, and physical movement speed `11` is distinct from the `stats.moveSpeed` multiplier `1`.
 
-The Character catalogue provides purpose-built cards and a future-safe comparison table. Detail pages progressively disclose overview, all comparison rows, signature trigger/effect/conditions/runtime edges, tradeoff and recommendation scope, availability, model identity, and per-claim provenance. Search indexes localized Character labels and copy plus formatted comparison values; it never serializes arbitrary nested JSON.
+The Character catalogue provides purpose-built cards and a future-safe comparison table. Detail pages progressively disclose overview, all comparison rows, the exact source-declared signature name/description/badge, tradeoff and recommendation scope, availability, model identity, and per-claim provenance. They do not split one registry description into invented trigger/effect fields, relabel a badge as a formula, or add generic conditions and runtime edges that are absent from the registry. Search indexes localized Character labels and copy plus formatted comparison values; it never serializes arbitrary nested JSON.
 
 Availability always separates three facts: inclusion in the active Character registry, the registry's `unlock.kind`, and membership in the starting profile's `unlockedCharacters`. A recommended weapon is label-only guidance, not a full loadout or draft-pool mutation.
 
 #### Field Repair runtime truth
 
-Field Repair is projected only from recognized static AST and call-site shapes. A gameplay Core draft card must first apply, then increase its own `coreLevels[card.id]`; only then is repair calculated as `min(maxHp, hp + maxHp * 0.06)` using post-upgrade Max HP. This includes first installs, repeats, Chaos, and recording-forced Core selections that use `applyUpgrade`. Weapons, branches, Mods, fallback selections, and non-incrementing Cores do not qualify. There is no rounding, minimum heal, or overheal, and full HP produces zero net healing. Replay, Boss Lab, and rebuild paths do not call repair; later HP top-ups remain separate behavior.
+Field Repair is projected only from recognized static AST and call-site shapes. A gameplay Core draft card must first apply, then increase its own `coreLevels[card.id]`; only then is repair calculated as `min(maxHp, hp + maxHp * 0.01)` using post-upgrade Max HP. This includes first installs, repeats, Chaos, and recording-forced Core selections that use `applyUpgrade`. Weapons, branches, Mods, fallback selections, Hull Plates, and non-incrementing Cores do not qualify. There is no rounding, minimum heal, or overheal, and full HP produces zero net healing. Replay, Boss Lab, and rebuild paths do not call repair; later HP top-ups remain separate behavior.
 
 #### Canonical Character visual references
 
 Every Character comparison row carries a required same-variant nested visual reference with exact selected-source provenance. The 19 `PlayerStats` rows resolve directly through `STAT_ICON_IMAGES.<key>` (`exact-stat`); physical Max HP and physical move speed resolve only through literal `characterStatRows` `{ id, icon }` declarations (`exact-physical-stat`). XP Gain and Cursed Difficulty are distinct invariants: `icon-stat-xp-gain-v2.png` / `STAT_ICON_IMAGES.xpGain` may never be replaced by `icon-stat-cursed.png` / `STAT_ICON_IMAGES.cursedDifficulty`, or vice versa.
+
+Rack Hauler publishes only the registry-declared v4 seafoam front, side, back, and top PNGs. Each export preserves exactly 24 transparent pixels on all four edges; validation decodes the PNG alpha channel and fails on filename, order, format, or padding drift. The v3 public outputs are removed atomically with the variant asset tree.
 
 Field Repair, Damage tradeoff, and Bolt Cannon recommendation may carry optional module visuals only when the exact HUD Character roster declarations resolve. Bolt uses the `recommendedWeapon` relationship and `WEAPON_ICON_IMAGES.bolt`. Availability remains text-only. Shared binaries reuse one variant inventory output and one idempotent `usedBy` entry; the sync must fail rather than infer from Core titles, card IDs, filenames, labels, generic orbs, portraits, emoji, or another variant.
 
@@ -252,7 +259,7 @@ The sync must fail when the active union, recognized AST shapes, tier order, sou
 
 Ammo Feeder is `+1` projectile/countable unit. It is ordinary-draft legal only at Purple and Gold and only when the installed build includes Bolt Cannon, Orbiting Blades, Scrap Tire, or Scrap Turbine. Chaos Module uses its rolled rarity to uniformly select a marginally useful, build-benefiting stat card, applies that card's same-tier magnitude, and records a Chaos level rather than a level of the chosen stat. Its internal choice does not filter candidates by profile unlock state.
 
-The projection must distinguish additive rating, additive percentage points, multipliers, multiplicative compounding, and final chance. At minimum it must preserve: Crit Chance cap `1`; Armor reduction `a / (a + 1)` with rounded incoming damage of at least `1`; Evasion `e / (e + 100)`; Regeneration every `5s` with HP/min conversion; Lifesteal healing `1 HP` on a `1s` global cooldown with a `100%` cap; multiplicative Pickup Range compounding; Cursed `+v` difficulty and `+1.6v` XP gain; no direct heal from Max HP itself, followed by Field Engineer repair on successful Core installs/upgrades when applicable; and Luck as a rarity-weight shift rather than direct probability.
+The projection must distinguish additive rating, additive percentage points, multipliers, multiplicative compounding, and final chance. At minimum it must preserve: Crit Chance cap `1`; Armor reduction `a / (a + 1)` with rounded incoming damage of at least `1`; Evasion `e / (e + 100)`; Regeneration every `10s` with HP/min conversion; Lifesteal healing `1 HP` on a `1s` global cooldown with a `100%` cap; multiplicative Pickup Range compounding; Cursed `+v` difficulty and `+1.6v` XP gain; no direct heal from Max HP itself, followed by Field Engineer repair on successful Core installs/upgrades when applicable; and Luck as a rarity-weight shift rather than direct probability.
 
 ## 7. Localization model
 
@@ -346,3 +353,11 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Implement isolated variant loading, route context, bilingual catalogs, global search, catalogues, card/table views, and details.
 - [ ] Validate static output and both source snapshots.
 - [ ] Deploy to Cloudflare Pages only after validation and authorization.
+
+
+## Current publication snapshot (2026-08-27)
+
+- Steam Demo: `3ae4a464a731dfac118b7757a27c081c1a372045`, version `0.13.47-demo`, 84 active entries.
+- Full Game/Map: `24a440a7d07552aab77ef0e2f51420c7bf85698a`, version `0.30.14`, 113 active entries.
+- Full Game publishes Field Engineer, Rack Hauler, and Overclocker; 29 active Contracts; and 20 active Achievements.
+- The finale-only Voltling pool slot is a rendering implementation detail and is deduplicated into the canonical public Voltling identity. Slagcaster uses the approved v3 deployed turnaround, while Hazard Marshal remains one boss identity with source-backed progressive assembly facts.

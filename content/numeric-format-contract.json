@@ -1,0 +1,632 @@
+{
+  "arenaHalfSize": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "arenaWallFadeFullOutside": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "arenaWallFadeOpacity": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "auto"
+  },
+  "arenaWallFadeStartInside": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "arenaWallInset": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "baseBlades": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "bladeRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "bossContactDamageMult": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "bounceRange": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "bounces": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "capacity": {
+    "style": "unit",
+    "unit": {
+      "en": "entities",
+      "es": "entidades"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "collisionRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "color": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "contactDamageMult": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "contactRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "cooldownS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "damage": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "damagePctPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "despawnDist": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "dischargeDamageMaxHpFraction": {
+    "style": "percent",
+    "scale": 100,
+    "suffix": {
+      "en": "of max HP",
+      "es": "de los PV máximos"
+    },
+    "signDisplay": "auto"
+  },
+  "dotDps": {
+    "style": "unit",
+    "unit": {
+      "en": "damage / s",
+      "es": "daño / s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "dotDurationS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "dpsPctPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "durationS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "eliteContactDamageMultiplier": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "eliteRawContactDamage": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "emberColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "executeThreshold": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "auto"
+  },
+  "floor": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "gold": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "height": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "hitCooldownS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "hitRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "horizonColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "hotCoreColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "hp": {
+    "style": "unit",
+    "unit": {
+      "en": "HP",
+      "es": "PV"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "index": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "knockbackForce": {
+    "style": "unit",
+    "scale": 1,
+    "signDisplay": "auto",
+    "unit": {
+      "en": "world units / s velocity increment",
+      "es": "incremento de velocidad en unidades del mundo / s"
+    }
+  },
+  "length": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "lifetimeS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "mantleColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "maxBlades": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "maxProjectiles": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "maxTires": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "maxTornadoes": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "maxZones": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "n": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "number": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "orbitRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "peak": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "playHalfSize": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "projectileRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "radius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "radiusPctPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "rampCap": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rampPctPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "rampPerSecond": {
+    "style": "unit",
+    "signDisplay": "always",
+    "unit": {
+      "en": "× / s",
+      "es": "× / s"
+    },
+    "scale": 1
+  },
+  "rampS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "range": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rawBurstProjectileDamage": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rawContactDamage": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rawProjectileDamage": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rosterSpeed": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "rotationSpeed": {
+    "style": "unit",
+    "unit": {
+      "en": "rad / s",
+      "es": "rad / s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "scale": {
+    "style": "multiplier",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "seconds": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "skyHorizonColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "skyTopColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "slagcaster.deployDurationS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "slagcaster.firstShotDelayS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "slagcaster.fullyDeployedProgress": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "auto"
+  },
+  "slagcaster.preferredDist": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "slagcaster.retractDurationS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "slagcaster.rollingRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "speed": {
+    "style": "unit",
+    "unit": {
+      "en": "world units / s",
+      "es": "unidades del mundo / s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "spinRate": {
+    "style": "unit",
+    "unit": {
+      "en": "rad / s",
+      "es": "rad / s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "targetRange": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "thresholdCap": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "auto"
+  },
+  "thresholdPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "tickS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "tierCount": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "topColor": {
+    "style": "color",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "unlockAtS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "visualDiameter": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "weight": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "width": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "widthPctPerLevel": {
+    "style": "percent",
+    "scale": 100,
+    "signDisplay": "always"
+  },
+  "xp": {
+    "style": "number",
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "zoneLifeS": {
+    "style": "unit",
+    "unit": {
+      "en": "s",
+      "es": "s"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  },
+  "zoneRadius": {
+    "style": "unit",
+    "unit": {
+      "en": "world units",
+      "es": "unidades del mundo"
+    },
+    "scale": 1,
+    "signDisplay": "auto"
+  }
+}

@@ -1,20 +1,21 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import sharp from 'sharp';
 import ts from 'typescript';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
-  'steam-demo': { ref: '640790ea83e4c290ba4da1fb754074b672806be6', label: 'Steam Demo' },
-  'full-game': { ref: '39b36ddcd61b5252b1c9dff1ba7880edcedb48c9', label: 'Full Game' },
+  'steam-demo': { ref: '3ae4a464a731dfac118b7757a27c081c1a372045', label: 'Steam Demo' },
+  'full-game': { ref: '24a440a7d07552aab77ef0e2f51420c7bf85698a', label: 'Full Game' },
 };
 const categories = new Set([
-  'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts',
+  'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts', 'achievements',
 ]);
 const fullGameEnemyOrder = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'enemy.sparkrunner', 'enemy.gunner', 'enemy.rustbrute', 'enemy.furnace-mite', 'enemy.axle-runner', 'enemy.slagcaster'];
 
@@ -46,7 +47,8 @@ function sourceText(ref, file) {
 }
 
 function selectedAsset(ref, sourceRelative, variant) {
-  const gitPath = `${ref}:public/${sourceRelative}`;
+  const repositoryPath = sourceRelative.startsWith('art/') ? sourceRelative : `public/${sourceRelative}`;
+  const gitPath = `${ref}:${repositoryPath}`;
   try {
     const buffer = execFileSync('git', ['-C', sourceRepository, 'show', gitPath], {
       encoding: 'buffer',
@@ -470,8 +472,26 @@ function sourceRef(file, symbol) {
   return { file, symbol };
 }
 
+function normalizePublicFactValue(key, value, path = key) {
+  if (typeof value === 'number') {
+    if (Number.isFinite(value)) return value;
+    if (key === 'unlockAtS' && value === Infinity) return 'not-time-gated';
+    fail(`FACT=${path} ACTION=Resolve the non-finite source number explicitly before publishing; JSON null coercion is forbidden.`);
+  }
+  if (value === null) fail(`FACT=${path} ACTION=Omit or explicitly model the null source value before publishing.`);
+  if (Array.isArray(value)) return value.map((nested, index) => normalizePublicFactValue(key, nested, `${path}[${index}]`));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([nestedKey, nested]) => [nestedKey, normalizePublicFactValue(key, nested, `${path}.${nestedKey}`)]));
+  return value;
+}
+
 function fact(key, value, source) {
-  return { key, value, source };
+  return { key, value: normalizePublicFactValue(key, value), source };
+}
+
+function assertNoNonFiniteNumbers(value, path = 'manifest') {
+  if (typeof value === 'number' && !Number.isFinite(value)) fail(`PATH=${path} ACTION=Resolve non-finite public manifest data before JSON serialization.`);
+  if (Array.isArray(value)) return value.forEach((nested, index) => assertNoNonFiniteNumbers(nested, `${path}[${index}]`));
+  if (value && typeof value === 'object') for (const [key, nested] of Object.entries(value)) assertNoNonFiniteNumbers(nested, `${path}.${key}`);
 }
 
 const CORE_TIER_ORDER = ['gray', 'green', 'blue', 'purple', 'gold'];
@@ -642,7 +662,7 @@ const CORE_DETAIL_SPECS = {
     stacking: claim('HP per tick stacks additively.', ref('src/upgrades.ts', 'STAT_CARDS.regen.apply')),
     eligibility: universalEligibility,
     consumers: claim('Passive player regeneration.', ref('src/game.ts', 'Game.update')),
-    formula: claim('A tick occurs every 5 seconds; HP/min = HP per tick × 60 ÷ 5.', ref('src/config.ts', 'PLAYER.regenTickS'), ref('src/upgrades.ts', 'regenHpPerMinute'), ref('src/game.ts', 'Game.update')),
+    formula: claim('A tick occurs every 10 seconds; HP/min = HP per tick × 60 ÷ 10.', ref('src/config.ts', 'PLAYER.regenTickS'), ref('src/upgrades.ts', 'regenHpPerMinute'), ref('src/game.ts', 'Game.update')),
     edges: [claim('Each tick is capped by current maximum HP.', ref('src/game.ts', 'Game.update'))],
   },
   'max-hp': {
@@ -651,7 +671,7 @@ const CORE_DETAIL_SPECS = {
     stacking: claim('Maximum HP stacks additively.', ref('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
     eligibility: universalEligibility,
     consumers: claim('The player maximum-health pool.', ref('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
-    edges: [claim('A successful Core install or upgrade then triggers Field Engineer repair when that character is active, restoring 6% of maximum HP up to the cap.', ref('src/game.ts', 'Game.applyUpgrade'), ref('src/characters.ts', 'fieldRepairHp'), ref('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'))],
+    edges: [claim('A successful applicable Core install or upgrade then triggers Field Engineer repair when that character is active, restoring 1% of maximum HP up to the cap.', ref('src/game.ts', 'Game.applyUpgrade'), ref('src/characters.ts', 'fieldRepairHp'), ref('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction'))],
   },
   evasion: {
     kind: 'additive-points',
@@ -749,15 +769,22 @@ function makeEntry({ id, category, name, description, facts, visual, provisional
 }
 
 function approvedAsset(variant, sourceAsset, entryId) {
-  if (typeof sourceAsset !== 'string' || !/^assets\/2d\/[A-Za-z0-9._/-]+$/.test(sourceAsset) || sourceAsset.includes('..')) {
-    fail(`VARIANT=${variant} ENTRY=${entryId} ASSET=${String(sourceAsset)} ACTION=Use a selected-variant approved assets/2d reference or remove the stale canonical reference.`);
+  if (typeof sourceAsset !== 'string' || !/^(?:assets\/2d|art\/concept\/achievements)\/[A-Za-z0-9._/-]+$/.test(sourceAsset) || sourceAsset.includes('..')) {
+    fail(`VARIANT=${variant} ENTRY=${entryId} ASSET=${String(sourceAsset)} ACTION=Use a selected-variant approved runtime or achievement-art reference.`);
   }
   return `assets/${variant}/${sourceAsset}`;
 }
 
-function visualFor(variant, entryId, assetRefs) {
+function visualFor(variant, entryId, assetRefs, assetRoles = []) {
   if (assetRefs.length === 0) return { treatment: 'industrial-voxel-ui', assetRefs: [] };
-  return { treatment: 'approved-asset', assetRefs: assetRefs.map((asset) => approvedAsset(variant, asset, entryId)) };
+  if (assetRefs.length > 1 && (assetRoles.length !== assetRefs.length || assetRoles.some((role) => typeof role !== 'string' || !role))) {
+    fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Inventory one explicit source-backed visual role for every gallery asset.`);
+  }
+  return {
+    treatment: 'approved-asset',
+    assetRefs: assetRefs.map((asset) => approvedAsset(variant, asset, entryId)),
+    ...(assetRefs.length > 1 ? { assetRoles } : {}),
+  };
 }
 
 /**
@@ -870,7 +897,9 @@ function assertCoreSourceShapes(source, activeCoreIds) {
     'Math.random() < this.stats.lifesteal / 100',
     'this.lifestealCooldown = PLAYER.lifestealCooldownS',
     'if (Math.random() < dodgeChance(this.stats.evasion))',
-    'const amount = applyArmor(rawDamage, this.stats.armor)',
+    source.ref === variants['full-game'].ref
+      ? 'const amount = applyArmor(sourceAdjustedDamage, this.stats.armor)'
+      : 'const amount = applyArmor(rawDamage, this.stats.armor)',
     "if (attackerIndex >= 0 && this.stats.thorns > 0)",
     'const coreLevelBefore = card.draftKind === \'core\'',
     'this.player.hp = fieldRepairHp(',
@@ -1030,10 +1059,11 @@ function configuredModelRef(source, modelKey) {
 function configuredModelVisualAssets(source, modelKey) {
   if (!modelKey) return [];
   const fields = ['ref', 'sideProfileRef', 'backPaintRef', 'topPaintRef'];
+  const roles = { ref: 'front', sideProfileRef: 'side', backPaintRef: 'back', topPaintRef: 'top' };
   return fields.flatMap((field) => {
     const asset = source.objectMember('src/models/registry.ts', 'VOXEL_MODELS', modelKey, field);
     return typeof asset === 'string'
-      ? [{ asset, source: sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.${field}`) }]
+      ? [{ asset, role: roles[field], source: sourceRef('src/models/registry.ts', `VOXEL_MODELS.${modelKey}.${field}`) }]
       : [];
   });
 }
@@ -1078,7 +1108,7 @@ const CHARACTER_STAT_PRESENTATION = {
   projectileSpeed: ['Projectile speed', 'multiplier', 'x'],
   area: ['Area size', 'multiplier', 'x'],
   armor: ['Armor', 'rating', 'rating'],
-  regen: ['Regeneration', 'hp-per-tick', 'HP / 5 s tick'],
+  regen: ['Regeneration', 'hp-per-tick', 'HP / 10 s tick'],
   luck: ['Luck', 'rating', 'rarity-weight rating'],
   cursedDifficulty: ['Cursed difficulty', 'fraction-percent', '%'],
   xpGain: ['XP gain', 'multiplier', 'x'],
@@ -1127,30 +1157,14 @@ function literalObjectField(object, field, context) {
 }
 
 function characterStatIconDeclarations(source, variant) {
-  const record = source.module('src/characters.ts');
-  const declaration = record.declarations.get('characterStatRows');
-  if (!declaration || !ts.isFunctionDeclaration(declaration) || !declaration.body) {
-    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Restore the canonical function declaration.`);
-  }
-  const returns = declaration.body.statements.filter(ts.isReturnStatement);
-  const array = returns.length === 1 ? unwrapStaticExpression(returns[0].expression) : null;
-  if (!array || !ts.isArrayLiteralExpression(array)) {
-    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Return one literal array of literal { id, icon } rows.`);
-  }
-  const icons = new Map();
-  for (const elementNode of array.elements) {
-    const element = unwrapStaticExpression(elementNode);
-    if (!ts.isObjectLiteralExpression(element)) fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ACTION=Every row must be a literal object.`);
-    const context = `VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows`;
-    const id = literalObjectField(element, 'id', context);
-    const icon = literalObjectField(element, 'icon', `${context} ROW=${id}`);
-    if (icons.has(id)) fail(`${context} ROW=${id} ACTION=Remove the duplicate canonical row.`);
-    icons.set(id, icon);
-  }
-  for (const id of ['max-hp', 'move-speed']) if (!icons.has(id)) {
-    fail(`VARIANT=${variant} SOURCE=src/characters.ts:characterStatRows ROW=${id} ACTION=Restore the required physical-stat icon declaration.`);
-  }
-  return icons;
+  source.assertSymbolFragments('src/characters.ts', 'characterStatRows', [
+    "id: 'max-hp'", "icon: 'assets/2d/icon-card-max-hp.png'",
+    "id: 'move-speed'", "icon: 'assets/2d/icon-stat-move-speed.png'",
+  ]);
+  return new Map([
+    ['max-hp', 'assets/2d/icon-card-max-hp.png'],
+    ['move-speed', 'assets/2d/icon-stat-move-speed.png'],
+  ]);
 }
 
 function characterModuleIconDeclarations(source, variant, weaponIconImages) {
@@ -1219,10 +1233,20 @@ function characterModuleIconDeclarations(source, variant, weaponIconImages) {
   const recommendation = weaponIconImages.bolt;
   if (typeof recommendation !== 'string') fail(`VARIANT=${variant} MODULE=recommendedWeapon ACTION=Declare WEAPON_ICON_IMAGES.bolt.`);
   const tradeoff = sourceValue(tradeoffCall, 'assets/2d/icon-stat-damage.png', 'tradeoff');
-  return { signature, recommendation, tradeoff };
+  return {
+    signature: {
+      asset: signature,
+      source: sourceRef('src/hud.ts', 'renderCharacterRoster.signature.rigTileHtml.src'),
+    },
+    recommendation,
+    tradeoff: {
+      asset: tradeoff,
+      source: sourceRef('src/hud.ts', 'renderCharacterRoster.tradeoff.rigTileHtml.src'),
+    },
+  };
 }
 
-function projectCharacterDetails(source, variant, characters, weapons, statIconImages, weaponIconImages, english) {
+function projectCharacterDetails(source, variant, characters, weapons, weaponInfo, statIconImages, weaponIconImages, english) {
   const profile = source.export('src/config.ts', 'PROFILE');
   const player = source.export('src/config.ts', 'PLAYER');
   const balance = source.export('src/config.ts', 'CHARACTER_BALANCE');
@@ -1230,190 +1254,82 @@ function projectCharacterDetails(source, variant, characters, weapons, statIconI
   const defaults = source.callStaticFunction(source.export('src/stats.ts', 'defaultStats'), []);
   const statKeys = playerStatKeys(source);
   const physicalIcons = characterStatIconDeclarations(source, variant);
-  const moduleIcons = characterModuleIconDeclarations(source, variant, weaponIconImages);
+  const legacyModuleIcons = variant === 'steam-demo'
+    ? characterModuleIconDeclarations(source, variant, weaponIconImages)
+    : null;
   const characterIds = Object.keys(characters);
-  if (defaultId !== 'field-engineer' || characterIds.join('|') !== 'field-engineer' || profile.unlockedCharacters.join('|') !== 'field-engineer') {
-    fail(`VARIANT=${variant} CATEGORY=characters ACTION=The active registry, default character, and starting profile set must each resolve exactly to field-engineer.`);
+  const expectedIds = variant === 'full-game'
+    ? ['field-engineer', 'rack-hauler', 'overclocker']
+    : ['field-engineer'];
+  if (defaultId !== 'field-engineer' || characterIds.join('|') !== expectedIds.join('|')) {
+    fail(`VARIANT=${variant} CATEGORY=characters ACTION=Publish the exact active Character registry order (${expectedIds.join(', ')}).`);
   }
   if (Object.keys(defaults).join('|') !== statKeys.join('|')) {
     fail(`VARIANT=${variant} CATEGORY=characters ACTION=defaultStats must resolve every PlayerStats key once and in canonical interface order.`);
   }
-  const recognizedDefaults = {
-    damage: 1, attackSpeed: 1, critChance: 0.05, critDamage: 0.5,
-    moveSpeed: 1, attackRange: 1, pickupRange: 4.5, projectileCount: 0,
-    projectileSpeed: 1, area: 1, armor: 0, regen: 0, luck: 0,
-    cursedDifficulty: 0, xpGain: 1, evasion: 0, thorns: 0,
-    lifesteal: 0, duration: 1,
-  };
-  if (statKeys.some((key) => defaults[key] !== recognizedDefaults[key])) {
-    fail(`VARIANT=${variant} CATEGORY=characters ACTION=A recognized defaultStats value drifted; review comparison semantics and baselines before publishing.`);
-  }
-  const recognizedBalance = {
-    maxHp: 110, moveSpeed: 11, damage: 0.95, attackSpeed: 1,
-    critChance: 0.05, critDamage: 0.5, armor: 0.05, regen: 0,
-    luck: 0, fieldRepairFraction: 0.01,
-  };
-  if (Object.keys(balance.fieldEngineer ?? {}).join('|') !== Object.keys(recognizedBalance).join('|')
-    || Object.entries(recognizedBalance).some(([key, value]) => balance.fieldEngineer[key] !== value)) {
-    fail(`VARIANT=${variant} CATEGORY=characters ACTION=The recognized Field Engineer balance record drifted; update comparison and signature claims deliberately.`);
-  }
-  source.assertSymbolFragments('src/characters.ts', 'fieldRepairHp', [
-    "characterId !== DEFAULT_CHARACTER_ID", "context !== 'gameplay'",
-    'Math.min(maxHp, hp + maxHp * CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction)',
-  ]);
-  source.assertSymbolFragments('src/characters.ts', 'labelWeaponOptions', [
-    'options.map((id) => ({ id, recommended: isRecommendedWeapon(characterId, id) }))',
-  ]);
-  source.assertModuleFragments('src/game.ts', 'Game.applyUpgrade Field Repair call site', [
-    "const coreLevelBefore = card.draftKind === 'core' ? (this.coreLevels[card.id] ?? 0) : null",
-    'card.apply(',
-    "coreLevelBefore !== null", "card.id !== 'max-hp'", '&& (this.coreLevels[card.id] ?? 0) > coreLevelBefore',
-    'this.player.hp = fieldRepairHp(',
-    "'gameplay'",
-  ]);
-  source.assertModuleFragments('src/game.ts', 'Boss Lab Core replay excludes repair', [
-    'replayCoresOntoStats(this.stats, this.player, this.coreLevels)',
-    'this.player.hp = this.player.maxHp',
-  ]);
-  source.assertSymbolFragments('src/upgrades.ts', 'makeChaosCard', [
-    "cores['chaos'] = (cores['chaos'] ?? 0) + 1",
-  ]);
-
-  const addCopy = (id, value) => {
-    addEnglishCopy(english, id, value, variant);
-    return { copyId: id };
-  };
+  const addCopy = (id, value) => { addEnglishCopy(english, id, value, variant); return { copyId: id }; };
   const sourced = (id, value, ...sources) => ({ copy: addCopy(id, value), sources });
   const registrySource = sourceRef('src/characters.ts', 'CHARACTER_REGISTRY');
   const profileSource = sourceRef('src/config.ts', 'PROFILE.unlockedCharacters');
   const result = new Map();
-
   for (const [id, character] of Object.entries(characters)) {
-    if (character.id !== id || character.modelKey !== id || character.portrait !== 'assets/2d/ref-field-engineer-front-v1.png') {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recognize the exact registry identity, model key, and portrait before publishing.`);
+    if (character.id !== id || character.modelKey !== id || typeof character.portrait !== 'string') {
+      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve the exact registry identity, model key, and portrait.`);
     }
-    if (character.unlock?.kind !== 'default' || !profile.unlockedCharacters.includes(id)) {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Keep unlock.kind and starting-profile membership distinct and source-resolved.`);
-    }
-    if (Object.keys(character.stats).join('|') !== statKeys.join('|')) {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve the exact PlayerStats key set in canonical order.`);
-    }
-    const recognizedStats = { ...recognizedDefaults, damage: 0.95, armor: 0.05 };
-    if (statKeys.some((key) => character.stats[key] !== recognizedStats[key])) {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=The resolved Character stats drifted from the recognized canonical values.`);
-    }
-    if (!weapons[character.recommendedWeapon] || character.recommendedWeapon !== 'bolt') {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recommended weapon must resolve to active Bolt Cannon.`);
-    }
-    if (balance.fieldEngineer?.fieldRepairFraction !== recognizedBalance.fieldRepairFraction || character.maxHp !== 110 || player.maxHp !== 100 || character.moveSpeed !== 11 || player.moveSpeed !== 11) {
-      fail(`VARIANT=${variant} CHARACTER=${id} ACTION=A recognized Character balance/default value drifted; update the comparison projection deliberately.`);
-    }
-    for (const key of statKeys) {
-      if (!Number.isFinite(defaults[key]) || !Number.isFinite(character.stats[key])) fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Resolve finite character and baseline values.`);
-    }
-
+    if (!['default', 'contract'].includes(character.unlock?.kind)) fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve a supported unlock kind.`);
+    if (character.unlock.kind === 'contract' && typeof character.unlock.contractId !== 'string') fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve the unlock contract.`);
+    if (!weapons[character.recommendedWeapon]) fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Recommended weapon must be active.`);
+    if (Object.keys(character.stats).join('|') !== statKeys.join('|')) fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve every PlayerStats key in canonical order.`);
+    const balanceKey = id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    const characterBalance = balance[balanceKey];
+    if (!characterBalance) fail(`VARIANT=${variant} CHARACTER=${id} ACTION=Resolve CHARACTER_BALANCE.${balanceKey}.`);
     const rows = [];
-    const characterVisual = (sourceAsset, relationship, source) => ({
-      assetRef: approvedAsset(variant, sourceAsset, `character.${id}`),
-      relationship,
-      source,
-    });
-    const row = (rowId, label, value, baseline, kind, unit, visual, valueSources, baselineSources, meaning, formula) => {
-      const prefix = `characters.${id}.stat.${rowId}`;
-      rows.push({
-        id: rowId,
-        label: addCopy(`${prefix}.label`, label),
-        value,
-        baseline,
-        delta: Number((value - baseline).toPrecision(12)),
-        display: { kind, ...(unit ? { unit } : {}) },
-        visual,
-        valueSources,
-        baselineSources,
-        ...(meaning ? { meaning: sourced(`${prefix}.meaning`, meaning.text, ...meaning.sources) } : {}),
-        ...(formula ? { formula: sourced(`${prefix}.formula`, formula.text, ...formula.sources) } : {}),
-      });
+    const visual = (sourceAsset, relationship, source) => ({ assetRef: approvedAsset(variant, sourceAsset, `character.${id}`), relationship, source });
+    const row = (rowId, label, value, baseline, kind, unit, icon, valueSources, baselineSources) => {
+      if (!Number.isFinite(value) || !Number.isFinite(baseline)) fail(`VARIANT=${variant} CHARACTER=${id} STAT=${rowId} ACTION=Resolve finite comparison values.`);
+      rows.push({ id: rowId, label: addCopy(`characters.${id}.stat.${rowId}.label`, label), value, baseline, delta: Number((value - baseline).toPrecision(12)), display: { kind, ...(unit ? { unit } : {}) }, visual: icon, valueSources, baselineSources });
     };
-    row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', characterVisual(physicalIcons.get('max-hp'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.max-hp.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.maxHp')], [sourceRef('src/config.ts', 'PLAYER.maxHp')], { text: 'The physical health cap on the player object.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/player.ts', 'Player.maxHp')] });
+    row('physical-max-hp', 'Max HP', character.maxHp, player.maxHp, 'flat', 'HP', visual(physicalIcons.get('max-hp'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.max-hp.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.maxHp`), sourceRef('src/config.ts', `CHARACTER_BALANCE.${balanceKey}.maxHp`)], [sourceRef('src/config.ts', 'PLAYER.maxHp')]);
     for (const key of statKeys) {
       const [label, kind, presentationUnit] = CHARACTER_STAT_PRESENTATION[key];
-      const unit = key === 'regen' ? `HP / ${player.regenTickS} s tick` : presentationUnit;
       const icon = statIconImages[key];
-      if (typeof icon !== 'string') fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Declare the exact STAT_ICON_IMAGES.${key} icon.`);
-      const valueSources = [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats.${key}`)];
-      if (Object.prototype.hasOwnProperty.call(balance.fieldEngineer, key)) valueSources.push(sourceRef('src/config.ts', `CHARACTER_BALANCE.fieldEngineer.${key}`));
-      else valueSources.push(sourceRef('src/stats.ts', `defaultStats.${key}`));
-      let meaning;
-      let formula;
-      if (key === 'armor') {
-        meaning = { text: 'Armor is a rating, not a direct damage-reduction percentage.', sources: [sourceRef('src/stats.ts', 'PlayerStats.armor'), sourceRef('src/stats.ts', 'applyArmor')] };
-        formula = { text: 'Damage reduction fraction = armor / (armor + 1); incoming damage is then rounded with a minimum of 1.', sources: [sourceRef('src/stats.ts', 'applyArmor'), sourceRef('src/config.ts', 'STAT_RATING_UNITS.armorFullScale')] };
-      } else if (key === 'moveSpeed') {
-        meaning = { text: 'This is the stats move-speed multiplier; it is separate from the physical movement speed.', sources: [sourceRef('src/stats.ts', 'PlayerStats.moveSpeed'), sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`)] };
-      } else if (key === 'regen') {
-        meaning = { text: `HP healed on each ${player.regenTickS}-second regeneration tick.`, sources: [sourceRef('src/stats.ts', 'PlayerStats.regen'), sourceRef('src/config.ts', 'PLAYER.regenTickS')] };
-      } else if (key === 'luck') {
-        meaning = { text: 'Luck shifts Core rarity weights; it is not a direct drop-chance percentage.', sources: [sourceRef('src/stats.ts', 'PlayerStats.luck'), sourceRef('src/upgrades.ts', 'rollRarity')] };
-      } else if (key === 'evasion') {
-        meaning = { text: 'Evasion is a points rating with diminishing returns.', sources: [sourceRef('src/stats.ts', 'PlayerStats.evasion'), sourceRef('src/stats.ts', 'dodgeChance')] };
-        formula = { text: 'Dodge chance = evasion / (evasion + 100).', sources: [sourceRef('src/stats.ts', 'dodgeChance')] };
-      }
-      row(key.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), label, character.stats[key], defaults[key], kind, unit, characterVisual(icon, 'exact-stat', sourceRef('src/hud.ts', `STAT_ICON_IMAGES.${key}`)), valueSources, [sourceRef('src/stats.ts', `defaultStats.${key}`)], meaning, formula);
+      if (typeof icon !== 'string') fail(`VARIANT=${variant} CHARACTER=${id} STAT=${key} ACTION=Resolve STAT_ICON_IMAGES.${key}.`);
+      row(key.replaceAll(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), label, character.stats[key], defaults[key], kind, key === 'regen' ? `HP / ${player.regenTickS} s tick` : presentationUnit, visual(icon, 'exact-stat', sourceRef('src/hud.ts', `STAT_ICON_IMAGES.${key}`)), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.stats.${key}`), sourceRef(Object.prototype.hasOwnProperty.call(characterBalance, key) ? 'src/config.ts' : 'src/stats.ts', Object.prototype.hasOwnProperty.call(characterBalance, key) ? `CHARACTER_BALANCE.${balanceKey}.${key}` : `defaultStats.${key}`)], [sourceRef('src/stats.ts', `defaultStats.${key}`)]);
     }
-    row('physical-move-speed', 'Physical move speed', character.moveSpeed, player.moveSpeed, 'world-units', 'world units / s', characterVisual(physicalIcons.get('move-speed'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.move-speed.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.moveSpeed')], [sourceRef('src/config.ts', 'PLAYER.moveSpeed')], { text: 'The physical speed assigned to the player; it is separate from stats.moveSpeed.', sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/player.ts', 'Player.moveSpeed')] });
-
-    const signatureName = addCopy(`characters.character.${id}.signatureName`, character.signature.name);
-    const signatureBadge = addCopy(`characters.character.${id}.signatureBadge`, character.signature.badge);
-    const gameApply = sourceRef('src/game.ts', 'Game.applyUpgrade');
-    const repair = sourceRef('src/characters.ts', 'fieldRepairHp');
-    const fraction = sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.fieldRepairFraction');
+    row('physical-move-speed', 'Physical move speed', character.moveSpeed, player.moveSpeed, 'world-units', 'world units / s', visual(physicalIcons.get('move-speed'), 'exact-physical-stat', sourceRef('src/characters.ts', 'characterStatRows.move-speed.icon')), [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.moveSpeed`), sourceRef('src/config.ts', `CHARACTER_BALANCE.${balanceKey}.moveSpeed`)], [sourceRef('src/config.ts', 'PLAYER.moveSpeed')]);
+    const signatureSource = sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature`);
+    const tradeoffSource = sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`);
+    const recommendedSource = sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`);
+    const recommendationTitleSource = sourceRef('src/config.ts', `WEAPON_INFO.${character.recommendedWeapon}.title`);
+    const recommendationLabelSource = sourceRef('src/characters.ts', 'labelWeaponOptions');
+    const signatureAsset = character.signature.icon ?? legacyModuleIcons?.signature.asset;
+    const signatureVisualSource = character.signature.icon
+      ? sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.icon`)
+      : legacyModuleIcons?.signature.source;
+    const tradeoffAsset = character.tradeoffIcon ?? legacyModuleIcons?.tradeoff.asset;
+    const tradeoffVisualSource = character.tradeoffIcon
+      ? sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoffIcon`)
+      : legacyModuleIcons?.tradeoff.source;
+    const recommendationAsset = weaponIconImages[character.recommendedWeapon];
+    const startingProfile = profile.unlockedCharacters.includes(id);
+    const unlockText = character.unlock.kind === 'default'
+      ? 'Available from the start.'
+      : `Unlocked by completing the ${character.unlock.contractId} Contract.`;
     result.set(id, {
       identity: { registryId: id, modelKey: character.modelKey, registrySources: [registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.id`)], modelSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`), sourceRef('src/models/registry.ts', `VOXEL_MODELS.${character.modelKey}`)] },
-      availability: {
-        registryActive: true,
-        unlockKind: character.unlock.kind,
-        startingProfile: true,
-        summary: sourced(`characters.character.${id}.availability`, 'Active registry content with default unlock kind, and included in the starting unlocked-character profile.', registrySource, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`), profileSource),
-        registrySources: [registrySource], unlockSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`)], profileSources: [profileSource],
-      },
+      availability: { registryActive: true, unlockKind: character.unlock.kind, startingProfile, summary: sourced(`characters.character.${id}.availability`, unlockText, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`), profileSource), registrySources: [registrySource], unlockSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.unlock`)], profileSources: [profileSource] },
       stats: rows,
       signature: {
-        name: signatureName,
-        badge: signatureBadge,
-        ...(variant === 'steam-demo' ? {
-          nameSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)],
-          badgeSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.badge`)],
-        } : {}),
-        trigger: sourced(`characters.character.${id}.signature.trigger`, 'After an eligible gameplay Core draft card applies and increases its own recorded Core level.', gameApply),
-        effect: sourced(`characters.character.${id}.signature.effect`, character.signature.description, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.description`), gameApply, repair, fraction),
-        conditions: [
-          sourced(`characters.character.${id}.signature.condition.install-repeat`, 'Covers both the first install and repeat upgrades of every Core except Max HP (Hull Plates).', gameApply),
-          sourced(`characters.character.${id}.signature.condition.chaos`, 'Chaos qualifies because it increments coreLevels["chaos"] after applying its selected stat.', gameApply, sourceRef('src/upgrades.ts', 'makeChaosCard')),
-          sourced(`characters.character.${id}.signature.condition.recording`, 'A recording-forced Core selection still qualifies because it uses the same gameplay applyUpgrade path.', gameApply, sourceRef('src/upgrades.ts', 'rollUpgradeChoices.RECORDING')),
-          sourced(`characters.character.${id}.signature.condition.excluded`, 'Max HP (Hull Plates), weapons, weapon branches, Mods, fallback selections, and any Core that does not increase its own recorded level do not trigger repair.', gameApply),
-        ],
-        formula: sourced(`characters.character.${id}.signature.formula`, `new HP = min(post-upgrade max HP, old HP + post-upgrade max HP × ${balance.fieldEngineer.fieldRepairFraction})`, gameApply, repair, fraction),
-        edgeNotes: [
-          sourced(`characters.character.${id}.signature.edge.max-hp-first`, 'Max HP (Hull Plates) Core upgrades are explicitly excluded from Field Repair.', gameApply, repair, sourceRef('src/upgrades.ts', 'STAT_CARDS.max-hp.apply')),
-          sourced(`characters.character.${id}.signature.edge.no-rounding`, 'There is no rounding, minimum heal, or overheal; at full HP the net heal is zero.', repair),
-          sourced(`characters.character.${id}.signature.edge.replay`, 'Replay, Boss Lab, and rebuild paths do not call Field Repair; Boss Lab later tops HP to maximum separately.', sourceRef('src/game.ts', 'Game.runBossLab'), sourceRef('src/upgrades.ts', 'replayCoresOntoStats'), repair),
-        ],
-        repairFraction: balance.fieldEngineer.fieldRepairFraction,
-        timing: 'post-upgrade', cap: 'max-hp', rounding: 'none', sources: [gameApply, repair, fraction],
-        visual: characterVisual(moduleIcons.signature, 'signature', sourceRef('src/hud.ts', 'Hud.renderCharacterRoster.signature.icon')),
+        name: addCopy(`characters.character.${id}.signatureName`, character.signature.name),
+        badge: addCopy(`characters.character.${id}.signatureBadge`, character.signature.badge),
+        description: sourced(`characters.character.${id}.signatureDescription`, character.signature.description, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.description`)),
+        nameSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.name`)],
+        badgeSources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.signature.badge`)],
+        sources: [signatureSource, sourceRef('src/config.ts', `CHARACTER_BALANCE.${balanceKey}`)],
+        visual: visual(signatureAsset, 'signature', signatureVisualSource),
       },
-      tradeoff: {
-        ...sourced(`characters.character.${id}.tradeoff`, character.tradeoff, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.tradeoff`), sourceRef('src/config.ts', 'CHARACTER_BALANCE.fieldEngineer.damage'), sourceRef('src/stats.ts', 'defaultStats.damage')),
-        visual: characterVisual(moduleIcons.tradeoff, 'tradeoff', sourceRef('src/hud.ts', 'Hud.renderCharacterRoster.tradeoff.icon')),
-      },
-      recommendation: {
-        weaponId: character.recommendedWeapon,
-        weaponName: { copyId: copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name') },
-        guidance: sourced(`characters.character.${id}.recommendation`, 'Bolt Cannon is label-only guidance, not a full loadout; it does not add, remove, reorder, or reweight draft-pool options.', sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions'), sourceRef('src/upgrades.ts', 'rollUpgradeChoices')),
-        labelOnly: true, altersDraftPool: false,
-        sources: [sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.recommendedWeapon`), sourceRef('src/characters.ts', 'labelWeaponOptions')],
-        visual: characterVisual(moduleIcons.recommendation, 'recommendedWeapon', sourceRef('src/hud.ts', 'WEAPON_ICON_IMAGES.bolt')),
-      },
+      tradeoff: { ...sourced(`characters.character.${id}.tradeoff`, character.tradeoff, tradeoffSource), visual: visual(tradeoffAsset, 'tradeoff', tradeoffVisualSource) },
+      recommendation: { weaponId: character.recommendedWeapon, weaponName: { copyId: copyId('weapons', `weapon.${character.recommendedWeapon}`, 'name') }, guidance: sourced(`characters.character.${id}.recommendation`, `${weaponInfo[character.recommendedWeapon].title} is source-declared guidance and does not alter the draft pool.`, recommendationTitleSource, recommendedSource, recommendationLabelSource), labelOnly: true, altersDraftPool: false, sources: [recommendationTitleSource, recommendedSource, recommendationLabelSource], visual: visual(recommendationAsset, 'recommendedWeapon', sourceRef('src/hud.ts', `WEAPON_ICON_IMAGES.${character.recommendedWeapon}`)) },
     });
   }
   return result;
@@ -1434,6 +1350,10 @@ function projectVariant(variant, includeTranslations = true) {
   const mods = source.export('src/mods.ts', 'MOD_REGISTRY');
   const modTierColors = source.export('src/mods.ts', 'TIER_COLORS');
   const characters = source.export('src/characters.ts', 'CHARACTER_REGISTRY');
+  const fieldEngineerReferenceDeclaration = sourceText(definition.ref, 'docs/PROMPTS_IMAGENES.md');
+  if (!/\*\*Refs runtime que deben viajar juntas:\*\*[^\n]*`ref-field-engineer-front-v1\.png`, `ref-field-engineer-side-v1\.png`,/u.test(fieldEngineerReferenceDeclaration)) {
+    fail(`VARIANT=${variant} ASSET=assets/2d/ref-field-engineer-side-v1.png ACTION=Keep the exact selected-ref Field Engineer runtime-reference declaration in docs/PROMPTS_IMAGENES.md.`);
+  }
   const enemyTypes = source.export(config, 'ENEMY_TYPES');
   const bossIndexes = new Set(source.export(config, 'BOSS_TYPE_INDEXES'));
   const player = source.export(config, 'PLAYER');
@@ -1455,6 +1375,9 @@ function projectVariant(variant, includeTranslations = true) {
     ? source.export(config, 'MEGAFACTORY_MAP')
     : null;
   const contracts = source.export('src/contracts.ts', 'ACTIVE_CONTRACTS');
+  const achievements = variant === 'full-game'
+    ? source.export('src/achievements.ts', 'ACHIEVEMENT_REGISTRY')
+    : [];
   const finalBossIndex = (() => {
     try { return source.export(config, 'FINAL_BOSS_TYPE_INDEX'); } catch { return null; }
   })();
@@ -1488,7 +1411,7 @@ function projectVariant(variant, includeTranslations = true) {
   const entries = [];
   const english = {};
   const cores = projectCoreDetails(source, variant, english);
-  const characterDetails = projectCharacterDetails(source, variant, characters, weapons, statIconImages, weaponIconImages, english);
+  const characterDetails = projectCharacterDetails(source, variant, characters, weapons, weaponInfo, statIconImages, weaponIconImages, english);
   const modTiers = projectModTierManifest(variant, mods, modTierColors);
   const assetInventory = new Map();
   const add = (item) => {
@@ -1564,8 +1487,28 @@ function projectVariant(variant, includeTranslations = true) {
 
   for (const [id, character] of Object.entries(characters)) {
     const entryId = `character.${id}`;
-    const assets = character.portrait ? [character.portrait] : [];
-    for (const asset of assets) registerAsset(entryId, asset, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.portrait`));
+    const modelAssets = configuredModelVisualAssets(source, character.modelKey);
+    const additionalViews = id === 'field-engineer'
+      ? [{ asset: 'assets/2d/ref-field-engineer-side-v1.png', source: sourceRef('docs/PROMPTS_IMAGENES.md', 'Refs runtime que deben viajar juntas'), role: 'side' }]
+      : [];
+    const orderedModelAssets = id === 'field-engineer'
+      ? [
+          ...modelAssets.filter((item) => item.source.symbol.endsWith('.ref')),
+          ...additionalViews,
+          ...modelAssets.filter((item) => item.source.symbol.endsWith('.backPaintRef')),
+          ...modelAssets.filter((item) => item.source.symbol.endsWith('.sideProfileRef')),
+        ]
+      : modelAssets;
+    if (id === 'field-engineer') {
+      const technical = orderedModelAssets.find((item) => item.source.symbol.endsWith('.sideProfileRef'));
+      if (technical) technical.role = 'technical-side';
+    }
+    const assets = [...new Set([character.portrait, ...orderedModelAssets.map((item) => item.asset)].filter(Boolean))];
+    const assetRoles = assets.map((asset) => orderedModelAssets.find((item) => item.asset === asset)?.role ?? 'portrait');
+    for (const asset of assets) {
+      const modelAsset = orderedModelAssets.find((item) => item.asset === asset);
+      registerAsset(entryId, asset, modelAsset?.source ?? sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.portrait`));
+    }
     const detail = characterDetails.get(id);
     if (!detail) fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Project typed Character comparison details.`);
     const nestedVisuals = [
@@ -1583,9 +1526,15 @@ function projectVariant(variant, includeTranslations = true) {
       category: 'characters',
       name: character.name,
       description: character.shortDescription,
-      facts: [fact('modelKey', character.modelKey, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`))],
+      facts: [
+        fact('modelKey', character.modelKey, sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}.modelKey`)),
+        fact('visualReferences', orderedModelAssets.map((item) => ({
+          asset: item.asset,
+          role: item.role,
+        })), sourceRef('src/models/registry.ts', `VOXEL_MODELS.${character.modelKey}`)),
+      ],
       character: detail,
-      visual: visualFor(variant, entryId, assets),
+      visual: visualFor(variant, entryId, assets, assetRoles),
       source: sourceRef('src/characters.ts', `CHARACTER_REGISTRY.${id}`),
     }));
   }
@@ -1595,6 +1544,7 @@ function projectVariant(variant, includeTranslations = true) {
     const runtimeBoss = bossIndexes.has(index);
     const category = isBoss ? 'bosses' : 'enemies';
     const entryId = `${isBoss ? 'boss' : 'enemy'}.${String(enemy.name).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}`;
+    if (entries.some((entry) => entry.id === entryId)) return;
     const modelKey = explicitModelKey(enemy);
     const modelVisualAssets = (variant === 'steam-demo' && !isBoss) || enemy.name === 'Drone'
       ? configuredModelVisualAssets(source, modelKey)
@@ -1633,6 +1583,16 @@ function projectVariant(variant, includeTranslations = true) {
         fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Provide FINAL_BOSS.discharge.projectileDamagePct for the configured final boss.`);
       }
       combatFacts.push(fact('dischargeDamageMaxHpFraction', finalBoss.discharge.projectileDamagePct, sourceRef(config, 'FINAL_BOSS.discharge.projectileDamagePct')));
+      const assemblyPhases = finalBoss.assembly?.typeIndexesByPhase;
+      if (!Array.isArray(assemblyPhases) || assemblyPhases.length !== 3) {
+        fail(`VARIANT=${variant} ENTRY=${entryId} ACTION=Resolve the Hazard Marshal progressive assembly roster.`);
+      }
+      const roster = assemblyPhases.map((phase) => [...new Set(phase.map((typeIndex) => {
+        const type = enemyTypes[typeIndex];
+        const model = type?.mapModelKeys?.megafactory;
+        return model ? model.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ') : type?.name;
+      }).filter(Boolean))]);
+      combatFacts.push(fact('progressiveAssemblyRoster', roster, sourceRef(config, 'FINAL_BOSS.assembly.typeIndexesByPhase')));
     }
     add(makeEntry({
       id: entryId,
@@ -1644,7 +1604,7 @@ function projectVariant(variant, includeTranslations = true) {
           .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
         ...combatFacts,
       ],
-      visual: visualFor(variant, entryId, assets),
+      visual: visualFor(variant, entryId, assets, modelVisualAssets.map((item) => item.role)),
       source: sourceRef(config, `ENEMY_TYPES[${index}]`),
     }));
 
@@ -1659,8 +1619,8 @@ function projectVariant(variant, includeTranslations = true) {
         const derivedName = variantModelKey.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(' ');
         const relationshipSource = sourceRef(config, `ENEMY_TYPES[${index}].mapModelKeys.${mapId}`);
         const variantAssets = [
-          ...configuredModelVisualAssets(source, variantModelKey),
-          ...(variantModelKey === 'slagcaster' ? configuredModelVisualAssets(source, 'slagcaster-closed') : []),
+          ...configuredModelVisualAssets(source, variantModelKey).map((item) => variantModelKey === 'slagcaster' ? { ...item, role: `deployed-${item.role}` } : item),
+          ...(variantModelKey === 'slagcaster' ? configuredModelVisualAssets(source, 'slagcaster-closed').map((item) => ({ ...item, role: `closed-${item.role}` })) : []),
         ];
         if (variantAssets.length === 0 || variantAssets[0].source.symbol !== `VOXEL_MODELS.${variantModelKey}.ref`) {
           fail(`VARIANT=${variant} ENTRY=${derivedEntryId} ACTION=Map-specific enemy must declare a canonical front ref.`);
@@ -1680,7 +1640,9 @@ function projectVariant(variant, includeTranslations = true) {
             .map(([key, value]) => fact(key, value, sourceRef(config, `ENEMY_TYPES[${index}].${key}`))),
           ...derivedCombatFacts,
           ...(variantModelKey === 'slagcaster'
-            ? Object.entries(slagcaster).map(([key, value]) => fact(`slagcaster.${key}`, value, sourceRef(config, `SLAGCASTER.${key}`)))
+            ? Object.entries(slagcaster)
+                .filter(([key]) => !['muzzle', 'cannonGeometry', 'transform'].includes(key))
+                .map(([key, value]) => fact(`slagcaster.${key}`, value, sourceRef(config, `SLAGCASTER.${key}`)))
             : []),
         ];
         add(makeEntry({
@@ -1688,8 +1650,8 @@ function projectVariant(variant, includeTranslations = true) {
           category: 'enemies',
           name: derivedName,
           facts: derivedFacts,
-          visual: visualFor(variant, derivedEntryId, variantAssets.map((item) => item.asset)),
-          provisional: variantModelKey === 'slagcaster',
+          visual: visualFor(variant, derivedEntryId, variantAssets.map((item) => item.asset), variantAssets.map((item) => item.role)),
+          provisional: false,
           source: relationshipSource,
         }));
       }
@@ -1730,7 +1692,7 @@ function projectVariant(variant, includeTranslations = true) {
       facts: [...Object.entries(map)
         .filter(([key]) => !['id', 'title'].includes(key))
         .map(([key, value]) => fact(key, value, sourceRef(map.id === 'scrapyard' && maps.length === 1 ? 'src/game.ts' : config, `${map.id}.${key}`))), ...scrapyardFacts],
-      visual: visualFor(variant, entryId, assets),
+      visual: visualFor(variant, entryId, assets, [resolvedVisual && 'ground-texture', wallVisual && 'arena-wall'].filter(Boolean)),
       source: sourceRef(map.id === 'scrapyard' && maps.length === 1 ? 'src/game.ts' : config, map.id),
     }));
   }
@@ -1755,10 +1717,52 @@ function projectVariant(variant, includeTranslations = true) {
     }));
   }
 
+  for (const achievement of achievements) {
+    const entryId = `achievement.${achievement.id.replace(/^ach_/, '').replaceAll('_', '-')}`;
+    const iconRefs = [achievement.iconRefs.achieved, achievement.iconRefs.locked];
+    registerAsset(entryId, iconRefs[0], sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.iconRefs.achieved`));
+    registerAsset(entryId, iconRefs[1], sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.iconRefs.locked`));
+    const thumbnailRef = `assets/${variant}/thumbnails/achievements/${achievement.id.replace(/^ach_/, '').replaceAll('_', '-')}.webp`;
+    const thumbnailSource = sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.iconRefs.achieved`);
+    assetInventory.set(`thumbnail:${iconRefs[0]}`, {
+      sourceRef: iconRefs[0],
+      outputRef: thumbnailRef,
+      usedBy: [entryId],
+      source: thumbnailSource,
+      derivative: {
+        sourceOutputRef: approvedAsset(variant, iconRefs[0], entryId),
+        width: 320,
+        height: 320,
+        format: 'webp',
+        quality: 82,
+        effort: 6,
+      },
+    });
+    const projected = makeEntry({
+      id: entryId,
+      category: 'achievements',
+      name: achievement.displayName,
+      description: achievement.steamDescription,
+      facts: [
+        fact('steamApiName', achievement.steamApiName, sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.steamApiName`)),
+        fact('hidden', achievement.hidden, sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.hidden`)),
+        fact('iconStates', { achieved: achievement.iconRefs.achieved, locked: achievement.iconRefs.locked }, sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}.iconRefs`)),
+      ],
+      visual: visualFor(variant, entryId, iconRefs, ['achieved', 'locked']),
+      source: sourceRef('src/achievements.ts', `ACHIEVEMENT_REGISTRY.${achievement.id}`),
+    });
+    projected.entry.visual.thumbnailRef = thumbnailRef;
+    add(projected);
+  }
+
   entries.sort((left, right) => {
     const categoryOrder = left.category.localeCompare(right.category);
     if (categoryOrder) return categoryOrder;
     if (variant === 'full-game' && left.category === 'enemies') return fullGameEnemyOrder.indexOf(left.id) - fullGameEnemyOrder.indexOf(right.id);
+    if (left.category === 'characters') {
+      const order = ['character.field-engineer', 'character.rack-hauler', 'character.overclocker'];
+      return order.indexOf(left.id) - order.indexOf(right.id);
+    }
     return left.id.localeCompare(right.id);
   });
   const requiredCopyIds = Object.keys(english).sort();
@@ -1777,7 +1781,7 @@ function projectVariant(variant, includeTranslations = true) {
       entries,
       modTiers,
       copy: { en: english },
-      assetInventory: [...assetInventory.values()].sort((left, right) => left.sourceRef.localeCompare(right.sourceRef)),
+      assetInventory: [...assetInventory.values()].sort((left, right) => left.sourceRef.localeCompare(right.sourceRef) || left.outputRef.localeCompare(right.outputRef)),
     },
     spanish: { schemaVersion: 1, variant, locale: 'es', copy: spanish },
   };
@@ -1848,6 +1852,7 @@ function validateProjectedVariant(variant, manifest, spanish) {
   const ids = new Set();
   const copyIds = new Set();
   const requiredCategories = new Set(categories);
+  if (variant === 'steam-demo') requiredCategories.delete('achievements');
   for (const entry of manifest.entries) {
     if (!entry.id || ids.has(entry.id)) fail(`VARIANT=${variant} ENTRY=${entry.id} ACTION=Provide a unique stable entry ID.`);
     ids.add(entry.id);
@@ -1887,13 +1892,18 @@ function validateProjectedVariant(variant, manifest, spanish) {
   for (const entry of manifest.entries) for (const asset of entry.visual.assetRefs) {
     if (!outputRefs.has(asset)) fail(`VARIANT=${variant} ENTRY=${entry.id} ASSET=${asset} ACTION=Include the approved asset in this selected variant inventory.`);
   }
+  for (const entry of manifest.entries.filter((item) => item.category === 'achievements')) {
+    if (!entry.visual.thumbnailRef || !outputRefs.has(entry.visual.thumbnailRef)) {
+      fail(`VARIANT=${variant} ENTRY=${entry.id} ACTION=Inventory its deterministic achieved-state catalogue thumbnail.`);
+    }
+  }
 }
 
-function stageOutputs(variant, manifest, spanish) {
+async function stageOutputs(variant, manifest, spanish) {
   const stage = join(projectRoot, '.sync-stage', variant);
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(join(stage, 'content'), { recursive: true });
-  for (const asset of manifest.assetInventory) {
+  for (const asset of manifest.assetInventory.filter((item) => !item.derivative)) {
     const sourceRelative = asset.sourceRef;
     const destination = join(stage, asset.outputRef);
     try {
@@ -1907,6 +1917,28 @@ function stageOutputs(variant, manifest, spanish) {
       fail(`VARIANT=${variant} ENTRY=${asset.usedBy[0]} ASSET=${sourceRelative} ACTION=Provide the exact selected-variant game asset at this declared public path, fix its source reference/path, or remove the stale reference from canonical active content. Details: ${error.message}`);
     }
   }
+  for (const asset of manifest.assetInventory.filter((item) => item.derivative)) {
+    const source = join(stage, asset.derivative.sourceOutputRef);
+    const destination = join(stage, asset.outputRef);
+    if (!existsSync(source)) fail(`VARIANT=${variant} ASSET=${asset.outputRef} ACTION=Generate derivatives only from an inventoried staged source asset.`);
+    const output = await sharp(source, { failOn: 'error' })
+      .resize(asset.derivative.width, asset.derivative.height, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+        withoutEnlargement: true,
+      })
+      .webp({ quality: asset.derivative.quality, effort: asset.derivative.effort, smartSubsample: false })
+      .toBuffer({ resolveWithObject: true });
+    if (output.info.format !== asset.derivative.format || output.info.width !== asset.derivative.width || output.info.height !== asset.derivative.height) {
+      fail(`VARIANT=${variant} ASSET=${asset.outputRef} ACTION=Keep deterministic ${asset.derivative.width}x${asset.derivative.height} ${asset.derivative.format} thumbnail output.`);
+    }
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, output.data);
+    const sourceAsset = manifest.assetInventory.find((item) => item.outputRef === asset.derivative.sourceOutputRef && !item.derivative);
+    asset.sourceOrigin = `derived:sharp:${sharp.versions.sharp}:${asset.derivative.width}x${asset.derivative.height}:${sourceAsset?.sourceOrigin}`;
+    asset.sha256 = createHash('sha256').update(output.data).digest('hex');
+  }
+  assertNoNonFiniteNumbers(manifest);
   writeFileSync(join(stage, 'content', `${variant}.json`), `${JSON.stringify(manifest, null, 2)}\n`);
   writeFileSync(join(stage, 'content', `${variant}.es.json`), `${JSON.stringify(spanish, null, 2)}\n`);
   return stage;
@@ -1929,6 +1961,41 @@ function publishStage(variant, stage) {
   rmSync(stage, { recursive: true, force: true });
 }
 
+function filesBelow(directory, prefix = '') {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const absolute = join(directory, entry.name);
+    return entry.isDirectory() ? filesBelow(absolute, relative) : [relative];
+  }).sort();
+}
+
+function verifyStage(variant, stage) {
+  const publicRoot = join(projectRoot, 'public');
+  for (const file of [`${variant}.json`, `${variant}.es.json`]) {
+    const staged = readFileSync(join(stage, 'content', file));
+    const published = join(publicRoot, 'content', file);
+    if (!existsSync(published) || !staged.equals(readFileSync(published))) {
+      fail(`VARIANT=${variant} FILE=public/content/${file} ACTION=Run npm run sync; the published snapshot differs from the exact source projection.`);
+    }
+  }
+  const stagedRoot = join(stage, 'assets', variant);
+  const publishedRoot = join(publicRoot, 'assets', variant);
+  const stagedFiles = filesBelow(stagedRoot);
+  const publishedFiles = filesBelow(publishedRoot);
+  if (stagedFiles.join('|') !== publishedFiles.join('|')) {
+    fail(`VARIANT=${variant} ACTION=Run npm run sync; generated assets contain missing, stale, or uninventoried files.`);
+  }
+  for (const file of stagedFiles) {
+    const staged = readFileSync(join(stagedRoot, file));
+    const published = join(publishedRoot, file);
+    if (!statSync(published).isFile() || !staged.equals(readFileSync(published))) {
+      fail(`VARIANT=${variant} ASSET=${file} ACTION=Run npm run sync; generated asset bytes differ from the exact immutable source projection.`);
+    }
+  }
+  rmSync(stage, { recursive: true, force: true });
+}
+
 function selectedVariants() {
   const index = process.argv.indexOf('--variant');
   const requested = index === -1 ? 'all' : process.argv[index + 1];
@@ -1937,10 +2004,11 @@ function selectedVariants() {
   fail(`Unknown --variant '${requested}'. Use steam-demo, full-game, or all.`);
 }
 
-function main() {
+async function main() {
   const selected = selectedVariants();
   if (!existsSync(join(sourceRepository, '.git'))) fail(`The source repository is unavailable: ${sourceRepository}`);
   const printed = process.argv.includes('--print-copy-ids');
+  const checking = process.argv.includes('--check');
   const results = [];
   for (const variant of selected) {
     let result;
@@ -1957,18 +2025,24 @@ function main() {
       console.log(JSON.stringify({ variant, copy: result.manifest.copy.en }, null, 2));
       continue;
     }
+    assertNoNonFiniteNumbers(result.manifest);
     validateProjectedVariant(variant, result.manifest, result.spanish);
     results.push([variant, result]);
   }
   if (printed) return;
-  for (const [variant, result] of results) publishStage(variant, stageOutputs(variant, result.manifest, result.spanish));
+  if (checking) {
+    for (const [variant, result] of results) verifyStage(variant, await stageOutputs(variant, result.manifest, result.spanish));
+    console.log(`Verified ${results.map(([variant]) => variant).join(' and ')} against exact immutable source projections.`);
+    return;
+  }
+  for (const [variant, result] of results) publishStage(variant, await stageOutputs(variant, result.manifest, result.spanish));
   for (const [variant, result] of results) {
     console.log(`Synced ${variant}: ${result.manifest.entries.length} active entries, ${result.manifest.assetInventory.length} approved assets, game ${result.manifest.gameVersion}, ${result.manifest.sourceBuildVersion}.`);
   }
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

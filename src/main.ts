@@ -1,4 +1,5 @@
 import './style.css';
+import factLocalization from '../content/ui-fact-localization.json';
 import {
   categoryIds,
   type CategoryId,
@@ -10,6 +11,8 @@ import {
   type TranslationCatalog,
   variantIds,
   type VariantId,
+  visualAssetRoleIds,
+  type VisualAssetRole,
   type WikiEntry,
   type WikiManifest,
 } from './types';
@@ -34,6 +37,9 @@ const labels: Record<Locale, Record<string, string>> = {
     'nav.bosses': 'Bosses',
     'nav.maps': 'Maps',
     'nav.contracts': 'Contracts',
+    'nav.achievements': 'Achievements',
+    'nav.categories': 'Wiki categories',
+    'skip.content': 'Skip to content',
     'variant.label': 'Active content',
     'variant.demo': 'Steam Demo',
     'variant.full': 'Full game',
@@ -42,10 +48,13 @@ const labels: Record<Locale, Record<string, string>> = {
     'search.label': 'Search this active build',
     'search.placeholder': 'Search active content',
     'search.empty': 'No active entries match this search.',
+    'search.result.one': 'search result',
+    'search.result.many': 'search results',
     'home.eyebrow': 'Verified public catalogue',
     'home.title': 'The active swarm, exactly as sourced.',
     'home.copy': 'Browse the selected build without combining data, visuals, or versions from another variant.',
     'home.categories': 'Explore active content',
+    'home.entry': 'active entry',
     'home.entries': 'active entries',
     'catalogue.card': 'Cards',
     'catalogue.table': 'Comparison table',
@@ -86,7 +95,16 @@ const labels: Record<Locale, Record<string, string>> = {
     'error.title': 'Selected content is unavailable',
     'error.copy': 'This variant could not be loaded or did not pass its static manifest checks. No content from another variant is shown.',
     'error.retry': 'Retry selected build',
+    'loading.status': 'Loading selected content',
     'empty.category': 'No active entries are available in this category.',
+    'empty.achievements.demo': 'Achievements are not available in the Steam Demo build.',
+    'achievement.achieved': 'Achieved',
+    'achievement.locked': 'Locked',
+    'achievement.steamApiName': 'Steam API name',
+    'achievement.hidden': 'Hidden',
+    'achievement.iconStates': 'Icon states',
+    'value.true': 'Yes',
+    'value.false': 'No',
     'chrome.version': 'Game version',
     'chrome.static': 'Static snapshot',
     'table.entry': 'Entry',
@@ -105,6 +123,9 @@ const labels: Record<Locale, Record<string, string>> = {
     'nav.bosses': 'Jefes',
     'nav.maps': 'Mapas',
     'nav.contracts': 'Contratos',
+    'nav.achievements': 'Logros',
+    'nav.categories': 'Categorías de la wiki',
+    'skip.content': 'Saltar al contenido',
     'variant.label': 'Contenido activo',
     'variant.demo': 'Demo de Steam',
     'variant.full': 'Juego completo',
@@ -113,10 +134,13 @@ const labels: Record<Locale, Record<string, string>> = {
     'search.label': 'Buscar en esta build activa',
     'search.placeholder': 'Buscar contenido activo',
     'search.empty': 'No hay entradas activas que coincidan con la búsqueda.',
+    'search.result.one': 'resultado de búsqueda',
+    'search.result.many': 'resultados de búsqueda',
     'home.eyebrow': 'Catálogo público verificado',
     'home.title': 'El enjambre activo, exactamente como se extrae.',
     'home.copy': 'Explora la build seleccionada sin combinar datos, visuales ni versiones de otra variante.',
     'home.categories': 'Explorar contenido activo',
+    'home.entry': 'entrada activa',
     'home.entries': 'entradas activas',
     'catalogue.card': 'Tarjetas',
     'catalogue.table': 'Tabla comparativa',
@@ -157,7 +181,16 @@ const labels: Record<Locale, Record<string, string>> = {
     'error.title': 'El contenido seleccionado no está disponible',
     'error.copy': 'Esta variante no se pudo cargar o no superó las comprobaciones de su manifiesto estático. No se muestra contenido de otra variante.',
     'error.retry': 'Reintentar la build seleccionada',
+    'loading.status': 'Cargando el contenido seleccionado',
     'empty.category': 'No hay entradas activas en esta categoría.',
+    'empty.achievements.demo': 'Los logros no están disponibles en la versión Demo de Steam.',
+    'achievement.achieved': 'Conseguido',
+    'achievement.locked': 'Bloqueado',
+    'achievement.steamApiName': 'Nombre de la API de Steam',
+    'achievement.hidden': 'Oculto',
+    'achievement.iconStates': 'Estados del icono',
+    'value.true': 'Sí',
+    'value.false': 'No',
     'chrome.version': 'Versión del juego',
     'chrome.static': 'Instantánea estática',
     'table.entry': 'Entrada',
@@ -166,68 +199,10 @@ const labels: Record<Locale, Record<string, string>> = {
   },
 };
 
-const factLabels: Record<Locale, Record<string, string>> = {
-  en: {
-    gameplayIdentity: 'Gameplay identity',
-    mapName: 'Map',
-    maxHp: 'Max HP',
-    moveSpeed: 'Move speed',
-    modelKey: 'Model key',
-    stats: 'Stats',
-    signatureName: 'Signature name',
-    signatureDescription: 'Signature description',
-    signatureBadge: 'Signature badge',
-    tradeoff: 'Tradeoff',
-    recommendedWeapon: 'Recommended weapon',
-    unlock: 'Unlock',
-    rawContactDamage: 'Raw contact damage',
-    eliteContactDamageMultiplier: 'Elite contact multiplier',
-    eliteRawContactDamage: 'Elite raw contact damage',
-    rawProjectileDamage: 'Raw projectile damage',
-    rawBurstProjectileDamage: 'Raw burst projectile damage',
-    dischargeDamageMaxHpFraction: 'Discharge damage',
-    arenaHalfSize: 'Arena half-size',
-    arenaWallInset: 'Arena wall inset',
-    playHalfSize: 'Playable half-size',
-    arenaWallModelKey: 'Arena wall model',
-    skyEnabled: 'Sky enabled',
-    skyTopColor: 'Sky top color',
-    skyHorizonColor: 'Sky horizon color',
-    arenaWallFadeOpacity: 'Wall fade opacity',
-    arenaWallFadeStartInside: 'Wall fade start inside',
-    arenaWallFadeFullOutside: 'Wall fade full outside',
-  },
-  es: {
-    gameplayIdentity: 'Identidad jugable',
-    mapName: 'Mapa',
-    maxHp: 'Vida maxima',
-    moveSpeed: 'Velocidad de movimiento',
-    modelKey: 'Clave de modelo',
-    stats: 'Estadisticas',
-    signatureName: 'Nombre de habilidad distintiva',
-    signatureDescription: 'Descripcion de habilidad distintiva',
-    signatureBadge: 'Insignia de habilidad distintiva',
-    tradeoff: 'Contrapartida',
-    recommendedWeapon: 'Arma recomendada',
-    unlock: 'Desbloqueo',
-    rawContactDamage: 'Dano de contacto base',
-    eliteContactDamageMultiplier: 'Multiplicador de contacto de elite',
-    eliteRawContactDamage: 'Dano de contacto base de elite',
-    rawProjectileDamage: 'Dano de proyectil base',
-    rawBurstProjectileDamage: 'Dano de proyectil en rafaga base',
-    dischargeDamageMaxHpFraction: 'Daño de descarga',
-    arenaHalfSize: 'Semitamaño de la arena',
-    arenaWallInset: 'Margen interior del muro',
-    playHalfSize: 'Semitamaño jugable',
-    arenaWallModelKey: 'Modelo del muro de la arena',
-    skyEnabled: 'Cielo activado',
-    skyTopColor: 'Color superior del cielo',
-    skyHorizonColor: 'Color del horizonte',
-    arenaWallFadeOpacity: 'Opacidad del muro atenuado',
-    arenaWallFadeStartInside: 'Inicio interior de la atenuación',
-    arenaWallFadeFullOutside: 'Atenuación completa exterior',
-  },
-};
+const factLabels = factLocalization.labels as Record<Locale, Record<string, string>>;
+const factValues = factLocalization.values as Record<Locale, Record<string, string>>;
+const factUnits = factLocalization.units as Record<Locale, Record<string, string>>;
+const hiddenFactKeys = new Set<string>(factLocalization.hiddenFactKeys);
 
 interface Route {
   variant: VariantId;
@@ -243,9 +218,35 @@ interface LoadedContent {
 }
 
 let requestVersion = 0;
+let focusMainAfterRender = false;
 
 function text(locale: Locale, key: string): string {
   return labels[locale][key] ?? key;
+}
+
+function localizeSkipLink(locale: Locale): void {
+  const skip = document.querySelector<HTMLAnchorElement>('.skip-link');
+  if (!skip) return;
+  const label = text(locale, 'skip.content');
+  skip.textContent = label;
+  skip.setAttribute('aria-label', label);
+}
+
+function variantLabel(route: Route): string {
+  return text(route.locale, route.variant === 'steam-demo' ? 'variant.demo' : 'variant.full');
+}
+
+function activateMainContent(): void {
+  const main = app.querySelector<HTMLElement>('main#main-content');
+  if (!main) {
+    focusMainAfterRender = true;
+    return;
+  }
+  // Keep the intent through any in-flight loading -> success/error replacement.
+  focusMainAfterRender = true;
+  window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}#main-content`);
+  main.scrollIntoView({ block: 'start' });
+  main.focus({ preventScroll: true });
 }
 
 function parseRoute(): Route {
@@ -282,6 +283,21 @@ function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
 }
 
+function isValidPublicFactValue(value: unknown): boolean {
+  if (value === null) return false;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (Array.isArray(value)) return value.every(isValidPublicFactValue);
+  if (value && typeof value === 'object') return Object.values(value).every(isValidPublicFactValue);
+  return true;
+}
+
+function hasValidVisualRoles(entry: WikiEntry): boolean {
+  const refs = entry.visual?.assetRefs ?? [];
+  const roles = entry.visual?.assetRoles;
+  if (refs.length < 2) return roles === undefined;
+  return Array.isArray(roles) && roles.length === refs.length && roles.every((role) => visualAssetRoleIds.includes(role));
+}
+
 function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
   if (!value || typeof value !== 'object') return false;
   const manifest = value as Partial<WikiManifest>;
@@ -294,7 +310,7 @@ function isManifest(value: unknown, variant: VariantId): value is WikiManifest {
     && typeof manifest.sourceBuildVersion === 'string'
     && /^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)
     && Array.isArray(manifest.entries)
-    && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category) && Array.isArray(entry.facts));
+    && manifest.entries.every((entry) => entry.availability === 'active' && typeof entry.id === 'string' && categoryIds.includes(entry.category) && Array.isArray(entry.facts) && entry.facts.every((fact) => isValidPublicFactValue(fact.value)) && hasValidVisualRoles(entry));
   if (!baseValid || !manifest.modTiers || !Array.isArray(manifest.modTiers.palette) || !Array.isArray(manifest.modTiers.entries)) return false;
   if (manifest.modTiers.registrySource?.file !== 'src/mods.ts' || manifest.modTiers.registrySource.symbol !== 'MOD_REGISTRY') return false;
   if (manifest.modTiers.palette.length !== modTierIds.length || manifest.modTiers.entries.length !== 17) return false;
@@ -374,22 +390,78 @@ function collectCopyIds(value: unknown, output = new Set<string>()): Set<string>
   return output;
 }
 
-function formatValue(content: LoadedContent, value: unknown, locale: Locale): string {
+type NumericFactFormat = {
+  style: 'number' | 'unit' | 'percent' | 'multiplier' | 'color';
+  scale?: number;
+  signDisplay?: 'auto' | 'always';
+  unit?: Record<Locale, string>;
+  suffix?: Record<Locale, string>;
+};
+
+const numericFactFormats = factLocalization.numericFormats as Record<string, NumericFactFormat>;
+
+function localizedNumber(locale: Locale, value: number, signDisplay: 'auto' | 'always' = 'auto'): string {
+  return new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
+    maximumFractionDigits: 3,
+    signDisplay,
+  }).format(value);
+}
+
+function formatNumericFactValue(key: string, value: number, locale: Locale): string {
+  const format = numericFactFormats[key];
+  if (!format) throw new Error(`Missing numeric display semantics for fact key '${key}'.`);
+  if (!Number.isFinite(value)) throw new Error(`Non-finite numeric fact value for '${key}'.`);
+  if (format.style === 'color') {
+    if (!Number.isInteger(value) || value < 0 || value > 0xffffff) throw new Error(`Invalid RGB color value for fact key '${key}'.`);
+    return `#${value.toString(16).padStart(6, '0')}`;
+  }
+  const scaled = value * (format.scale ?? 1);
+  const number = localizedNumber(locale, scaled, format.signDisplay);
+  if (format.style === 'number') return number;
+  if (format.style === 'multiplier') return `×${number}`;
+  if (format.style === 'unit') {
+    const unit = format.unit?.[locale];
+    if (!unit) throw new Error(`Missing ${locale} numeric unit for fact key '${key}'.`);
+    return `${number} ${unit}`;
+  }
+  if (format.style === 'percent') {
+    const suffix = format.suffix?.[locale];
+    return `${number}%${suffix ? ` ${suffix}` : ''}`;
+  }
+  throw new Error(`Unsupported numeric display style for fact key '${key}'.`);
+}
+
+function formatValue(content: LoadedContent, value: unknown, locale: Locale, numericKey: string): string {
   if (isCopyValue(value)) return contentCopy(content, locale, value.copyId);
-  if (typeof value === 'number') return new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', { maximumFractionDigits: 3 }).format(value);
-  if (typeof value === 'string') return value;
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (Array.isArray(value)) return value.map((item) => formatValue(content, item, locale)).join(' · ');
+  if (typeof value === 'number') return formatNumericFactValue(numericKey, value, locale);
+  if (typeof value === 'string') {
+    if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+    const translated = factValues[locale][value];
+    if (!translated) throw new Error(`Missing ${locale} fact-value localization for '${value}'.`);
+    return translated;
+  }
+  if (typeof value === 'boolean') return text(locale, value ? 'value.true' : 'value.false');
+  if (Array.isArray(value)) return value.map((item) => formatValue(content, item, locale, numericKey)).join(' · ');
   if (value && typeof value === 'object') {
-    return Object.entries(value).map(([key, item]) => `${key}: ${formatValue(content, item, locale)}`).join(' · ');
+    return Object.entries(value).map(([key, item]) => `${humanize(key, locale)}: ${formatValue(content, item, locale, key)}`).join(' · ');
   }
   return JSON.stringify(value);
 }
 
 function humanize(key: string, locale: Locale): string {
   const translated = factLabels[locale][key];
-  if (translated) return translated;
-  return key.replaceAll(/([a-z])([A-Z])/g, '$1 $2').replaceAll('-', ' ');
+  if (!translated) throw new Error(`Missing ${locale} fact-label localization for '${key}'.`);
+  return translated;
+}
+
+function currentState(hrefValue: string, active: boolean): string {
+  if (!active) return '';
+  const current = `${window.location.pathname}${window.location.search}`;
+  return ` aria-current="${hrefValue === current ? 'page' : 'true'}"`;
+}
+
+function publicFacts(entry: WikiEntry): WikiEntry['facts'] {
+  return entry.facts.filter((fact) => !hiddenFactKeys.has(fact.key));
 }
 
 function entryName(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
@@ -399,11 +471,11 @@ function entryName(content: LoadedContent, locale: Locale, entry: WikiEntry): st
 function assetMarkup(content: LoadedContent, locale: Locale, entry: WikiEntry, compact = false): string {
   const name = escapeHtml(entryName(content, locale, entry));
   if (entry.visual.treatment === 'approved-asset') {
-    const asset = entry.visual.assetRefs[0];
+    const asset = compact && entry.visual.thumbnailRef ? entry.visual.thumbnailRef : entry.visual.assetRefs[0];
     const categoryFrame = (entry.category === 'enemies' || entry.category === 'bosses')
       ? ` asset-frame--${entry.category}`
       : '';
-    return `<div class="asset-frame${categoryFrame}${compact ? ' asset-frame--compact' : ''}"><img src="/${encodeURI(asset)}" alt="${name}" /></div>`;
+    return `<div class="asset-frame${categoryFrame}${compact ? ' asset-frame--compact' : ''}"><img src="/${encodeURI(asset)}" alt="${name}" loading="${compact ? 'lazy' : 'eager'}" decoding="async" fetchpriority="${compact ? 'low' : 'high'}" /></div>`;
   }
   return `<div class="voxel-mark ${compact ? 'voxel-mark--compact' : ''}" aria-label="${name}" role="img"><span></span><span></span><span></span></div>`;
 }
@@ -491,11 +563,39 @@ function coreDetail(content: LoadedContent, locale: Locale, entry: WikiEntry): s
   return `<section class="core-detail"><h2>${escapeHtml(text(locale, 'core.tiers'))}</h2><div class="table-wrap core-detail-table-wrap"><table class="core-detail-table"><thead><tr>${core.tiers.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</th>`).join('')}</tr></thead><tbody><tr>${core.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><strong>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</strong>${sourceRefs([...tier.magnitudeSources, ...tier.availabilitySources])}</td>`).join('')}</tr></tbody></table></div><h2>${escapeHtml(text(locale, 'core.mechanics'))}</h2><dl class="core-mechanics">${mechanics.map(([label, item]) => `<div><dt>${escapeHtml(text(locale, label))}</dt><dd>${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}</dd></div>`).join('')}${core.edgeNotes.length ? `<div><dt>${escapeHtml(text(locale, 'core.edges'))}</dt><dd><ul>${core.edgeNotes.map((note) => `<li>${escapeHtml(contentCopy(content, locale, note.copy.copyId))}${sourceRefs(note.sources)}</li>`).join('')}</ul></dd></div>` : ''}</dl></section>`;
 }
 
+function detailAssets(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  if (entry.visual.treatment !== 'approved-asset' || entry.visual.assetRefs.length < 2) return assetMarkup(content, locale, entry);
+  const name = escapeHtml(entryName(content, locale, entry));
+  const roleLabels: Record<Locale, Record<VisualAssetRole, string>> = {
+    en: {
+      portrait: 'Portrait', front: 'Front view', side: 'Side view', back: 'Back view', top: 'Top view', 'technical-side': 'Technical side view',
+      'deployed-front': 'Deployed front view', 'deployed-side': 'Deployed side view', 'deployed-back': 'Deployed back view',
+      'closed-front': 'Closed front view', 'closed-side': 'Closed side view', 'closed-back': 'Closed back view',
+      'ground-texture': 'Scrapyard ground texture', 'arena-wall': 'Scrapyard arena wall', achieved: 'Achieved', locked: 'Locked',
+    },
+    es: {
+      portrait: 'Retrato', front: 'Vista frontal', side: 'Vista lateral', back: 'Vista trasera', top: 'Vista superior', 'technical-side': 'Vista lateral técnica',
+      'deployed-front': 'Vista frontal desplegada', 'deployed-side': 'Vista lateral desplegada', 'deployed-back': 'Vista trasera desplegada',
+      'closed-front': 'Vista frontal cerrada', 'closed-side': 'Vista lateral cerrada', 'closed-back': 'Vista trasera cerrada',
+      'ground-texture': 'Textura del suelo del Desguace', 'arena-wall': 'Muro de la arena del Desguace', achieved: 'Conseguido', locked: 'Bloqueado',
+    },
+  };
+  const roles = entry.visual.assetRoles;
+  if (!roles || roles.length !== entry.visual.assetRefs.length) throw new Error(`Missing gallery visual-role inventory for '${entry.id}'.`);
+  const categoryFrame = (entry.category === 'enemies' || entry.category === 'bosses')
+    ? ` asset-frame--${entry.category}`
+    : '';
+  return `<div class="asset-gallery">${entry.visual.assetRefs.map((asset, index) => {
+    const role = roles[index];
+    const label = roleLabels[locale][role];
+    if (!label) throw new Error(`Missing ${locale} gallery role localization for '${role}'.`);
+    const principal = index === 0;
+    return `<figure class="asset-frame${categoryFrame}"><img src="/${encodeURI(asset)}" alt="${name}: ${escapeHtml(label)}" loading="${principal ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${principal ? 'high' : 'low'}"><figcaption>${escapeHtml(label)}</figcaption></figure>`;
+  }).join('')}</div>`;
+}
+
 function formatFactValue(content: LoadedContent, fact: WikiEntry['facts'][number], locale: Locale): string {
-  if (fact.key === 'dischargeDamageMaxHpFraction' && typeof fact.value === 'number') {
-    return `${new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', { style: 'percent', maximumFractionDigits: 0 }).format(fact.value)} ${locale === 'es' ? 'de los PV máximos' : 'of max HP'}`;
-  }
-  return formatValue(content, fact.value, locale);
+  return formatValue(content, fact.value, locale, fact.key);
 }
 
 function characterRow(entry: WikiEntry, id: string) {
@@ -508,8 +608,10 @@ function characterNumber(locale: Locale, row: NonNullable<WikiEntry['character']
   if (field === 'delta' && row.display.kind === 'multiplier') return `${formatter.format(raw * 100)}%`;
   if (row.display.kind === 'chance-fraction' || row.display.kind === 'fraction-percent') return `${formatter.format(raw * 100)}%`;
   if (row.display.kind === 'percentage-points') return `${formatter.format(raw)}%`;
-  if (row.display.kind === 'multiplier') return `x${formatter.format(raw)}`;
-  return `${formatter.format(raw)}${row.display.unit ? ` ${row.display.unit}` : ''}`;
+  if (row.display.kind === 'multiplier') return `${locale === 'es' ? '×' : 'x'}${formatter.format(raw)}`;
+  const unit = row.display.unit ? factUnits[locale][row.display.unit] : undefined;
+  if (row.display.unit && !unit) throw new Error(`Missing ${locale} character-stat unit localization for '${row.display.unit}'.`);
+  return `${formatter.format(raw)}${unit ? ` ${unit}` : ''}`;
 }
 
 function sourcedCopy(content: LoadedContent, locale: Locale, item: NonNullable<WikiEntry['character']>['tradeoff']): string {
@@ -522,15 +624,15 @@ function characterIcon(variant: VariantId, visual: CharacterVisualReference | un
     : visual?.relationship === 'exact-physical-stat'
       ? visual.source?.file === 'src/characters.ts' && /^characterStatRows\.(max-hp|move-speed)\.icon$/.test(visual.source.symbol)
       : visual?.relationship === 'signature'
-        ? visual.source?.file === 'src/hud.ts' && visual.source.symbol === 'Hud.renderCharacterRoster.signature.icon'
+        ? (visual.source?.file === 'src/hud.ts' || visual.source?.file === 'src/characters.ts')
         : visual?.relationship === 'tradeoff'
-          ? visual.source?.file === 'src/hud.ts' && visual.source.symbol === 'Hud.renderCharacterRoster.tradeoff.icon'
+          ? (visual.source?.file === 'src/hud.ts' || visual.source?.file === 'src/characters.ts')
           : visual?.relationship === 'recommendedWeapon'
-            ? visual.source?.file === 'src/hud.ts' && visual.source.symbol === 'WEAPON_ICON_IMAGES.bolt'
+            ? visual.source?.file === 'src/hud.ts' && /^WEAPON_ICON_IMAGES\.[a-z-]+$/.test(visual.source.symbol)
             : false;
   if (!visual || typeof visual.assetRef !== 'string' || !visual.assetRef.startsWith(`assets/${variant}/assets/2d/`)
     || !sourceValid) return '';
-  return `<img class="character-ref-icon${className ? ` ${className}` : ''}" src="/${escapeHtml(visual.assetRef)}" alt="" aria-hidden="true">`;
+  return `<img class="character-ref-icon${className ? ` ${className}` : ''}" src="/${escapeHtml(visual.assetRef)}" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low">`;
 }
 
 function characterCardFacts(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
@@ -559,18 +661,21 @@ function characterDetail(content: LoadedContent, locale: Locale, entry: WikiEntr
     const explanation = [row.meaning ? sourcedCopy(content, locale, row.meaning) : '', row.formula ? sourcedCopy(content, locale, row.formula) : ''].filter(Boolean).join('<br>');
     return `<tr><th scope="row"><span class="character-label-with-icon">${characterIcon(content.manifest.variant, row.visual, 'character-ref-icon--detail')}${escapeHtml(contentCopy(content, locale, row.label.copyId))}</span>${sourceRefs(row.valueSources)}</th><td data-label="${escapeHtml(text(locale, 'character.value'))}">${escapeHtml(characterNumber(locale, row, 'value'))}</td><td data-label="${escapeHtml(text(locale, 'character.baseline'))}">${escapeHtml(characterNumber(locale, row, 'baseline'))}${sourceRefs(row.baselineSources)}</td><td data-label="${escapeHtml(text(locale, 'character.delta'))}">${escapeHtml(characterNumber(locale, row, 'delta'))}</td><td data-label="${escapeHtml(text(locale, 'character.meaning'))}">${explanation || '—'}</td></tr>`;
   }).join('');
-  return `<section class="character-detail"><h2>${escapeHtml(text(locale, 'character.overview'))}</h2><div class="character-overview"><span class="signature-badge">${escapeHtml(contentCopy(content, locale, character.signature.badge.copyId))}</span><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><h2>${escapeHtml(text(locale, 'character.stats'))}</h2><div class="table-wrap character-stat-table-wrap"><table class="character-stat-table"><thead><tr><th>${escapeHtml(text(locale, 'table.entry'))}</th><th>${escapeHtml(text(locale, 'character.value'))}</th><th>${escapeHtml(text(locale, 'character.baseline'))}</th><th>${escapeHtml(text(locale, 'character.delta'))}</th><th>${escapeHtml(text(locale, 'character.meaning'))}</th></tr></thead><tbody>${stats}</tbody></table></div><h2 class="character-module-heading">${characterIcon(content.manifest.variant, character.signature.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.signature'))}: ${escapeHtml(contentCopy(content, locale, character.signature.name.copyId))}</h2><dl class="character-mechanics"><div><dt>${escapeHtml(text(locale, 'character.trigger'))}</dt><dd>${sourcedCopy(content, locale, character.signature.trigger)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.effect'))}</dt><dd>${sourcedCopy(content, locale, character.signature.effect)}<p class="formula-callout">${sourcedCopy(content, locale, character.signature.formula)}</p></dd></div><div><dt>${escapeHtml(text(locale, 'character.conditions'))}</dt><dd><ul>${character.signature.conditions.map((item) => `<li>${sourcedCopy(content, locale, item)}</li>`).join('')}</ul></dd></div><div><dt>${escapeHtml(text(locale, 'character.edges'))}</dt><dd><ul>${character.signature.edgeNotes.map((item) => `<li>${sourcedCopy(content, locale, item)}</li>`).join('')}</ul></dd></div></dl><h2>${escapeHtml(text(locale, 'character.tradeoff'))}</h2><div class="character-split"><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.tradeoff.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.tradeoff'))}</h3><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.recommendation.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.recommended'))}: ${escapeHtml(contentCopy(content, locale, character.recommendation.weaponName.copyId))}</h3><p>${sourcedCopy(content, locale, character.recommendation.guidance)}</p></div></div><h2>${escapeHtml(text(locale, 'character.availability'))}</h2><p>${sourcedCopy(content, locale, character.availability.summary)}</p>${sourceRefs([...character.availability.registrySources, ...character.availability.unlockSources, ...character.availability.profileSources])}<h2>${escapeHtml(text(locale, 'character.model'))}</h2><dl class="fact-list"><div><dt>ID</dt><dd><code>${escapeHtml(character.identity.registryId)}</code>${sourceRefs(character.identity.registrySources)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.model'))}</dt><dd><code>${escapeHtml(character.identity.modelKey)}</code>${sourceRefs(character.identity.modelSources)}</dd></div></dl></section>`;
+  return `<section class="character-detail"><h2>${escapeHtml(text(locale, 'character.overview'))}</h2><div class="character-overview"><span class="signature-badge">${escapeHtml(contentCopy(content, locale, character.signature.badge.copyId))}</span><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><h2>${escapeHtml(text(locale, 'character.stats'))}</h2><div class="table-wrap character-stat-table-wrap"><table class="character-stat-table"><thead><tr><th>${escapeHtml(text(locale, 'table.entry'))}</th><th>${escapeHtml(text(locale, 'character.value'))}</th><th>${escapeHtml(text(locale, 'character.baseline'))}</th><th>${escapeHtml(text(locale, 'character.delta'))}</th><th>${escapeHtml(text(locale, 'character.meaning'))}</th></tr></thead><tbody>${stats}</tbody></table></div><h2 class="character-module-heading">${characterIcon(content.manifest.variant, character.signature.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.signature'))}: ${escapeHtml(contentCopy(content, locale, character.signature.name.copyId))}</h2><p class="signature-description">${sourcedCopy(content, locale, character.signature.description)}</p><h2>${escapeHtml(text(locale, 'character.tradeoff'))}</h2><div class="character-split"><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.tradeoff.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.tradeoff'))}</h3><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.recommendation.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.recommended'))}: ${escapeHtml(contentCopy(content, locale, character.recommendation.weaponName.copyId))}</h3><p>${sourcedCopy(content, locale, character.recommendation.guidance)}</p></div></div><h2>${escapeHtml(text(locale, 'character.availability'))}</h2><p>${sourcedCopy(content, locale, character.availability.summary)}</p>${sourceRefs([...character.availability.registrySources, ...character.availability.unlockSources, ...character.availability.profileSources])}<h2>${escapeHtml(text(locale, 'character.model'))}</h2><dl class="fact-list"><div><dt>ID</dt><dd><code>${escapeHtml(character.identity.registryId)}</code>${sourceRefs(character.identity.registrySources)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.model'))}</dt><dd><code>${escapeHtml(character.identity.modelKey)}</code>${sourceRefs(character.identity.modelSources)}</dd></div></dl></section>`;
 }
 
 function chrome(route: Route, content: LoadedContent): string {
   const { manifest } = content;
   const categoryLinks = categoryIds.map((category) => {
-    const active = route.category === category ? 'is-active' : '';
-    return `<a class="category-link ${active}" href="${href({ ...route, category, entryId: undefined })}">${escapeHtml(categoryLabel(route.locale, category))}</a>`;
+    const active = route.category === category;
+    const target = href({ ...route, category, entryId: undefined });
+    return `<a class="category-link ${active ? 'is-active' : ''}"${currentState(target, active)} href="${target}">${escapeHtml(categoryLabel(route.locale, category))}</a>`;
   }).join('');
   const variantLinks = variantIds.map((variant) => {
     const labelKey = variant === 'steam-demo' ? 'variant.demo' : 'variant.full';
-    return `<a class="variant-button ${route.variant === variant ? 'is-active' : ''}" href="${href({ ...route, variant, category: undefined, entryId: undefined })}">${escapeHtml(text(route.locale, labelKey))}</a>`;
+    const active = route.variant === variant;
+    const target = href({ ...route, variant, category: undefined, entryId: undefined });
+    return `<a class="variant-button ${active ? 'is-active' : ''}"${currentState(target, active)} href="${target}">${escapeHtml(text(route.locale, labelKey))}</a>`;
   }).join('');
   const alternateLocale: Locale = route.locale === 'en' ? 'es' : 'en';
   return `
@@ -578,13 +683,14 @@ function chrome(route: Route, content: LoadedContent): string {
       <div class="topline"><span>${escapeHtml(text(route.locale, 'site.kicker'))}</span><span>${escapeHtml(text(route.locale, 'chrome.static'))}</span></div>
       <div class="brand-row">
         <a class="brand" href="${href({ ...route, category: undefined, entryId: undefined })}"><span class="brand-spark">◈</span><span>${escapeHtml(text(route.locale, 'site.title'))}</span></a>
-        <div class="build-readout"><span>${escapeHtml(text(route.locale, 'variant.label'))}: <strong>${escapeHtml(manifest.variantLabel)}</strong></span><span>${escapeHtml(text(route.locale, 'chrome.version'))}: <code>${escapeHtml(manifest.gameVersion)}</code></span></div>
+        <div class="build-readout"><span>${escapeHtml(text(route.locale, 'variant.label'))}: <strong>${escapeHtml(variantLabel(route))}</strong></span><span>${escapeHtml(text(route.locale, 'chrome.version'))}: <code>${escapeHtml(manifest.gameVersion)}</code></span></div>
       </div>
       <div class="control-row">
         <div class="variant-switch" aria-label="${escapeHtml(text(route.locale, 'variant.switch'))}">${variantLinks}</div>
         <a class="language-button" href="${href({ ...route, locale: alternateLocale })}" lang="${alternateLocale}">${alternateLocale === 'es' ? 'ES' : 'EN'}</a>
       </div>
-      <nav class="category-nav" aria-label="Wiki categories"><a class="category-link ${!route.category ? 'is-active' : ''}" href="${href({ ...route, category: undefined, entryId: undefined })}">${escapeHtml(text(route.locale, 'nav.home'))}</a>${categoryLinks}</nav>
+      <nav class="category-nav" aria-label="${escapeHtml(text(route.locale, 'nav.categories'))}"><a class="category-link ${!route.category ? 'is-active' : ''}"${currentState(href({ ...route, category: undefined, entryId: undefined }), !route.category)} href="${href({ ...route, category: undefined, entryId: undefined })}">${escapeHtml(text(route.locale, 'nav.home'))}</a>${categoryLinks}</nav>
+      <p class="visually-hidden" role="status" aria-live="polite" data-route-status></p>
     </header>`;
 }
 
@@ -596,7 +702,7 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
     ? characterCardFacts(content, route.locale, entry)
     : entry.core
     ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
-    : `<span class="entry-card__facts">${entry.facts.slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatFactValue(content, item, route.locale))}`).join(' · ')}</span>`;
+    : `<span class="entry-card__facts">${publicFacts(entry).slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatFactValue(content, item, route.locale))}`).join(' · ')}</span>`;
   return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
 }
 
@@ -604,18 +710,23 @@ function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): s
   const modTier = modTierPresentation(content, entry);
   const enemyModifier = content.manifest.variant === 'full-game' && entry.category === 'enemies' ? ' catalogue-entry-link--enemy' : '';
   const thumbnailModifier = content.manifest.variant === 'full-game' && entry.category === 'enemies' ? ' catalogue-entry-thumbnail--enemy' : '';
-  const thumbnail = entry.visual.assetRefs[0] ? `<img class="catalogue-entry-thumbnail${thumbnailModifier}" src="/${encodeURI(entry.visual.assetRefs[0])}" alt="" aria-hidden="true">` : '';
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${entry.facts.map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
+  const thumbnailRef = entry.visual.thumbnailRef ?? entry.visual.assetRefs[0];
+  const thumbnail = thumbnailRef ? `<img class="catalogue-entry-thumbnail${thumbnailModifier}" src="/${encodeURI(thumbnailRef)}" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low">` : '';
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${publicFacts(entry).map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {
-  return `<section class="search-panel"><label for="wiki-search">${escapeHtml(text(route.locale, 'search.label'))}</label><input id="wiki-search" type="search" autocomplete="off" placeholder="${escapeHtml(text(route.locale, 'search.placeholder'))}" data-search-input /><div class="search-results" data-search-results></div></section>`;
+  return `<section class="search-panel"><label for="wiki-search">${escapeHtml(text(route.locale, 'search.label'))}</label><input id="wiki-search" type="search" autocomplete="off" placeholder="${escapeHtml(text(route.locale, 'search.placeholder'))}" data-search-input /><p class="visually-hidden" role="status" aria-live="polite" data-search-status></p><div class="search-results" data-search-results></div></section>`;
+}
+
+function activeEntryCount(locale: Locale, count: number): string {
+  return `${count} ${text(locale, count === 1 ? 'home.entry' : 'home.entries')}`;
 }
 
 function homePage(route: Route, content: LoadedContent): string {
   const groups = categoryIds.map((category) => {
     const entries = content.manifest.entries.filter((entry) => entry.category === category);
-    return `<a class="category-panel" href="${href({ ...route, category, entryId: undefined })}"><span class="category-panel__index">${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</span><h2>${escapeHtml(categoryLabel(route.locale, category))}</h2><span>${entries.length} ${escapeHtml(text(route.locale, 'home.entries'))}</span><span class="category-panel__arrow">↗</span></a>`;
+    return `<a class="category-panel" href="${href({ ...route, category, entryId: undefined })}"><span class="category-panel__index">${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</span><h2>${escapeHtml(categoryLabel(route.locale, category))}</h2><span>${escapeHtml(activeEntryCount(route.locale, entries.length))}</span><span class="category-panel__arrow">↗</span></a>`;
   }).join('');
   return `<main id="main-content" tabindex="-1"><section class="hero"><div><p class="eyebrow">${escapeHtml(text(route.locale, 'home.eyebrow'))}</p><h1>${escapeHtml(text(route.locale, 'home.title'))}</h1><p class="hero-copy">${escapeHtml(text(route.locale, 'home.copy'))}</p></div><div class="hero-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>${searchMarkup(route)}<section class="category-grid-section"><div class="section-heading"><p class="eyebrow">// 01</p><h2>${escapeHtml(text(route.locale, 'home.categories'))}</h2></div><div class="category-grid">${groups}</div></section></main>`;
 }
@@ -626,11 +737,12 @@ function cataloguePage(route: Route, content: LoadedContent, category: CategoryI
   const rows = entries.map((entry) => catalogueRow(route, content, entry)).join('');
   const cardsHref = href({ ...route, category, entryId: undefined, view: 'cards' });
   const tableHref = href({ ...route, category, entryId: undefined, view: 'table' });
-  const summary = `${entries.length} ${text(route.locale, 'home.entries')}`;
+  const summary = activeEntryCount(route.locale, entries.length);
+  const emptyKey = category === 'achievements' && route.variant === 'steam-demo' ? 'empty.achievements.demo' : 'empty.category';
   const body = route.view === 'table'
-    ? (category === 'cores' ? coreTable(route, content, entries) : category === 'characters' ? characterTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
-    : `<div class="entry-grid">${cards || `<p class="empty-state">${escapeHtml(text(route.locale, 'empty.category'))}</p>`}</div>`;
-  return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${escapeHtml(summary)}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}" href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}" href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${category === 'enemies' ? searchMarkup(route) : ''}${body}</main>`;
+    ? (entries.length === 0 ? `<p class="empty-state" role="status">${escapeHtml(text(route.locale, emptyKey))}</p>` : category === 'cores' ? coreTable(route, content, entries) : category === 'characters' ? characterTable(route, content, entries) : `<div class="table-wrap"><table><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th><th>${escapeHtml(text(route.locale, 'table.facts'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+    : `<div class="entry-grid">${cards || `<p class="empty-state" role="status">${escapeHtml(text(route.locale, emptyKey))}</p>`}</div>`;
+  return `<main id="main-content" tabindex="-1"><section class="catalogue-heading"><p class="eyebrow">// ${String(categoryIds.indexOf(category) + 1).padStart(2, '0')}</p><h1>${escapeHtml(categoryLabel(route.locale, category))}</h1><p>${escapeHtml(summary)}</p><div class="view-switch" aria-label="${escapeHtml(text(route.locale, 'catalogue.view'))}"><a class="${route.view === 'cards' ? 'is-active' : ''}"${currentState(cardsHref, route.view === 'cards')} href="${cardsHref}">${escapeHtml(text(route.locale, 'catalogue.card'))}</a><a class="${route.view === 'table' ? 'is-active' : ''}"${currentState(tableHref, route.view === 'table')} href="${tableHref}">${escapeHtml(text(route.locale, 'catalogue.table'))}</a></div></section>${searchMarkup(route)}${body}</main>`;
 }
 
 function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): string {
@@ -638,18 +750,20 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
   const modTier = modTierPresentation(content, entry);
-  const details = entry.character ? characterDetail(content, route.locale, entry) : entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${entry.facts.map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatFactValue(content, item, route.locale))}</dd></div>`).join('')}</dl></section>`;
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${assetMarkup(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+  const details = entry.character ? characterDetail(content, route.locale, entry) : entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${publicFacts(entry).map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatFactValue(content, item, route.locale))}</dd></div>`).join('')}</dl></section>`;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${detailAssets(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {
   const input = app.querySelector<HTMLInputElement>('[data-search-input]');
   const results = app.querySelector<HTMLDivElement>('[data-search-results]');
-  if (!input || !results) return;
+  const status = app.querySelector<HTMLElement>('[data-search-status]');
+  if (!input || !results || !status) return;
   const update = (): void => {
     const query = input.value.trim().toLocaleLowerCase(route.locale);
     if (!query) {
       results.innerHTML = '';
+      status.textContent = '';
       return;
     }
     const matches = content.manifest.entries.filter((entry) => {
@@ -666,6 +780,7 @@ function bindSearch(route: Route, content: LoadedContent): void {
     results.innerHTML = matches.length
       ? matches.map((entry) => `<a href="${entryLink(route, entry)}"><span>${escapeHtml(categoryLabel(route.locale, entry.category))}</span><strong>${escapeHtml(entryName(content, route.locale, entry))}</strong></a>`).join('')
       : `<p>${escapeHtml(text(route.locale, 'search.empty'))}</p>`;
+    status.textContent = `${matches.length} ${text(route.locale, matches.length === 1 ? 'search.result.one' : 'search.result.many')}`;
   };
   input.addEventListener('input', update);
 }
@@ -676,14 +791,25 @@ function footer(route: Route): string {
 
 function renderError(route: Route): void {
   document.documentElement.lang = route.locale;
-  app.innerHTML = `<div class="error-shell"><section class="error-card"><p class="eyebrow">${escapeHtml(text(route.locale, 'variant.label'))}: ${escapeHtml(route.variant)}</p><h1>${escapeHtml(text(route.locale, 'error.title'))}</h1><p>${escapeHtml(text(route.locale, 'error.copy'))}</p><button type="button" data-retry>${escapeHtml(text(route.locale, 'error.retry'))}</button></section></div>`;
-  app.querySelector<HTMLButtonElement>('[data-retry]')?.addEventListener('click', () => void render());
+  localizeSkipLink(route.locale);
+  document.title = `${text(route.locale, 'error.title')} · Voltswarm Wiki`;
+  app.innerHTML = `<main id="main-content" tabindex="-1" class="error-shell"><section class="error-card"><p class="eyebrow">${escapeHtml(text(route.locale, 'variant.label'))}: ${escapeHtml(variantLabel(route))}</p><h1>${escapeHtml(text(route.locale, 'error.title'))}</h1><p>${escapeHtml(text(route.locale, 'error.copy'))}</p><button type="button" data-retry>${escapeHtml(text(route.locale, 'error.retry'))}</button></section></main>`;
+  app.querySelector<HTMLButtonElement>('[data-retry]')?.addEventListener('click', () => {
+    focusMainAfterRender = true;
+    void render();
+  });
+  if (focusMainAfterRender) {
+    app.querySelector<HTMLElement>('main#main-content')?.focus();
+    focusMainAfterRender = false;
+  }
 }
 
 async function render(): Promise<void> {
   const route = parseRoute();
   const thisRequest = ++requestVersion;
-  app.innerHTML = '<div class="loading-shell" aria-live="polite"><span></span><span></span><span></span></div>';
+  document.documentElement.lang = route.locale;
+  localizeSkipLink(route.locale);
+  app.innerHTML = `<main id="main-content" tabindex="-1" class="loading-shell" aria-busy="true"><p class="visually-hidden" role="status" aria-live="polite">${escapeHtml(text(route.locale, 'loading.status'))}</p><span></span><span></span><span></span></main>`;
   try {
     const content = await loadSelectedVariant(route.variant);
     if (thisRequest !== requestVersion) return;
@@ -696,21 +822,51 @@ async function render(): Promise<void> {
       page = cataloguePage(route, content, route.category);
     }
     app.innerHTML = `${chrome(route, content)}${page}${footer(route)}`;
+    const selectedEntry = route.entryId
+      ? content.manifest.entries.find((entry) => entry.id === route.entryId && entry.category === route.category)
+      : undefined;
+    const pageName = selectedEntry
+      ? entryName(content, route.locale, selectedEntry)
+      : route.category ? categoryLabel(route.locale, route.category) : text(route.locale, 'nav.home');
+    document.title = `${pageName} · ${variantLabel(route)} · Voltswarm Wiki`;
+    localizeSkipLink(route.locale);
     bindSearch(route, content);
+    const routeStatus = app.querySelector<HTMLElement>('[data-route-status]');
+    if (routeStatus) routeStatus.textContent = pageName;
+    if (focusMainAfterRender) {
+      app.querySelector<HTMLElement>('main#main-content')?.focus();
+      focusMainAfterRender = false;
+    }
   } catch {
     if (thisRequest === requestVersion) renderError(route);
   }
 }
 
-window.addEventListener('popstate', () => void render());
+window.addEventListener('popstate', () => {
+  focusMainAfterRender = true;
+  void render();
+});
 window.addEventListener('click', (event) => {
   const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/"]');
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
+  if (!link || link.classList.contains('skip-link') || link.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
   const url = new URL(link.href);
   if (url.origin !== window.location.origin) return;
   event.preventDefault();
   window.history.pushState({}, '', `${url.pathname}${url.search}`);
+  focusMainAfterRender = true;
   void render();
 });
+
+function handleSkipActivation(event: MouseEvent | KeyboardEvent): void {
+  const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.skip-link') : null;
+  if (!target) return;
+  if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  activateMainContent();
+}
+
+document.addEventListener('click', handleSkipActivation, true);
+document.addEventListener('keydown', handleSkipActivation, true);
 
 void render();
