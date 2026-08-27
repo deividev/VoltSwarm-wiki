@@ -1,5 +1,6 @@
 import './style.css';
 import factLocalization from '../content/ui-fact-localization.json';
+import { canonicalWikiHref, normalizeResolvedRoute, normalizeSearchQuery, parseRouteLocation, type WikiRoute } from './routing';
 import {
   categoryIds,
   type CategoryId,
@@ -204,13 +205,7 @@ const factValues = factLocalization.values as Record<Locale, Record<string, stri
 const factUnits = factLocalization.units as Record<Locale, Record<string, string>>;
 const hiddenFactKeys = new Set<string>(factLocalization.hiddenFactKeys);
 
-interface Route {
-  variant: VariantId;
-  locale: Locale;
-  category?: CategoryId;
-  entryId?: string;
-  view: 'cards' | 'table';
-}
+type Route = WikiRoute;
 
 interface LoadedContent {
   manifest: WikiManifest;
@@ -244,39 +239,17 @@ function activateMainContent(): void {
   }
   // Keep the intent through any in-flight loading -> success/error replacement.
   focusMainAfterRender = true;
-  window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}#main-content`);
+  window.history.replaceState({}, '', `${canonicalWikiHref(parseRoute())}#main-content`);
   main.scrollIntoView({ block: 'start' });
   main.focus({ preventScroll: true });
 }
 
 function parseRoute(): Route {
-  const segments = window.location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-  const requestedVariant = segments[0];
-  const variant = variantIds.includes(requestedVariant as VariantId) ? requestedVariant as VariantId : 'full-game';
-  const requestedCategory = segments[1];
-  const category = categoryIds.includes(requestedCategory as CategoryId) ? requestedCategory as CategoryId : undefined;
-  const requestedLocale = new URLSearchParams(window.location.search).get('lang');
-  const locale: Locale = requestedLocale === 'es' ? 'es' : 'en';
-  const requestedView = new URLSearchParams(window.location.search).get('view');
-  return {
-    variant,
-    locale,
-    category,
-    entryId: category && segments[2] ? segments[2] : undefined,
-    view: requestedView === 'table' ? 'table' : 'cards',
-  };
+  return parseRouteLocation(window.location.pathname, window.location.search).route;
 }
 
 function href(route: Route): string {
-  const segments: string[] = [route.variant];
-  if (route.category) segments.push(route.category);
-  if (route.entryId) segments.push(route.entryId);
-  const path = segments.map(encodeURIComponent).join('/');
-  const parameters = new URLSearchParams();
-  if (route.locale === 'es') parameters.set('lang', 'es');
-  if (route.category && !route.entryId && route.view === 'table') parameters.set('view', 'table');
-  const query = parameters.toString();
-  return `/${path}${query ? `?${query}` : ''}`;
+  return canonicalWikiHref(route);
 }
 
 function escapeHtml(value: string): string {
@@ -456,7 +429,7 @@ function humanize(key: string, locale: Locale): string {
 
 function currentState(hrefValue: string, active: boolean): string {
   if (!active) return '';
-  const current = `${window.location.pathname}${window.location.search}`;
+  const current = canonicalWikiHref(parseRoute());
   return ` aria-current="${hrefValue === current ? 'page' : 'true'}"`;
 }
 
@@ -716,7 +689,7 @@ function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): s
 }
 
 function searchMarkup(route: Route): string {
-  return `<section class="search-panel"><label for="wiki-search">${escapeHtml(text(route.locale, 'search.label'))}</label><input id="wiki-search" type="search" autocomplete="off" placeholder="${escapeHtml(text(route.locale, 'search.placeholder'))}" data-search-input /><p class="visually-hidden" role="status" aria-live="polite" data-search-status></p><div class="search-results" data-search-results></div></section>`;
+  return `<section class="search-panel"><label for="wiki-search">${escapeHtml(text(route.locale, 'search.label'))}</label><input id="wiki-search" type="search" autocomplete="off" value="${escapeHtml(route.query)}" placeholder="${escapeHtml(text(route.locale, 'search.placeholder'))}" data-search-input /><p class="visually-hidden" role="status" aria-live="polite" data-search-status></p><div class="search-results" data-search-results></div></section>`;
 }
 
 function activeEntryCount(locale: Locale, count: number): string {
@@ -759,8 +732,19 @@ function bindSearch(route: Route, content: LoadedContent): void {
   const results = app.querySelector<HTMLDivElement>('[data-search-results]');
   const status = app.querySelector<HTMLElement>('[data-search-status]');
   if (!input || !results || !status) return;
-  const update = (): void => {
-    const query = input.value.trim().toLocaleLowerCase(route.locale);
+  const updateCanonicalSearchState = (): void => {
+    route.query = normalizeSearchQuery(input.value);
+    const currentHash = window.location.hash;
+    window.history.replaceState({}, '', `${href(route)}${currentHash}`);
+    app.querySelectorAll<HTMLAnchorElement>('a[href^="/?route="]').forEach((link) => {
+      const target = new URL(link.href);
+      const targetRoute = parseRouteLocation(target.pathname, target.search).route;
+      link.setAttribute('href', href({ ...targetRoute, query: route.query }));
+    });
+  };
+  const update = (writeHistory: boolean): void => {
+    if (writeHistory) updateCanonicalSearchState();
+    const query = normalizeSearchQuery(input.value).toLocaleLowerCase(route.locale);
     if (!query) {
       results.innerHTML = '';
       status.textContent = '';
@@ -782,7 +766,8 @@ function bindSearch(route: Route, content: LoadedContent): void {
       : `<p>${escapeHtml(text(route.locale, 'search.empty'))}</p>`;
     status.textContent = `${matches.length} ${text(route.locale, matches.length === 1 ? 'search.result.one' : 'search.result.many')}`;
   };
-  input.addEventListener('input', update);
+  input.addEventListener('input', () => update(true));
+  update(false);
 }
 
 function footer(route: Route): string {
@@ -805,7 +790,7 @@ function renderError(route: Route): void {
 }
 
 async function render(): Promise<void> {
-  const route = parseRoute();
+  let route = parseRoute();
   const thisRequest = ++requestVersion;
   document.documentElement.lang = route.locale;
   localizeSkipLink(route.locale);
@@ -813,6 +798,15 @@ async function render(): Promise<void> {
   try {
     const content = await loadSelectedVariant(route.variant);
     if (thisRequest !== requestVersion) return;
+    const resolvedRoute = normalizeResolvedRoute(route, content.manifest.entries);
+    if (resolvedRoute !== route) {
+      route = resolvedRoute;
+      focusMainAfterRender = true;
+    }
+    const canonicalUrl = href(route);
+    if (`${window.location.pathname}${window.location.search}` !== canonicalUrl) {
+      window.history.replaceState({}, '', `${canonicalUrl}${window.location.hash}`);
+    }
     document.documentElement.lang = route.locale;
     let page = homePage(route, content);
     if (route.category && route.entryId) {

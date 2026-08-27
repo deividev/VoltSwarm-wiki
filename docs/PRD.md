@@ -52,7 +52,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | Variant selector | The site switches between Steam Demo and full game. The Steam Demo source is `codex/demo-map1` and the full-game source is `codex/map-2`. Each variant loads an isolated manifest and exposes its exact source build version. |
 | Canonical source | Gameplay source remains canonical. A manual sync command must generate each isolated normalized variant manifest before review/publish. Generated manifests are committed and versioned with the wiki source as reviewed public-content changes. |
 | Rendering boundary | Browser code reads declarative generated data only. It does not import or run game runtime modules (for example, `src/weapons.ts`). |
-| Hosting | The implementation will be validated and then deployed as a static Cloudflare Pages site, initially at `voltswarm-wiki.pages.dev`. Create the Pages project in a user-owned Cloudflare account only when deployment is authorized. Pages deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. A custom domain is explicitly deferred; a later migration must preserve variant-aware URLs. Vercel Hobby is not the planned host because of its non-commercial restriction. |
+| Hosting | The implementation is validated and packaged for OpenAI Sites. Every public Wiki route requests `/` and carries its logical path in the validated `route` query parameter because the Sites edge may redirect unknown physical paths before the project Worker runs. Publishing deploys only reviewed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. |
 
 ## 4. Functional requirements
 
@@ -75,7 +75,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | FR-08 | Provide search over entries in the active variant only. |
 | FR-09 | Show grouped category catalogues for every in-scope category. |
 | FR-10 | Make each entry card/table row link to its own detail page. |
-| FR-11 | Support direct URLs for the active-variant category and entry detail pages. |
+| FR-11 | Support reload-safe direct URLs for active-variant category and entry detail pages using canonical root-query URLs such as `/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es`. |
 
 ### 4.3 Catalogue and detail presentation
 
@@ -125,6 +125,11 @@ Home
 - A category page shows a single active variant at a time.
 - Entry URLs identify both variant and stable entry ID, so a valid URL cannot accidentally resolve the same ID from another manifest.
 - Search, cards, tables, breadcrumbs, and detail links preserve the active variant context.
+- Generated and programmatic Wiki links always request `/`; the logical route is the first query parameter, followed deterministically by optional `lang`, `view`, and `q` state without duplicate keys.
+- The parser prefers a validated `route` query value. Only when that key is absent may local/development navigation fall back to `location.pathname`; after a successful legacy-path load, `history.replaceState` canonicalizes the address without a network redirect.
+- Unsafe or malformed explicit route values fail to the Full Game home. A route must be an origin-relative logical path rooted at `/steam-demo` or `/full-game`; protocols, `//`, controls, backslashes, query/fragment delimiters, traversal-like IDs, unknown categories, and excess segments are rejected.
+- After the selected manifest loads, a syntactically valid detail ID that does not exist in its selected category canonicalizes to that category catalogue with `entryId` removed while preserving language, view, and search state.
+- `#main-content` remains a same-page skip target and may coexist with canonical query state without becoming part of logical routing.
 
 ## 6. Canonical data and import contract
 
@@ -140,7 +145,7 @@ The game repository is the sole authority for gameplay content and values. Durin
 6. The generated manifest and synchronized assets are committed and versioned with the wiki source as a reviewed public-content change, not untracked local artifacts.
 7. The browser renders that manifest and its synchronized assets and does not execute game runtime modules.
 
-The sync boundary may access the game repository during manual generation, but Cloudflare Pages deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. The deployed browser bundle must contain no direct game-module import or runtime dependency.
+The sync boundary may access the game repository during manual generation, but OpenAI Sites deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. The deployed browser bundle must contain no direct game-module import or runtime dependency.
 
 ### 6.2 Manifest isolation
 
@@ -303,9 +308,9 @@ The projection must distinguish additive rating, additive percentage points, mul
 | Concern | v1 requirement |
 |---|---|
 | Output | Static HTML, CSS, JavaScript, selected-variant synchronized approved assets, and generated variant manifests. |
-| Runtime | No database, server runtime, authentication, or browser execution of game modules. |
+| Runtime | A static client behind a minimal Sites Worker boundary. The Worker serves assets and the client navigation shell; there is no application database, authentication service, content-sync runtime, or browser execution of game modules. |
 | Content refresh | Manually run sync for each variant before every review/publish candidate. Commit and version each generated manifest and its synchronized approved assets with the wiki source as a reviewed public-content change. Browser visitors never run the sync script. |
-| Hosting | Deploy to Cloudflare Pages after implementation and validation, initially at `voltswarm-wiki.pages.dev`. Create the Pages project in a user-owned Cloudflare account only when deployment is authorized. Pages deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. A custom domain is explicitly deferred; a later migration must preserve variant-aware URLs. |
+| Hosting | Deploy the validated package through OpenAI Sites only after explicit authorization. The package includes only reviewed wiki source, manifests, and synchronized approved assets; the root-query routing contract must remain intact. |
 | Hosting exclusion | Do not plan for Vercel Hobby; it is not compatible with the intended commercial use. |
 | Deployment now | No deployment is authorized in this planning task. |
 
@@ -326,6 +331,9 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Switching variants replaces the active data source with the appropriate isolated manifest.
 - [ ] Search, catalogues, tables, detail pages, images, and version labels never mix variants.
 - [ ] A shared route resolves deterministically to an entry in one specified variant.
+- [ ] Every generated Wiki link uses `/?route=...`; copied English/Spanish detail, catalogue, view, and search URLs reload from the server root without relying on a physical deep path.
+- [ ] Invalid explicit route values fail safely, legacy local paths canonicalize with `replaceState`, and back/forward, exact/ancestor `aria-current`, title/focus, skip, retry, and query-state preservation remain correct.
+- [ ] Well-formed unknown detail IDs canonicalize after manifest resolution to the exact English/Spanish category catalogue URL and remain correct through reload and back/forward navigation.
 - [ ] Every category has both card and table views driven from the same entry collection.
 
 ### Localization and public readiness
@@ -339,10 +347,10 @@ The projection must distinguish additive rating, additive percentage points, mul
 
 ### Delivery
 
-- [ ] The site is static and has no database/server-runtime dependency.
-- [ ] Cloudflare Pages deploys only committed wiki source, generated variant manifests, and synchronized approved assets and never needs game-repository access at build time, initially at `voltswarm-wiki.pages.dev`.
-- [ ] The Pages project is created in a user-owned Cloudflare account only when deployment is authorized; any later custom-domain migration preserves variant-aware URLs.
-- [ ] After implementation, sync validation and the site validation/build complete before Cloudflare Pages deployment.
+- [ ] The static client and minimal Sites Worker boundary require no application database, authentication service, content-sync runtime, or game-module execution.
+- [ ] OpenAI Sites deploys only committed wiki source, generated variant manifests, and synchronized approved assets and never needs game-repository access at build time.
+- [ ] Sites publishing is performed only when authorized; any later domain migration preserves the root-query URL contract.
+- [ ] After implementation, sync validation and the site validation/build complete before Sites deployment.
 - [ ] No deployment occurs until implementation and validation are complete and authorized.
 
 ## 11. Implementation handoff checklist
@@ -352,7 +360,7 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Implement the manual sync command and fail-closed validation.
 - [ ] Implement isolated variant loading, route context, bilingual catalogs, global search, catalogues, card/table views, and details.
 - [ ] Validate static output and both source snapshots.
-- [ ] Deploy to Cloudflare Pages only after validation and authorization.
+- [ ] Deploy through OpenAI Sites only after validation and authorization.
 
 
 ## Current publication snapshot (2026-08-27)

@@ -4,6 +4,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import sharp from 'sharp';
+import ts from 'typescript';
 import { sitesWorkerSource } from './sites-worker-source.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -31,6 +32,70 @@ function validateRoutingControlFileAbsence() {
   if (forbiddenFiles.length) {
     const displayPaths = [...new Set(forbiddenFiles.map((file) => relative(root, file).replaceAll('\\', '/')))];
     fail(`Conflicting static routing control files must be absent from source and the Sites build: ${displayPaths.join(', ')}.`);
+  }
+}
+
+async function validateCanonicalRoutingModel(routingSource) {
+  const compiled = ts.transpileModule(routingSource, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  }).outputText;
+  const routing = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+  const canonicalDetail = '/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es&view=table&q=rack+hauler';
+  const detailRoute = {
+    variant: 'full-game', locale: 'es', category: 'characters', entryId: 'character.rack-hauler', view: 'table', query: 'rack hauler',
+  };
+  if (routing.canonicalWikiHref(detailRoute) !== canonicalDetail) {
+    fail('Canonical Wiki URLs must request root and order route, lang, view, and q deterministically.');
+  }
+  const preferred = routing.parseRouteLocation('/steam-demo/maps', `?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es&view=table&q=rack+hauler`);
+  if (routing.canonicalWikiHref(preferred.route) !== canonicalDetail || preferred.source !== 'query') {
+    fail('Validated route query state must take precedence over the physical pathname.');
+  }
+  const legacy = routing.parseRouteLocation('/steam-demo/achievements', '?lang=es');
+  if (legacy.source !== 'pathname' || routing.canonicalWikiHref(legacy.route) !== '/?route=%2Fsteam-demo%2Fachievements&lang=es') {
+    fail('A valid legacy physical route must normalize to the root-query reload model.');
+  }
+  const invalidOnLegacyPath = routing.parseRouteLocation('/steam-demo/maps', '?route=https%3A%2F%2Fattacker.example%2F&lang=es');
+  if (invalidOnLegacyPath.source !== 'default' || routing.canonicalWikiHref(invalidOnLegacyPath.route) !== '/?route=%2Ffull-game&lang=es') {
+    fail('An explicitly invalid route query must fail safely to the default instead of trusting the physical pathname.');
+  }
+  const unsafeRoutes = [
+    '//attacker.example/', 'https://attacker.example/', '/full-game//characters', '/full-game/characters/entry/extra',
+    '/full-game/unknown', '/full-game/characters/../maps', '/full-game/characters/bad\\id', '/full-game/characters/bad?view=table',
+    '/full-game/characters/%2F%2Fattacker.example', `/full-game/characters/bad${String.fromCharCode(0)}id`,
+  ];
+  for (const unsafeRoute of unsafeRoutes) {
+    if (routing.parseLogicalRoute(unsafeRoute) !== null) fail(`Unsafe logical route was accepted: ${JSON.stringify(unsafeRoute)}.`);
+  }
+  const normalized = routing.parseRouteLocation('/', '?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler%2F&lang=es&lang=en&view=table&view=cards&q=%20rack%20');
+  if (routing.canonicalWikiHref(normalized.route) !== '/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es&view=table&q=rack') {
+    fail('Duplicate and non-canonical query state must collapse deterministically.');
+  }
+  const knownEntries = [
+    { id: 'character.rack-hauler', category: 'characters' },
+    { id: 'map.scrapyard', category: 'maps' },
+  ];
+  const unknownEntryCases = [
+    {
+      input: '/?route=%2Ffull-game%2Fcharacters%2Fcharacter.not-published',
+      expected: '/?route=%2Ffull-game%2Fcharacters',
+    },
+    {
+      input: '/?route=%2Fsteam-demo%2Fmaps%2Fmap.not-published&lang=es&view=table&q=mapa',
+      expected: '/?route=%2Fsteam-demo%2Fmaps&lang=es&view=table&q=mapa',
+    },
+  ];
+  for (const { input, expected } of unknownEntryCases) {
+    const inputUrl = new URL(input, 'https://wiki.example');
+    const unresolved = routing.parseRouteLocation(inputUrl.pathname, inputUrl.search).route;
+    const resolved = routing.normalizeResolvedRoute(unresolved, knownEntries);
+    if (resolved.entryId !== undefined || routing.canonicalWikiHref(resolved) !== expected) {
+      fail(`A well-formed unknown entry ID must normalize to its selected category catalogue: ${input}.`);
+    }
+  }
+  const knownDetail = routing.parseRouteLocation('/', '?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler').route;
+  if (routing.normalizeResolvedRoute(knownDetail, knownEntries) !== knownDetail) {
+    fail('Manifest resolution must preserve a known detail route exactly.');
   }
 }
 
@@ -123,6 +188,27 @@ async function validateSitesWorkerBehavior(workerSource) {
   });
   if (externalRedirectRoute.response.status !== 200 || externalRedirectRoute.requests.length !== 2) {
     fail('Sites Worker must not propagate ASSETS redirects for Wiki SPA routes.');
+  }
+}
+
+function validateHostingDocumentation(documents) {
+  const requiredFragments = ['OpenAI Sites', 'static client', 'minimal Sites Worker'];
+  const legacyContradictions = [
+    /\bCloudflare Pages\b/iu,
+    /\bno (?:database,?\s*)?server runtime\b/iu,
+    /\bno database\/server-runtime dependency\b/iu,
+    /\bwithout (?:a )?server runtime\b/iu,
+  ];
+  for (const [documentName, documentSource] of documents) {
+    for (const fragment of requiredFragments) {
+      if (!documentSource.includes(fragment)) fail(`${documentName} must document the OpenAI Sites static client and minimal Worker boundary: ${fragment}.`);
+    }
+    const currentClaims = documentSource.split(/\r?\n/u)
+      .filter((line) => !/^>\s*(?:historical|source[- ]history|formerly|legacy record)\b/iu.test(line));
+    for (const pattern of legacyContradictions) {
+      const contradictoryLine = currentClaims.find((line) => pattern.test(line));
+      if (contradictoryLine) fail(`${documentName} contains contradictory legacy hosting guidance: ${contradictoryLine.trim()}`);
+    }
   }
 }
 
@@ -227,10 +313,16 @@ try {
   if (workerSource !== sitesWorkerSource) fail('Sites Worker entrypoint differs from the deterministic expected source.');
   await validateSitesWorkerBehavior(workerSource);
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
+  const routingSource = readFileSync(join(root, 'src', 'routing.ts'), 'utf8');
+  await validateCanonicalRoutingModel(routingSource);
   const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
   const syncSource = readFileSync(join(root, 'tools', 'sync-content.mjs'), 'utf8');
   const contentValidationSource = readFileSync(join(root, 'tools', 'validate-content.mjs'), 'utf8');
   const indexSource = readFileSync(join(root, 'index.html'), 'utf8');
+  const readmeSource = readFileSync(join(root, 'README.md'), 'utf8');
+  const prdSource = readFileSync(join(root, 'docs', 'PRD.md'), 'utf8');
+  const proposalSource = readFileSync(join(root, 'docs', 'PROPOSAL.md'), 'utf8');
+  validateHostingDocumentation([['README', readmeSource], ['PRD', prdSource], ['Proposal', proposalSource]]);
   const factLocalization = JSON.parse(readFileSync(join(root, 'content', 'ui-fact-localization.json'), 'utf8'));
   for (const fragment of [
     '${searchMarkup(route)}${body}',
@@ -287,8 +379,33 @@ try {
     fail('aria-current helper source boundaries are missing or reversed.');
   }
   const currentStateSource = uiSource.slice(currentStateStart, currentStateEnd);
-  for (const fragment of ['window.location.pathname', 'window.location.search', "hrefValue === current ? 'page' : 'true'"]) {
+  for (const fragment of ['canonicalWikiHref(parseRoute())', "hrefValue === current ? 'page' : 'true'"]) {
     if (!currentStateSource.includes(fragment)) fail(`aria-current exact-page contract drifted: ${fragment}`);
+  }
+  for (const fragment of [
+    "parameters.set('route', logicalRoute(route))", "return `/?${parameters.toString()}`", "parameters.has('route')",
+    "queryRoute ?? pathnameRoute ?? parseLogicalRoute(defaultLogicalRoute)", "value.startsWith('//')", 'unsafeLogicalRoute.test(value)',
+  ]) {
+    if (!routingSource.includes(fragment)) fail(`Canonical route parser/builder safety contract drifted: ${fragment}`);
+  }
+  for (const fragment of [
+    'window.history.replaceState({}, \'\', `${canonicalUrl}${window.location.hash}`)',
+    'const resolvedRoute = normalizeResolvedRoute(route, content.manifest.entries)',
+    'route = resolvedRoute',
+    'focusMainAfterRender = true',
+    "app.querySelectorAll<HTMLAnchorElement>('a[href^=\"/?route=\"]')",
+    "window.history.pushState({}, '', `${url.pathname}${url.search}`)",
+    'value="${escapeHtml(route.query)}"',
+  ]) {
+    if (!uiSource.includes(fragment)) fail(`Canonical navigation/search history contract drifted: ${fragment}`);
+  }
+  if (/href=["']\/(?:steam-demo|full-game)(?:[/?"'])/.test(uiSource) || /href=["']\/(?:steam-demo|full-game)(?:[/?"'])/.test(indexSource)) {
+    fail('Wiki source must not emit physical-path hrefs for logical routes.');
+  }
+  for (const [documentName, documentSource] of [['README', readmeSource], ['PRD', prdSource]]) {
+    for (const fragment of ['/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es', 'OpenAI Sites', 'root-query']) {
+      if (!documentSource.includes(fragment)) fail(`${documentName} no longer documents the canonical reload-safe routing contract: ${fragment}.`);
+    }
   }
   if (/\? ' aria-current="page"'/.test(uiSource)) fail('Active navigation controls must not claim exact page identity without URL equality.');
   if (JSON.stringify(factLocalization.hiddenFactKeys) !== JSON.stringify(['visualReferences', 'iconStates'])) fail('Internal fact-hiding contract drifted.');

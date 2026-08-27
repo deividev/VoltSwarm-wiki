@@ -18,7 +18,10 @@ Players and the team can browse the exact active content for either the Steam De
 | Public contract | Active spoilers and provisional content are public in v1, with the active variant and exact source build version always visible. |
 | Languages | English and Spanish at launch; English is extracted canonical copy and Spanish is a concise, faithful translation catalog linked by stable IDs. |
 | Experience | Industrial-voxel Voltswarm UI with global navigation, search, grouped catalogues, visual/table views, and linked details. Megabonk Wiki informs information architecture only. |
-| Hosting | Static Cloudflare Pages deployment after implementation and validation, initially at `voltswarm-wiki.pages.dev`. Create the Pages project in a user-owned Cloudflare account only when deployment is authorized. Pages deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. A custom domain is explicitly deferred; a later migration must preserve variant-aware URLs. No database, server runtime, or deployment work is part of this planning task. |
+| Public routing | All generated links request `/` and encode the validated logical `/steam-demo` or `/full-game` path in `route`, followed deterministically by optional `lang`, `view`, and `q`. This is the authoritative deep-link/reload model for OpenAI Sites; physical paths are local/backward-compatible input only. |
+| Hosting | OpenAI Sites deployment after implementation, validation, and explicit authorization. Sites receives only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. The root-query public URL contract must survive any later domain migration. |
+
+The hosted application is a static client behind a minimal Sites Worker boundary. The Worker serves reviewed static assets and the client navigation shell; it does not sync game content, execute gameplay modules, persist application data, or authenticate users.
 
 ## Implementation boundary
 

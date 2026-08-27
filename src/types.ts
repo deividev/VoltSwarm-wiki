@@ -1,18 +1,7 @@
-export const variantIds = ['steam-demo', 'full-game'] as const;
-export type VariantId = (typeof variantIds)[number];
+import type { CategoryId, VariantId } from './routing';
 
-export const categoryIds = [
-  'weapons',
-  'cores',
-  'mods',
-  'characters',
-  'enemies',
-  'bosses',
-  'maps',
-  'contracts',
-  'achievements',
-] as const;
-export type CategoryId = (typeof categoryIds)[number];
+export { categoryIds, variantIds } from './routing';
+export type { CategoryId, VariantId } from './routing';
 
 export type Locale = 'en' | 'es';
 
