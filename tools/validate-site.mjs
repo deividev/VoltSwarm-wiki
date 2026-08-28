@@ -99,6 +99,51 @@ async function validateCanonicalRoutingModel(routingSource) {
   }
 }
 
+async function validateAchievementPresentationModel(presentationSource) {
+  const compiled = ts.transpileModule(presentationSource, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  }).outputText;
+  const presentation = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+  const requirement = 'SENTINEL unlock requirement';
+  const achievement = presentation.achievementPresentation('achievements', requirement);
+  const expected = {
+    cardDescription: requirement,
+    tableRequirement: requirement,
+    detailRequirement: requirement,
+    showDetailSummary: false,
+    showProvenance: false,
+  };
+  if (JSON.stringify(achievement) !== JSON.stringify(expected)) {
+    fail('Achievement presentation must project the canonical unlock requirement once to every public surface and suppress internal detail metadata.');
+  }
+  if (presentation.achievementPresentation('weapons', '') !== null) {
+    fail('Achievement presentation rules must not affect non-achievement categories.');
+  }
+  let rejectedEmptyRequirement = false;
+  try { presentation.achievementPresentation('achievements', '   '); } catch { rejectedEmptyRequirement = true; }
+  if (!rejectedEmptyRequirement) fail('Achievement presentation must reject an empty unlock requirement.');
+  for (const internalRequirement of [
+    'achievement.full-capacity',
+    'achievements.achievement.full-capacity.description',
+    'steamApiName',
+    'ACH_FULL_CAPACITY',
+    'src/achievements.ts · ACHIEVEMENT_REGISTRY.full_capacity',
+    'https://internal.example/achievement/full-capacity',
+  ]) {
+    let rejected = false;
+    try { presentation.achievementPresentation('achievements', internalRequirement); } catch { rejected = true; }
+    if (!rejected) fail(`Achievement presentation accepted internal identifier or source location: ${internalRequirement}.`);
+  }
+  const facts = [{ key: 'steamApiName' }, { key: 'hidden' }, { key: 'publicValue' }];
+  if (presentation.publicFactsForCategory('achievements', facts, new Set()).length !== 0) {
+    fail('Achievement presentation must suppress every internal fact regardless of localization state.');
+  }
+  const publicWeaponFacts = presentation.publicFactsForCategory('weapons', facts, new Set(['hidden']));
+  if (publicWeaponFacts.map((fact) => fact.key).join('|') !== 'steamApiName|publicValue') {
+    fail('Non-achievement fact filtering must preserve its existing hidden-key behavior.');
+  }
+}
+
 async function validateSitesWorkerBehavior(workerSource) {
   const moduleUrl = `data:text/javascript;base64,${Buffer.from(workerSource).toString('base64')}`;
   const worker = (await import(moduleUrl)).default;
@@ -315,6 +360,8 @@ try {
   const uiSource = readFileSync(join(root, 'src', 'main.ts'), 'utf8');
   const routingSource = readFileSync(join(root, 'src', 'routing.ts'), 'utf8');
   await validateCanonicalRoutingModel(routingSource);
+  const achievementPresentationSource = readFileSync(join(root, 'src', 'achievement-presentation.ts'), 'utf8');
+  await validateAchievementPresentationModel(achievementPresentationSource);
   const cssSource = readFileSync(join(root, 'src', 'style.css'), 'utf8');
   const syncSource = readFileSync(join(root, 'tools', 'sync-content.mjs'), 'utf8');
   const contentValidationSource = readFileSync(join(root, 'tools', 'validate-content.mjs'), 'utf8');
@@ -336,7 +383,7 @@ try {
     "'nav.categories': 'Wiki categories'", "'nav.categories': 'Categorías de la wiki'",
     "'skip.content': 'Skip to content'", "'skip.content': 'Saltar al contenido'",
     "'empty.achievements.demo'", 'entries.length === 0 ? `<p class="empty-state" role="status"',
-    "'achievement.steamApiName'", "'achievement.hidden'", "'achievement.iconStates'",
+    "'achievement.requirement': 'Unlock requirement'", "'achievement.requirement': 'Requisito de desbloqueo'",
     "'ground-texture': 'Scrapyard ground texture'", "'arena-wall': 'Scrapyard arena wall'",
     "'ground-texture': 'Textura del suelo del Desguace'", "'arena-wall': 'Muro de la arena del Desguace'",
     "Missing gallery visual-role inventory", "activeEntryCount(route.locale, entries.length)",
@@ -351,6 +398,25 @@ try {
     "import factLocalization from '../content/ui-fact-localization.json'", 'publicFacts(entry)', 'entry.visual.thumbnailRef',
     'function formatNumericFactValue(', "Missing numeric display semantics for fact key", "return `×${number}`", "return `${number}%${suffix ? ` ${suffix}` : ''}`",
   ]) if (!uiSource.includes(fragment)) fail(`Static UI/accessibility contract drifted: ${fragment}`);
+  for (const fragment of [
+    "import { achievementPresentation, publicFactsForCategory } from './achievement-presentation'",
+    'return publicFactsForCategory(entry.category, entry.facts, hiddenFactKeys);',
+    'achievement?.cardDescription ?? description',
+    'achievement.tableRequirement',
+    'achievement.detailRequirement',
+    "text(route.locale, 'achievement.requirement')",
+    'achievement?.showProvenance === false',
+    'achievement?.showDetailSummary ?? true',
+  ]) {
+    if (!uiSource.includes(fragment)) fail(`Achievement player-facing requirement contract drifted: ${fragment}`);
+  }
+  for (const internalAchievementLabel of [
+    "'achievement.steamApiName'",
+    "'achievement.hidden'",
+    "'achievement.iconStates'",
+  ]) {
+    if (uiSource.includes(internalAchievementLabel)) fail(`Achievement UI must not expose internal metadata labels: ${internalAchievementLabel}`);
+  }
   if (uiSource.includes('manifest.variantLabel')) fail('Localized chrome and document titles must not render the raw English manifest variant label.');
   if (!indexSource.includes('class="skip-link" href="#main-content"')) fail('Same-page skip-link target drifted.');
   if (!uiSource.includes('app.innerHTML = `<main id="main-content" tabindex="-1" class="loading-shell"')

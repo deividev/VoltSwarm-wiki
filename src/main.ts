@@ -1,5 +1,6 @@
 import './style.css';
 import factLocalization from '../content/ui-fact-localization.json';
+import { achievementPresentation, publicFactsForCategory } from './achievement-presentation';
 import { canonicalWikiHref, normalizeResolvedRoute, normalizeSearchQuery, parseRouteLocation, type WikiRoute } from './routing';
 import {
   categoryIds,
@@ -101,9 +102,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'empty.achievements.demo': 'Achievements are not available in the Steam Demo build.',
     'achievement.achieved': 'Achieved',
     'achievement.locked': 'Locked',
-    'achievement.steamApiName': 'Steam API name',
-    'achievement.hidden': 'Hidden',
-    'achievement.iconStates': 'Icon states',
+    'achievement.requirement': 'Unlock requirement',
     'value.true': 'Yes',
     'value.false': 'No',
     'chrome.version': 'Game version',
@@ -187,9 +186,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'empty.achievements.demo': 'Los logros no están disponibles en la versión Demo de Steam.',
     'achievement.achieved': 'Conseguido',
     'achievement.locked': 'Bloqueado',
-    'achievement.steamApiName': 'Nombre de la API de Steam',
-    'achievement.hidden': 'Oculto',
-    'achievement.iconStates': 'Estados del icono',
+    'achievement.requirement': 'Requisito de desbloqueo',
     'value.true': 'Sí',
     'value.false': 'No',
     'chrome.version': 'Versión del juego',
@@ -434,7 +431,11 @@ function currentState(hrefValue: string, active: boolean): string {
 }
 
 function publicFacts(entry: WikiEntry): WikiEntry['facts'] {
-  return entry.facts.filter((fact) => !hiddenFactKeys.has(fact.key));
+  return publicFactsForCategory(entry.category, entry.facts, hiddenFactKeys);
+}
+
+function achievementRequirement(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
+  return entry.copy.descriptionId ? contentCopy(content, locale, entry.copy.descriptionId) : '';
 }
 
 function entryName(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
@@ -670,13 +671,17 @@ function chrome(route: Route, content: LoadedContent): string {
 function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): string {
   const name = entryName(content, route.locale, entry);
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
+  const achievement = achievementPresentation(entry.category, description);
   const modTier = modTierPresentation(content, entry);
   const concise = entry.character
     ? characterCardFacts(content, route.locale, entry)
     : entry.core
     ? `${coreTierStrip(content, route.locale, entry)}<span class="entry-card__facts">${escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId))}</span>`
+    : achievement
+    ? ''
     : `<span class="entry-card__facts">${publicFacts(entry).slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatFactValue(content, item, route.locale))}`).join(' · ')}</span>`;
-  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${description ? `<p>${escapeHtml(description)}</p>` : ''}${concise}</div></a>`;
+  const cardDescription = achievement?.cardDescription ?? description;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${cardDescription ? `<p>${escapeHtml(cardDescription)}</p>` : ''}${concise}</div></a>`;
 }
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
@@ -685,7 +690,11 @@ function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): s
   const thumbnailModifier = content.manifest.variant === 'full-game' && entry.category === 'enemies' ? ' catalogue-entry-thumbnail--enemy' : '';
   const thumbnailRef = entry.visual.thumbnailRef ?? entry.visual.assetRefs[0];
   const thumbnail = thumbnailRef ? `<img class="catalogue-entry-thumbnail${thumbnailModifier}" src="/${encodeURI(thumbnailRef)}" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low">` : '';
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${publicFacts(entry).map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('')}</td></tr>`;
+  const achievement = achievementPresentation(entry.category, achievementRequirement(content, route.locale, entry));
+  const facts = achievement
+    ? `<div><strong>${escapeHtml(text(route.locale, 'achievement.requirement'))}</strong><span>${escapeHtml(achievement.tableRequirement)}</span></div>`
+    : publicFacts(entry).map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('');
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${facts}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -723,8 +732,18 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
   const description = entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '';
   const back = href({ ...route, category: entry.category, entryId: undefined });
   const modTier = modTierPresentation(content, entry);
-  const details = entry.character ? characterDetail(content, route.locale, entry) : entry.core ? coreDetail(content, route.locale, entry) : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${publicFacts(entry).map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatFactValue(content, item, route.locale))}</dd></div>`).join('')}</dl></section>`;
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${detailAssets(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p></div></article></main>`;
+  const achievement = achievementPresentation(entry.category, description);
+  const isAchievement = achievement !== null;
+  const details = entry.character
+    ? characterDetail(content, route.locale, entry)
+    : entry.core
+    ? coreDetail(content, route.locale, entry)
+    : isAchievement
+    ? `<section><h2>${escapeHtml(text(route.locale, 'achievement.requirement'))}</h2><p class="detail-description">${escapeHtml(achievement.detailRequirement)}</p></section>`
+    : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${publicFacts(entry).map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatFactValue(content, item, route.locale))}</dd></div>`).join('')}</dl></section>`;
+  const provenance = achievement?.showProvenance === false ? '' : `<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p>`;
+  const showSummary = achievement?.showDetailSummary ?? true;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${detailAssets(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description && showSummary ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}${provenance}</div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {
