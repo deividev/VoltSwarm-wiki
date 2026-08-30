@@ -24,8 +24,8 @@ jobs:
       - name: Check out Wiki source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: deividev/VoltSwarm-wiki
-          ref: main
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
 
       - name: Check out game source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
