@@ -28,7 +28,7 @@ const fullGameEnemyOrder = ['enemy.voltling', 'enemy.drone', 'enemy.roller', 'en
 
 const labels: Record<Locale, Record<string, string>> = {
   en: {
-    'site.kicker': 'Official design-state reference',
+    'site.kicker': 'Official player guide',
     'site.title': 'VOLTSWARM // CONTENT WIKI',
     'nav.home': 'Home',
     'nav.weapons': 'Weapons',
@@ -45,16 +45,16 @@ const labels: Record<Locale, Record<string, string>> = {
     'variant.label': 'Active content',
     'variant.demo': 'Steam Demo',
     'variant.full': 'Full game',
-    'variant.switch': 'Choose content build',
+    'variant.switch': 'Choose game version',
     'language.switch': 'Language',
-    'search.label': 'Search this active build',
-    'search.placeholder': 'Search active content',
+    'search.label': 'Search this version',
+    'search.placeholder': 'Search game content',
     'search.empty': 'No active entries match this search.',
     'search.result.one': 'search result',
     'search.result.many': 'search results',
-    'home.eyebrow': 'Verified public catalogue',
-    'home.title': 'The active swarm, exactly as sourced.',
-    'home.copy': 'Browse the selected build without combining data, visuals, or versions from another variant.',
+    'home.eyebrow': 'Voltswarm game guide',
+    'home.title': 'Everything in your selected version.',
+    'home.copy': 'Explore the weapons, Cores, Mods, characters, enemies, bosses, maps, contracts, and achievements available in this version.',
     'home.categories': 'Explore active content',
     'home.entry': 'active entry',
     'home.entries': 'active entries',
@@ -62,8 +62,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'catalogue.table': 'Comparison table',
     'catalogue.view': 'Catalogue view',
     'catalogue.back': 'Back to',
-    'detail.facts': 'Source-projected facts',
-    'detail.provenance': 'Source projection',
+    'detail.facts': 'Gameplay details',
     'core.tiers': 'Tier effects',
     'core.mechanics': 'Mechanics and runtime behavior',
     'core.behavior': 'Behavior',
@@ -82,7 +81,6 @@ const labels: Record<Locale, Record<string, string>> = {
     'character.edges': 'Edge notes',
     'character.tradeoff': 'Tradeoff and recommendation',
     'character.availability': 'Availability',
-    'character.model': 'Identity and model',
     'character.value': 'Character value',
     'character.baseline': 'Baseline',
     'character.delta': 'Delta',
@@ -106,13 +104,13 @@ const labels: Record<Locale, Record<string, string>> = {
     'value.true': 'Yes',
     'value.false': 'No',
     'chrome.version': 'Game version',
-    'chrome.static': 'Static snapshot',
+    'chrome.static': 'Player guide',
     'table.entry': 'Entry',
     'table.facts': 'Facts',
-    'footer': 'Official Voltswarm reference. Public content is sourced from the selected immutable snapshot.',
+    'footer': 'Official Voltswarm guide for the Steam Demo and full game.',
   },
   es: {
-    'site.kicker': 'Referencia oficial del estado de diseño',
+    'site.kicker': 'Guía oficial para jugadores',
     'site.title': 'VOLTSWARM // WIKI DE CONTENIDO',
     'nav.home': 'Inicio',
     'nav.weapons': 'Armas',
@@ -129,16 +127,16 @@ const labels: Record<Locale, Record<string, string>> = {
     'variant.label': 'Contenido activo',
     'variant.demo': 'Demo de Steam',
     'variant.full': 'Juego completo',
-    'variant.switch': 'Elegir build de contenido',
+    'variant.switch': 'Elegir versión del juego',
     'language.switch': 'Idioma',
-    'search.label': 'Buscar en esta build activa',
-    'search.placeholder': 'Buscar contenido activo',
+    'search.label': 'Buscar en esta versión',
+    'search.placeholder': 'Buscar contenido del juego',
     'search.empty': 'No hay entradas activas que coincidan con la búsqueda.',
     'search.result.one': 'resultado de búsqueda',
     'search.result.many': 'resultados de búsqueda',
-    'home.eyebrow': 'Catálogo público verificado',
-    'home.title': 'El enjambre activo, exactamente como se extrae.',
-    'home.copy': 'Explora la build seleccionada sin combinar datos, visuales ni versiones de otra variante.',
+    'home.eyebrow': 'Guía de juego de Voltswarm',
+    'home.title': 'Todo el contenido de la versión seleccionada.',
+    'home.copy': 'Consulta las armas, Núcleos, Mods, personajes, enemigos, jefes, mapas, contratos y logros disponibles en esta versión.',
     'home.categories': 'Explorar contenido activo',
     'home.entry': 'entrada activa',
     'home.entries': 'entradas activas',
@@ -146,8 +144,7 @@ const labels: Record<Locale, Record<string, string>> = {
     'catalogue.table': 'Tabla comparativa',
     'catalogue.view': 'Vista del catálogo',
     'catalogue.back': 'Volver a',
-    'detail.facts': 'Datos proyectados desde la fuente',
-    'detail.provenance': 'Proyección de fuente',
+    'detail.facts': 'Detalles de juego',
     'core.tiers': 'Efectos por nivel',
     'core.mechanics': 'Mecánicas y comportamiento',
     'core.behavior': 'Comportamiento',
@@ -166,7 +163,6 @@ const labels: Record<Locale, Record<string, string>> = {
     'character.edges': 'Casos límite',
     'character.tradeoff': 'Compensación y recomendación',
     'character.availability': 'Disponibilidad',
-    'character.model': 'Identidad y modelo',
     'character.value': 'Valor del personaje',
     'character.baseline': 'Valor base',
     'character.delta': 'Diferencia',
@@ -190,17 +186,21 @@ const labels: Record<Locale, Record<string, string>> = {
     'value.true': 'Sí',
     'value.false': 'No',
     'chrome.version': 'Versión del juego',
-    'chrome.static': 'Instantánea estática',
+    'chrome.static': 'Guía para jugadores',
     'table.entry': 'Entrada',
     'table.facts': 'Datos',
-    'footer': 'Referencia oficial de Voltswarm. El contenido público se extrae de la instantánea inmutable seleccionada.',
+    'footer': 'Guía oficial de Voltswarm para la Demo de Steam y el juego completo.',
   },
 };
 
 const factLabels = factLocalization.labels as Record<Locale, Record<string, string>>;
 const factValues = factLocalization.values as Record<Locale, Record<string, string>>;
 const factUnits = factLocalization.units as Record<Locale, Record<string, string>>;
-const hiddenFactKeys = new Set<string>(factLocalization.hiddenFactKeys);
+const hiddenFactKeys = new Set<string>([
+  ...factLocalization.hiddenFactKeys,
+  'modelKey',
+  'arenaWallModelKey',
+]);
 
 type Route = WikiRoute;
 
@@ -486,9 +486,9 @@ function modTierPresentation(content: LoadedContent, entry: WikiEntry): ModTierP
   return { tier, color: palette.color };
 }
 
-function modTierBadge(content: LoadedContent, locale: Locale, tier: ModTierPresentation | null): string {
+function modTierBadge(locale: Locale, tier: ModTierPresentation | null): string {
   if (!tier) return '';
-  return `<span class="badge mod-tier-badge">${escapeHtml(contentCopy(content, locale, `cores.tier.${tier.tier}.name`))}</span>`;
+  return `<span class="badge mod-tier-badge">${escapeHtml(factValues[locale][tier.tier])}</span>`;
 }
 
 function modTierStyle(tier: ModTierPresentation | null): string {
@@ -515,10 +515,6 @@ function coreTierStrip(content: LoadedContent, locale: Locale, entry: WikiEntry)
   return `<div class="core-tier-strip">${entry.core.tiers.map((tier) => `<span class="core-tier core-tier--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><b>${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</b><small>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</small></span>`).join('')}</div>`;
 }
 
-function sourceRefs(sources: Array<{ file: string; symbol: string }>): string {
-  return `<small class="claim-sources">${sources.map((source) => `<code>${escapeHtml(source.file)} · ${escapeHtml(source.symbol)}</code>`).join('')}</small>`;
-}
-
 function coreTable(route: Route, content: LoadedContent, entries: WikiEntry[]): string {
   const tierHeaders = entries[0]?.core?.tiers ?? [];
   return `<div class="table-wrap core-table-wrap"><table class="core-table"><thead><tr><th>${escapeHtml(text(route.locale, 'table.entry'))}</th>${tierHeaders.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, route.locale, tier.name.copyId))}</th>`).join('')}<th>${escapeHtml(text(route.locale, 'core.behavior'))}</th></tr></thead><tbody>${entries.map((entry) => `<tr><td data-label="${escapeHtml(text(route.locale, 'table.entry'))}"><a href="${entryLink(route, entry)}">${escapeHtml(entryName(content, route.locale, entry))}</a></td>${entry.core?.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, route.locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}">${escapeHtml(tier.available ? contentCopy(content, route.locale, tier.effect.copyId) : text(route.locale, 'core.unavailable'))}</td>`).join('') ?? ''}<td data-label="${escapeHtml(text(route.locale, 'core.behavior'))}">${entry.core ? escapeHtml(contentCopy(content, route.locale, entry.core.behavior.copy.copyId)) : ''}</td></tr>`).join('')}</tbody></table></div>`;
@@ -534,7 +530,7 @@ function coreDetail(content: LoadedContent, locale: Locale, entry: WikiEntry): s
     ['core.consumers', core.consumers],
     ...(core.formula ? [['core.formula', core.formula] as const] : []),
   ] as const;
-  return `<section class="core-detail"><h2>${escapeHtml(text(locale, 'core.tiers'))}</h2><div class="table-wrap core-detail-table-wrap"><table class="core-detail-table"><thead><tr>${core.tiers.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</th>`).join('')}</tr></thead><tbody><tr>${core.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><strong>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</strong>${sourceRefs([...tier.magnitudeSources, ...tier.availabilitySources])}</td>`).join('')}</tr></tbody></table></div><h2>${escapeHtml(text(locale, 'core.mechanics'))}</h2><dl class="core-mechanics">${mechanics.map(([label, item]) => `<div><dt>${escapeHtml(text(locale, label))}</dt><dd>${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}</dd></div>`).join('')}${core.edgeNotes.length ? `<div><dt>${escapeHtml(text(locale, 'core.edges'))}</dt><dd><ul>${core.edgeNotes.map((note) => `<li>${escapeHtml(contentCopy(content, locale, note.copy.copyId))}${sourceRefs(note.sources)}</li>`).join('')}</ul></dd></div>` : ''}</dl></section>`;
+  return `<section class="core-detail"><h2>${escapeHtml(text(locale, 'core.tiers'))}</h2><div class="table-wrap core-detail-table-wrap"><table class="core-detail-table"><thead><tr>${core.tiers.map((tier) => `<th class="core-tier-heading core-tier-heading--${tier.tier}">${escapeHtml(contentCopy(content, locale, tier.name.copyId))}</th>`).join('')}</tr></thead><tbody><tr>${core.tiers.map((tier) => `<td data-label="${escapeHtml(contentCopy(content, locale, tier.name.copyId))}" class="core-tier-cell core-tier-cell--${tier.tier}${tier.available ? '' : ' is-unavailable'}"><strong>${escapeHtml(tier.available ? contentCopy(content, locale, tier.effect.copyId) : text(locale, 'core.unavailable'))}</strong></td>`).join('')}</tr></tbody></table></div><h2>${escapeHtml(text(locale, 'core.mechanics'))}</h2><dl class="core-mechanics">${mechanics.map(([label, item]) => `<div><dt>${escapeHtml(text(locale, label))}</dt><dd>${escapeHtml(contentCopy(content, locale, item.copy.copyId))}</dd></div>`).join('')}${core.edgeNotes.length ? `<div><dt>${escapeHtml(text(locale, 'core.edges'))}</dt><dd><ul>${core.edgeNotes.map((note) => `<li>${escapeHtml(contentCopy(content, locale, note.copy.copyId))}</li>`).join('')}</ul></dd></div>` : ''}</dl></section>`;
 }
 
 function detailAssets(content: LoadedContent, locale: Locale, entry: WikiEntry): string {
@@ -589,7 +585,7 @@ function characterNumber(locale: Locale, row: NonNullable<WikiEntry['character']
 }
 
 function sourcedCopy(content: LoadedContent, locale: Locale, item: NonNullable<WikiEntry['character']>['tradeoff']): string {
-  return `${escapeHtml(contentCopy(content, locale, item.copy.copyId))}${sourceRefs(item.sources)}`;
+  return escapeHtml(contentCopy(content, locale, item.copy.copyId));
 }
 
 function characterIcon(variant: VariantId, visual: CharacterVisualReference | undefined, className = ''): string {
@@ -633,9 +629,9 @@ function characterDetail(content: LoadedContent, locale: Locale, entry: WikiEntr
   if (!character) return '';
   const stats = character.stats.map((row) => {
     const explanation = [row.meaning ? sourcedCopy(content, locale, row.meaning) : '', row.formula ? sourcedCopy(content, locale, row.formula) : ''].filter(Boolean).join('<br>');
-    return `<tr><th scope="row"><span class="character-label-with-icon">${characterIcon(content.manifest.variant, row.visual, 'character-ref-icon--detail')}${escapeHtml(contentCopy(content, locale, row.label.copyId))}</span>${sourceRefs(row.valueSources)}</th><td data-label="${escapeHtml(text(locale, 'character.value'))}">${escapeHtml(characterNumber(locale, row, 'value'))}</td><td data-label="${escapeHtml(text(locale, 'character.baseline'))}">${escapeHtml(characterNumber(locale, row, 'baseline'))}${sourceRefs(row.baselineSources)}</td><td data-label="${escapeHtml(text(locale, 'character.delta'))}">${escapeHtml(characterNumber(locale, row, 'delta'))}</td><td data-label="${escapeHtml(text(locale, 'character.meaning'))}">${explanation || '—'}</td></tr>`;
+    return `<tr><th scope="row"><span class="character-label-with-icon">${characterIcon(content.manifest.variant, row.visual, 'character-ref-icon--detail')}${escapeHtml(contentCopy(content, locale, row.label.copyId))}</span></th><td data-label="${escapeHtml(text(locale, 'character.value'))}">${escapeHtml(characterNumber(locale, row, 'value'))}</td><td data-label="${escapeHtml(text(locale, 'character.baseline'))}">${escapeHtml(characterNumber(locale, row, 'baseline'))}</td><td data-label="${escapeHtml(text(locale, 'character.delta'))}">${escapeHtml(characterNumber(locale, row, 'delta'))}</td><td data-label="${escapeHtml(text(locale, 'character.meaning'))}">${explanation || '—'}</td></tr>`;
   }).join('');
-  return `<section class="character-detail"><h2>${escapeHtml(text(locale, 'character.overview'))}</h2><div class="character-overview"><span class="signature-badge">${escapeHtml(contentCopy(content, locale, character.signature.badge.copyId))}</span><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><h2>${escapeHtml(text(locale, 'character.stats'))}</h2><div class="table-wrap character-stat-table-wrap"><table class="character-stat-table"><thead><tr><th>${escapeHtml(text(locale, 'table.entry'))}</th><th>${escapeHtml(text(locale, 'character.value'))}</th><th>${escapeHtml(text(locale, 'character.baseline'))}</th><th>${escapeHtml(text(locale, 'character.delta'))}</th><th>${escapeHtml(text(locale, 'character.meaning'))}</th></tr></thead><tbody>${stats}</tbody></table></div><h2 class="character-module-heading">${characterIcon(content.manifest.variant, character.signature.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.signature'))}: ${escapeHtml(contentCopy(content, locale, character.signature.name.copyId))}</h2><p class="signature-description">${sourcedCopy(content, locale, character.signature.description)}</p><h2>${escapeHtml(text(locale, 'character.tradeoff'))}</h2><div class="character-split"><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.tradeoff.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.tradeoff'))}</h3><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.recommendation.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.recommended'))}: ${escapeHtml(contentCopy(content, locale, character.recommendation.weaponName.copyId))}</h3><p>${sourcedCopy(content, locale, character.recommendation.guidance)}</p></div></div><h2>${escapeHtml(text(locale, 'character.availability'))}</h2><p>${sourcedCopy(content, locale, character.availability.summary)}</p>${sourceRefs([...character.availability.registrySources, ...character.availability.unlockSources, ...character.availability.profileSources])}<h2>${escapeHtml(text(locale, 'character.model'))}</h2><dl class="fact-list"><div><dt>ID</dt><dd><code>${escapeHtml(character.identity.registryId)}</code>${sourceRefs(character.identity.registrySources)}</dd></div><div><dt>${escapeHtml(text(locale, 'character.model'))}</dt><dd><code>${escapeHtml(character.identity.modelKey)}</code>${sourceRefs(character.identity.modelSources)}</dd></div></dl></section>`;
+  return `<section class="character-detail"><h2>${escapeHtml(text(locale, 'character.overview'))}</h2><div class="character-overview"><span class="signature-badge">${escapeHtml(contentCopy(content, locale, character.signature.badge.copyId))}</span><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><h2>${escapeHtml(text(locale, 'character.stats'))}</h2><div class="table-wrap character-stat-table-wrap"><table class="character-stat-table"><thead><tr><th>${escapeHtml(text(locale, 'table.entry'))}</th><th>${escapeHtml(text(locale, 'character.value'))}</th><th>${escapeHtml(text(locale, 'character.baseline'))}</th><th>${escapeHtml(text(locale, 'character.delta'))}</th><th>${escapeHtml(text(locale, 'character.meaning'))}</th></tr></thead><tbody>${stats}</tbody></table></div><h2 class="character-module-heading">${characterIcon(content.manifest.variant, character.signature.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.signature'))}: ${escapeHtml(contentCopy(content, locale, character.signature.name.copyId))}</h2><p class="signature-description">${sourcedCopy(content, locale, character.signature.description)}</p><h2>${escapeHtml(text(locale, 'character.tradeoff'))}</h2><div class="character-split"><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.tradeoff.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.tradeoff'))}</h3><p>${sourcedCopy(content, locale, character.tradeoff)}</p></div><div><h3 class="character-module-heading">${characterIcon(content.manifest.variant, character.recommendation.visual, 'character-ref-icon--module')}${escapeHtml(text(locale, 'character.recommended'))}: ${escapeHtml(contentCopy(content, locale, character.recommendation.weaponName.copyId))}</h3><p>${sourcedCopy(content, locale, character.recommendation.guidance)}</p></div></div><h2>${escapeHtml(text(locale, 'character.availability'))}</h2><p>${sourcedCopy(content, locale, character.availability.summary)}</p></section>`;
 }
 
 function chrome(route: Route, content: LoadedContent): string {
@@ -681,7 +677,7 @@ function entryCard(route: Route, content: LoadedContent, entry: WikiEntry): stri
     ? ''
     : `<span class="entry-card__facts">${publicFacts(entry).slice(0, 2).map((item) => `${escapeHtml(humanize(item.key, route.locale))}: ${escapeHtml(formatFactValue(content, item, route.locale))}`).join(' · ')}</span>`;
   const cardDescription = achievement?.cardDescription ?? description;
-  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${cardDescription ? `<p>${escapeHtml(cardDescription)}</p>` : ''}${concise}</div></a>`;
+  return `<a class="entry-card${entry.core ? ' entry-card--core' : ''}${entry.character ? ' entry-card--character' : ''}${modTier ? ' entry-card--mod' : ''}"${modTierStyle(modTier)} href="${entryLink(route, entry)}">${assetMarkup(content, route.locale, entry, true)}<div class="entry-card__body"><div class="entry-card__meta">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(route.locale, modTier)}${badge(entry, route.locale)}</div><h3>${escapeHtml(name)}</h3>${cardDescription ? `<p>${escapeHtml(cardDescription)}</p>` : ''}${concise}</div></a>`;
 }
 
 function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): string {
@@ -694,7 +690,7 @@ function catalogueRow(route: Route, content: LoadedContent, entry: WikiEntry): s
   const facts = achievement
     ? `<div><strong>${escapeHtml(text(route.locale, 'achievement.requirement'))}</strong><span>${escapeHtml(achievement.tableRequirement)}</span></div>`
     : publicFacts(entry).map((item) => `<div><strong>${escapeHtml(humanize(item.key, route.locale))}</strong><span>${escapeHtml(formatFactValue(content, item, route.locale))}</span></div>`).join('');
-  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(content, route.locale, modTier)}${badge(entry, route.locale)}</td><td>${facts}</td></tr>`;
+  return `<tr${modTier ? ' class="mod-tier-row"' : ''}${modTierStyle(modTier)}><td><a class="catalogue-entry-link${enemyModifier}" href="${entryLink(route, entry)}">${thumbnail}<span>${escapeHtml(entryName(content, route.locale, entry))}</span></a>${modTierBadge(route.locale, modTier)}${badge(entry, route.locale)}</td><td>${facts}</td></tr>`;
 }
 
 function searchMarkup(route: Route): string {
@@ -741,9 +737,8 @@ function detailPage(route: Route, content: LoadedContent, entry: WikiEntry): str
     : isAchievement
     ? `<section><h2>${escapeHtml(text(route.locale, 'achievement.requirement'))}</h2><p class="detail-description">${escapeHtml(achievement.detailRequirement)}</p></section>`
     : `<section><h2>${escapeHtml(text(route.locale, 'detail.facts'))}</h2><dl class="fact-list">${publicFacts(entry).map((item) => `<div><dt>${escapeHtml(humanize(item.key, route.locale))}</dt><dd>${escapeHtml(formatFactValue(content, item, route.locale))}</dd></div>`).join('')}</dl></section>`;
-  const provenance = achievement?.showProvenance === false ? '' : `<p class="provenance"><strong>${escapeHtml(text(route.locale, 'detail.provenance'))}</strong><code>${escapeHtml(entry.source.file)} · ${escapeHtml(entry.source.symbol)}</code></p>`;
   const showSummary = achievement?.showDetailSummary ?? true;
-  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${detailAssets(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(content, route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description && showSummary ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}${provenance}</div></article></main>`;
+  return `<main id="main-content" tabindex="-1"><a class="back-link" href="${back}">← ${escapeHtml(text(route.locale, 'catalogue.back'))} ${escapeHtml(categoryLabel(route.locale, entry.category))}</a><article class="detail-layout${modTier ? ' detail-layout--mod' : ''}"${modTierStyle(modTier)}><div class="detail-visual">${detailAssets(content, route.locale, entry)}${badge(entry, route.locale)}</div><div class="detail-copy"><p class="eyebrow">${escapeHtml(categoryLabel(route.locale, entry.category))}${modTierBadge(route.locale, modTier)}</p><h1>${escapeHtml(name)}</h1>${description && showSummary ? `<p class="detail-description">${escapeHtml(description)}</p>` : ''}${details}</div></article></main>`;
 }
 
 function bindSearch(route: Route, content: LoadedContent): void {
@@ -777,7 +772,8 @@ function bindSearch(route: Route, content: LoadedContent): void {
         characterNumber(route.locale, row, 'baseline'),
         characterNumber(route.locale, row, 'delta'),
       ]) ?? [];
-      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category), ...nestedCopy, ...characterValues].join(' ').toLocaleLowerCase(route.locale);
+      const factValues = publicFacts(entry).flatMap((fact) => [humanize(fact.key, route.locale), formatFactValue(content, fact, route.locale)]);
+      const haystack = [entryName(content, route.locale, entry), entry.copy.descriptionId ? contentCopy(content, route.locale, entry.copy.descriptionId) : '', categoryLabel(route.locale, entry.category), ...nestedCopy, ...characterValues, ...factValues].join(' ').toLocaleLowerCase(route.locale);
       return haystack.includes(query);
     });
     results.innerHTML = matches.length

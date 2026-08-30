@@ -1,19 +1,20 @@
-# Voltswarm Wiki v1 source field map
+# Voltswarm Wiki v1 player-content field map
 
-`tools/sync-content.mjs` is the sole manual projection boundary. It reads immutable Git objects from the selected source ref; it never imports, transpiles, or executes gameplay modules. Unsupported TypeScript syntax is a hard sync failure. The model registry is read through a deliberately narrow static AST lookup of the configured model record's `ref` field, so unrelated procedural registry entries cannot become a reason to invent or substitute art.
+`tools/sync-content.mjs` is the sole manual projection boundary. It reads immutable Git objects from the selected source ref; it never imports, transpiles, or executes gameplay modules. Unsupported TypeScript syntax is a hard sync failure. Source paths, symbols, model keys, registry IDs, and per-claim provenance remain in the generated manifests so validation can fail closed, but the browser never renders them. The public surface contains only information useful to players.
 
-| Wiki category | Canonical projection | Public fields | Approved visual inventory |
+| Wiki category | Canonical projection | Player-visible fields | Approved visual inventory |
 |---|---|---|---|
 | Weapons | `src/config.ts`: `WEAPON_INFO`, `WEAPONS`, `DISABLED_WEAPONS` | Active title, canonical description, all selected weapon tuning fields | `src/hud.ts`: `WEAPON_ICON_IMAGES.<weaponId>` only when the selected active weapon has a declared image |
-| Cores | Active union of `src/config.ts`: `PROFILE.unlockedCores` and `src/contracts.ts`: `CORE_QUEUE`; records from `src/upgrades.ts`: `STAT_CARDS`, `PROJECTILE_CARD`, and `makeChaosCard` | Exactly 20 active Cores; ordered Gray/Green/Blue/Purple/Gold rows; canonical per-tier effects; typed behavior, stacking, formulas, eligibility, consumers, caps, and edge notes with per-claim `SourceRef[]` | `src/hud.ts`: resolve `CARD_STAT_KEYS.<cardId>` → `STAT_ICON_IMAGES.<statKey>`; if that path is absent, use only the source-declared `CARD_ICON_IMAGES.<cardId>` fallback. Without either declaration, industrial-voxel UI is retained. |
-| Mods | `src/mods.ts`: `MOD_REGISTRY` and `TIER_COLORS` | Label, canonical description, singular fixed tier, kind, exact source-projected 17-Mod set, and ordered Gray/Green/Blue/Purple/Gold palette | `image` exactly as declared in the selected ref |
-| Characters | `src/characters.ts`: `CHARACTER_REGISTRY` | Name, short description, max HP, move speed, model key, full stats object, signature name/description/badge, tradeoff, recommended weapon, and unlock object | Primary `portrait` exactly as declared; nested comparison visuals use the exact rules below and never title/card inference |
+| Cores | Active union of `src/config.ts`: `PROFILE.unlockedCores` and `src/contracts.ts`: `CORE_QUEUE`; records from `src/upgrades.ts`: `STAT_CARDS`, `PROJECTILE_CARD`, and `makeChaosCard` | Exactly 20 active Cores; ordered Gray/Green/Blue/Purple/Gold rows; canonical per-tier effects; typed behavior, stacking, formulas, eligibility, consumers, caps, and edge notes | `src/hud.ts`: resolve `CARD_STAT_KEYS.<cardId>` → `STAT_ICON_IMAGES.<statKey>`; if that path is absent, use only the source-declared `CARD_ICON_IMAGES.<cardId>` fallback. Without either declaration, industrial-voxel UI is retained. |
+| Mods | `src/mods.ts`: `MOD_REGISTRY` and `TIER_COLORS` | Label, canonical description, singular fixed tier, kind, exact source-projected 17-Mod set, and ordered tier palette. Public rarity labels are Common/Uncommon/Rare/Epic/Legendary (Común/Poco común/Raro/Épico/Legendario). | `image` exactly as declared in the selected ref |
+| Characters | `src/characters.ts`: `CHARACTER_REGISTRY` | Name, short description, max HP, move speed, player-visible stats, signature name/description/badge, tradeoff, recommended weapon, and availability | Primary `portrait` exactly as declared; nested comparison visuals use the exact rules below and never title/card inference |
 | Enemies | `src/config.ts`: non-boss `ENEMY_TYPES` records | Declared enemy fields plus raw contact damage, elite contact multiplier, elite raw contact damage, and Gunner raw projectile damage | Only `ENEMY_TYPES[index].modelKey` ? `src/models/registry.ts`: `VOXEL_MODELS.<modelKey>.ref`; without the explicit field, industrial-voxel UI |
 | Bosses | Boss `ENEMY_TYPES` records, `BOSS_TYPE_INDEXES`, and `FINAL_BOSS_TYPE_INDEX` | Declared boss fields plus raw contact damage and applicable burst projectile damage | Only `ENEMY_TYPES[index].modelKey` ? `src/models/registry.ts`: `VOXEL_MODELS.<modelKey>.ref`; without the explicit field, industrial-voxel UI |
 | Maps | `src/config.ts`: `MAPS`; demo fallback `src/game.ts`: `SCRAPYARD_MAP` | Identity, title, number, duration, and declared map facts | `VISUAL.ground.aiTextureUrl` only when it resolves in that exact selected ref |
 | Contracts | `src/contracts.ts`: `ACTIVE_CONTRACTS` | Title, canonical description, objective, reward; 29 Full Game and 27 Demo records | No source-approved visual; industrial-voxel UI only |
-| Achievements | `src/achievements.ts`: `ACHIEVEMENT_REGISTRY` (Full Game only) | Stable ID, Steam API name, display name, description, hidden flag, and canonical icon states | Both `iconRefs.achieved` and `iconRefs.locked` from `art/concept/achievements/`; Demo exposes an explicit unavailable state and no achievement records |
+| Achievements | `src/achievements.ts`: `ACHIEVEMENT_REGISTRY` (Full Game only) | Display name, unlock requirement, and achieved/locked artwork | Both `iconRefs.achieved` and `iconRefs.locked` from `art/concept/achievements/`; Demo exposes an explicit unavailable state and no achievement records |
 
+Internal validation-only fields are retained in manifests but never rendered: Core per-claim `SourceRef[]`; Achievement stable IDs, Steam API names, hidden flags, icon-state identifiers, source paths, and source symbols. The achieved/locked images are player-visible; their technical state keys are not.
 
 ## Public number and gallery semantics
 
@@ -70,7 +71,7 @@ The projection preserves source wording per selected variant. This matters where
 
 Each selected variant projects its own `src/mods.ts` `TIER_COLORS` object as an ordered manifest palette. Every palette item records the exact `TIER_COLORS.<tier>` source symbol, and every Mod records exactly one tier fact from `MOD_REGISTRY.<id>.tier`. The validator rejects missing, duplicate, unknown, reordered, non-hex, or incorrectly sourced tier data and requires the source-projected 17-Mod distribution: Gray 5, Green 4, Blue 3, Purple 4, Gold 1.
 
-Mod card and table catalogues sort Gray â†’ Green â†’ Blue â†’ Purple â†’ Gold, then by stable Mod ID within each tier. The browser copies the category entries before sorting, so the global manifest order remains unchanged. Cards, rows, and details receive their accent through `--tier-color` from the active variant manifest; CSS does not duplicate the game palette. A Mod's tier is fixed: stacking or receiving another drop does not upgrade it.
+The internal tier tokens map to player-facing rarity independently of color: Gray → Common, Green → Uncommon, Blue → Rare, Purple → Epic, Gold → Legendary; Spanish uses Común, Poco común, Raro, Épico, Legendario. Mod card and table catalogues follow that order, then stable Mod ID within each rarity. Cards, rows, and details receive their accent through `--tier-color` from the active variant manifest; CSS does not duplicate the game palette. A Mod's rarity is fixed: stacking or receiving another drop does not upgrade it.
 
 ### Unit and formula rules
 
@@ -91,12 +92,12 @@ Mod card and table catalogues sort Gray â†’ Green â†’ Blue â†’ Pu
 - The sync resolves each selected immutable Git object first. A legacy asset may be reused only from the committed Wiki HEAD when its prior inventory declares the same source path and its bytes match the recorded SHA-256; mutable game-worktree bytes are never read. New runtime and achievement art must resolve directly from the selected Git object. Asset paths, content records, translation catalogs, hashes, and build versions may not cross variants.
 - Industrial-voxel UI is allowed only when the selected source has no approved reference. For cores, the approved reference is the selected ref's HUD resolver chain (`CARD_STAT_KEYS` → `STAT_ICON_IMAGES`) or its explicitly declared `CARD_ICON_IMAGES` fallback; the generic orb shell is not a core visual source. Contracts never receive generated or inferred art.
 - Typed Character fields for signature name/description/badge, tradeoff, and recommendation are copy-value objects. They use stable Character copy IDs, while the recommended weapon resolves the existing `weapons.weapon.<weaponId>.name` ID. Both locale catalogs must resolve these IDs with exact numeric parity. Only registry-declared signature fields are projected.
-- Every generated fact carries its source file and symbol. A field that cannot be statically projected is rejected rather than inferred.
+- Every generated fact carries its source file and symbol for internal validation. A field that cannot be statically projected is rejected rather than inferred; provenance is not part of public rendering.
 - `tools/validate-content.mjs` verifies bilingual copy, localized character-fact copy values, character-completeness fields, raw-damage provenance/derivation, explicit Enemy/Boss model-key usage provenance, inventory origin/SHA-256, declared entry usage, and variant isolation.
 
 ## Typed Character projection
 
-| Public field | Canonical source | Projection rule |
+| Player-visible field | Canonical source | Projection rule |
 |---|---|---|
 | Ordered stat rows | `src/stats.ts`: `PlayerStats`, `defaultStats()`; `src/characters.ts`: `CHARACTER_REGISTRY[id].stats` | Derive the exact stat-key order from source. Prepend physical Max HP and append physical move speed. Store raw value, baseline, delta, semantic/unit, and separate source arrays. |
 | Physical defaults | `src/config.ts`: `PLAYER.maxHp`, `PLAYER.moveSpeed` | Baselines for the two physical rows; never conflate physical move speed with the stats multiplier. |

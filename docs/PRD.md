@@ -1,12 +1,12 @@
 # Product Requirements: Voltswarm Wiki v1
 
-The Voltswarm Wiki v1 is a public, static, bilingual reference for the **current active design state** of Voltswarm. It lets users browse and compare approved active content without treating the site as a live-service, telemetry, or balance-analysis product.
+The Voltswarm Wiki v1 is a public, static, bilingual game guide for Voltswarm players. It lets players browse and compare the content available in the Steam Demo and full game without exposing development-only metadata.
 
 ## 1. Product goal
 
 ### Primary outcome
 
-Provide one official reference that lets a player or team member select **Steam Demo** or **full game**, then see only that variant's active content and its exact source build version.
+Provide one official player reference that lets a player select **Steam Demo** or **full game**, then see only that version's active content and game version.
 
 ### Success criteria
 
@@ -47,9 +47,9 @@ Provide one official reference that lets a player or team member select **Steam 
 | Decision | Requirement |
 |---|---|
 | Project isolation | Build the site in the sibling project `C:\Users\david\Desktop\Agent Games Web\Voltswarm-Content-Wiki`. Do not modify game source for the wiki implementation. |
-| Initial role | It is an internal balance-reference tool and a public, player-facing site in the same v1 release. |
+| Initial role | It is a public, player-facing game guide. Internal validation metadata remains in generated manifests and tooling, never in rendered pages. |
 | Public spoilers | Active spoilers and provisional content are public from day one; they are not hidden behind authentication or a release gate. |
-| Variant selector | The site switches between Steam Demo and full game. The Steam Demo source is `codex/demo-map1` and the full-game source is `codex/map-2`. Each variant loads an isolated manifest and exposes its exact source build version. |
+| Variant selector | The site switches between Steam Demo and full game. The Steam Demo source is `codex/demo-map1` and the full-game source is `codex/map-2`. Each variant loads an isolated manifest and shows players its localized variant name and game version; the exact source build identifier remains internal and is never rendered. |
 | Canonical source | Gameplay source remains canonical. A manual sync command must generate each isolated normalized variant manifest before review/publish. Generated manifests are committed and versioned with the wiki source as reviewed public-content changes. |
 | Rendering boundary | Browser code reads declarative generated data only. It does not import or run game runtime modules (for example, `src/weapons.ts`). |
 | Hosting | The implementation is validated and published from `dist/client` to the canonical Cloudflare Pages project `voltswarm-content-wiki` at `https://voltswarm-content-wiki.pages.dev/`. Every public Wiki route requests `/` and carries its logical path in the validated `route` query parameter. Publishing deploys only reviewed manifests, synchronized approved assets, and the static client; it never needs game-repository access at build time. |
@@ -86,9 +86,9 @@ Provide one official reference that lets a player or team member select **Steam 
 | FR-14 | Each detail page presents its canonical active-content facts, approved visual asset when available, and links back to its category. |
 | FR-15 | A visual card or detail may use only an approved in-game icon, portrait, or art asset synchronized from the active selected variant. When the selected source has no approved visual asset for that entry, use the industrial-voxel UI treatment without fabricating, substituting, or borrowing art. |
 | FR-16 | Display a **Provisional** badge only when the selected manifest explicitly marks an active entry as provisional. Do not infer or display another status badge for other active entries. |
-| FR-16A | Present Mods in canonical Gray, Green, Blue, Purple, Gold order with a stable ID tie-break, and frame card/table/detail surfaces with the exact selected-variant `TIER_COLORS` value. Tier metadata must come from the singular sourced Mod fact; missing or unknown values receive no arbitrary tier class or color. |
+| FR-16A | Present Mods in canonical Common, Uncommon, Rare, Epic, Legendary order (Spanish: Común, Poco común, Raro, Épico, Legendario) with a stable ID tie-break. These player-facing rarity names map to the internal Gray, Green, Blue, Purple, Gold tier order. Cards, tables, and details retain the exact selected-variant `TIER_COLORS` accent; missing or unknown tier data receives no arbitrary rarity or color. |
 
-### 4.4 Content, copy, and provenance
+### 4.4 Player-facing content and internal provenance
 
 | ID | Requirement |
 |---|---|
@@ -97,6 +97,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | FR-19 | Resolve Spanish public copy through the translation catalog using stable copy IDs. Spanish must be concise and faithful, without editorial explanation. |
 | FR-20 | Keep mechanics and numeric facts locale-independent. Locales change copy, never facts, availability, or variant selection. |
 | FR-21 | Use only the generated snapshot for content; browser code must not derive gameplay values from duplicated constants or game runtime modules. |
+| FR-22 | Keep source paths, source symbols, code URLs, registry IDs, model keys, per-claim sources, and other development provenance in the internal manifest and validation contract only. No public card, table, detail, search result, navigation surface, or footer may render them. |
 
 ## 5. Information architecture
 
@@ -216,8 +217,8 @@ Every active entry, regardless of category, requires the common manifest fields 
 | Category | Minimum source-projected content | Notes |
 |---|---|---|
 | Weapons | Stable weapon identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and every canonical weapon fact selected for the detail/table projection. | Do not introduce manual targeting, damage, timing, or upgrade fields. |
-| Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and the complete typed tier/runtime projection defined below. | Runtime explanations may be synthesized only from recognized selected-ref symbols and must carry per-claim provenance. |
-| Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, exactly one fixed sourced tier, canonical Mod facts, and the ordered source-projected `TIER_COLORS` palette. | Preserve variant isolation; stacking/re-drops do not upgrade a Mod's tier, and CSS must consume the manifest color rather than duplicate the game palette. |
+| Cores | Stable Core identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, and the complete typed tier/runtime projection defined below. | Runtime explanations may be synthesized only from recognized selected-ref symbols. Their per-claim provenance is validated internally and is never rendered. |
+| Mods | Stable Mod identity, canonical public copy, active status, selected-variant source-approved icon/art when referenced, exactly one fixed sourced tier, canonical Mod facts, and the ordered source-projected `TIER_COLORS` palette. | Render semantic rarity names instead of internal color-tier literals. Preserve variant isolation; stacking/re-drops do not upgrade a Mod's tier, and CSS must consume the manifest color rather than duplicate the game palette. |
 | Playable characters | Stable character identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical character facts selected for the detail/table projection. | Do not manufacture a character taxonomy. |
 | Enemies | Stable enemy identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical enemy facts selected for the detail/table projection. | Keep only active enemy records. |
 | Bosses | Stable boss identity, canonical public copy, active status, selected-variant source-approved portrait/art when referenced, and canonical boss facts selected for the detail/table projection. | Keep only active boss records. |
@@ -228,7 +229,7 @@ Every active entry, regardless of category, requires the common manifest fields 
 
 Character entries use optional typed `CharacterDetails`; they do not expose the registry's dense `stats` and `unlock` objects as generic facts. The comparison row order is source-derived from the canonical `PlayerStats`/`defaultStats()` key order, with physical Max HP before it and physical move speed after it. Every row carries a stable localized label, raw character value, source baseline, arithmetic delta, explicit display semantic/unit, and separate value/baseline provenance arrays. Rating values remain ratings: in particular, Armor `0.05` is not presented as 5% damage reduction, and physical movement speed `11` is distinct from the `stats.moveSpeed` multiplier `1`.
 
-The Character catalogue provides purpose-built cards and a future-safe comparison table. Detail pages progressively disclose overview, all comparison rows, the exact source-declared signature name/description/badge, tradeoff and recommendation scope, availability, model identity, and per-claim provenance. They do not split one registry description into invented trigger/effect fields, relabel a badge as a formula, or add generic conditions and runtime edges that are absent from the registry. Search indexes localized Character labels and copy plus formatted comparison values; it never serializes arbitrary nested JSON.
+The Character catalogue provides purpose-built cards and a future-safe comparison table. Detail pages progressively disclose overview, all comparison rows, the exact source-declared signature name/description/badge, tradeoff and recommendation scope, and availability. Registry IDs, model identity, source paths, symbols, and per-claim provenance remain internal validation data and are not rendered. They do not split one registry description into invented trigger/effect fields, relabel a badge as a formula, or add generic conditions and runtime edges that are absent from the registry. Search indexes localized Character labels and copy plus formatted comparison values; it never serializes arbitrary nested JSON.
 
 Availability always separates three facts: inclusion in the active Character registry, the registry's `unlock.kind`, and membership in the starting profile's `unlockedCharacters`. A recommended weapon is label-only guidance, not a full loadout or draft-pool mutation.
 
@@ -288,7 +289,7 @@ The projection must distinguish additive rating, additive percentage points, mul
 ### Required visible UI
 
 - [ ] Persistent active-variant label.
-- [ ] Exact source build version alongside the active variant.
+- [ ] Player-facing game version alongside the localized active-variant label; never render the internal source build identifier.
 - [ ] English/Spanish language control.
 - [ ] Global category navigation and active-variant search.
 - [ ] Category view control for cards and comparison table.

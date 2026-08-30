@@ -118,7 +118,6 @@ async function validateAchievementPresentationModel(presentationSource) {
     tableRequirement: requirement,
     detailRequirement: requirement,
     showDetailSummary: false,
-    showProvenance: false,
   };
   if (JSON.stringify(achievement) !== JSON.stringify(expected)) {
     fail('Achievement presentation must project the canonical unlock requirement once to every public surface and suppress internal detail metadata.');
@@ -410,7 +409,6 @@ try {
     'achievement.tableRequirement',
     'achievement.detailRequirement',
     "text(route.locale, 'achievement.requirement')",
-    'achievement?.showProvenance === false',
     'achievement?.showDetailSummary ?? true',
   ]) {
     if (!uiSource.includes(fragment)) fail(`Achievement player-facing requirement contract drifted: ${fragment}`);
@@ -479,12 +477,47 @@ try {
     }
   }
   if (/\? ' aria-current="page"'/.test(uiSource)) fail('Active navigation controls must not claim exact page identity without URL equality.');
-  if (JSON.stringify(factLocalization.hiddenFactKeys) !== JSON.stringify(['visualReferences', 'iconStates'])) fail('Internal fact-hiding contract drifted.');
+  if (JSON.stringify(factLocalization.hiddenFactKeys) !== JSON.stringify(['visualReferences', 'iconStates'])) fail('Generated-fact hiding contract drifted.');
+  for (const fragment of ["'modelKey'", "'arenaWallModelKey'"]) {
+    if (!uiSource.includes(fragment)) fail(`Player-facing internal fact filter drifted: ${fragment}`);
+  }
+  const expectedRarityLocalization = {
+    en: { label: 'Rarity', gray: 'Common', green: 'Uncommon', blue: 'Rare', purple: 'Epic', gold: 'Legendary' },
+    es: { label: 'Rareza', gray: 'Común', green: 'Poco común', blue: 'Raro', purple: 'Épico', gold: 'Legendario' },
+  };
+  for (const [locale, expected] of Object.entries(expectedRarityLocalization)) {
+    if (factLocalization.labels?.[locale]?.tier !== expected.label) fail(`${locale}: player-facing Mod rarity label drifted.`);
+    for (const tier of ['gray', 'green', 'blue', 'purple', 'gold']) {
+      if (factLocalization.values?.[locale]?.[tier] !== expected[tier]) fail(`${locale}: player-facing ${tier} Mod rarity drifted.`);
+    }
+  }
+  for (const fragment of [
+    'factValues[locale][tier.tier]', 'formatFactValue(content, item, route.locale)',
+    'const factValues = publicFacts(entry).flatMap', '...characterValues, ...factValues',
+  ]) {
+    if (!uiSource.includes(fragment)) fail(`Player-facing Mod rarity contract drifted: ${fragment}`);
+  }
+  if ((uiSource.match(/modTierBadge\(route\.locale, modTier\)/g) ?? []).length !== 3) {
+    fail('Player-facing Mod rarity badges must remain present in card, table, and detail rendering.');
+  }
+  for (const forbidden of [
+    'function sourceRefs(', 'claim-sources', "'detail.provenance'", 'entry.source.file', 'entry.source.symbol',
+    'character.identity.registryId', 'character.identity.modelKey', "'character.model'", 'showProvenance',
+  ]) {
+    if (uiSource.includes(forbidden) || achievementPresentationSource.includes(forbidden)) {
+      fail(`Public rendering must not expose internal provenance or identity metadata: ${forbidden}`);
+    }
+  }
+  for (const forbiddenCopy of [
+    'Official design-state reference', 'exactly as sourced', 'Source-projected facts', 'Static snapshot',
+    'Referencia oficial del estado de diseño', 'exactamente como se extrae', 'Datos proyectados desde la fuente', 'Instantánea estática',
+  ]) {
+    if (uiSource.includes(forbiddenCopy)) fail(`Team-oriented public copy survived: ${forbiddenCopy}`);
+  }
   for (const fragment of [
     '.visually-hidden',
     '.hero > *, .catalogue-heading > *, .detail-layout > *, .detail-copy, .detail-visual, .character-detail { min-width: 0; }',
     '.fact-list div { display: grid; grid-template-columns: minmax(9rem, .42fr) minmax(0, 1fr);',
-    '.provenance code { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere;',
     '.asset-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%;',
     '.asset-gallery figure { width: 100%; max-width: 100%; height: clamp(',
   ]) {

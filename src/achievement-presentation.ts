@@ -3,7 +3,6 @@ export interface AchievementPresentation {
   tableRequirement: string;
   detailRequirement: string;
   showDetailSummary: false;
-  showProvenance: false;
 }
 
 const internalRequirementPattern = /^(?:achievement(?:s)?[.:]|steamApiName$|hidden$|iconStates$|ACH_[A-Z0-9_]+$)|https?:\/\/|(?:^|[\\/])src[\\/]|\.(?:ts|tsx|js|mjs)(?:\s|$)/i;
@@ -19,7 +18,6 @@ export function achievementPresentation(category: string, requirement: string): 
     tableRequirement: requirement,
     detailRequirement: requirement,
     showDetailSummary: false,
-    showProvenance: false,
   };
 }
 
