@@ -363,9 +363,9 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Deploy through OpenAI Sites only after validation and authorization.
 
 
-## Current publication snapshot (2026-08-27)
+## Current publication snapshot (2026-08-30)
 
-- Steam Demo: `3ae4a464a731dfac118b7757a27c081c1a372045`, version `0.13.47-demo`, 84 active entries.
-- Full Game/Map: `24a440a7d07552aab77ef0e2f51420c7bf85698a`, version `0.30.14`, 113 active entries.
+- Steam Demo: `d55e2499d8071574629346472c02c3d7b6782566`, version `0.13.50-demo`, 84 active entries.
+- Full Game/Map: `604f3fc0fa0dc7ac43812a58393a29a50c8d9977`, version `0.30.17`, 113 active entries.
 - Full Game publishes Field Engineer, Rack Hauler, and Overclocker; 29 active Contracts; and 20 active Achievements.
 - The finale-only Voltling pool slot is a rendering implementation detail and is deduplicated into the canonical public Voltling identity. Slagcaster uses the approved v3 deployed turnaround, while Hazard Marshal remains one boss identity with source-backed progressive assembly facts.

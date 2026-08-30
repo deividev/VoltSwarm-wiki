@@ -495,13 +495,13 @@ function validateCoreEntry(variant, entry, manifest, spanish) {
     }
   });
   if (variant === 'steam-demo' && coreId === 'regen') {
-    const expected = [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6];
+    const expected = [2 / 6, 4 / 6, 6 / 6, 8 / 6, 10 / 6];
     if (core.tiers.some((tier, index) => tier.magnitude !== expected[index])) fail(`${variant}:${entry.id}: Regen magnitudes must remain the canonical per-tick sixths.`);
     const formula = manifest.copy.en[core.formula?.copy?.copyId] ?? '';
     if (formula !== 'A tick occurs every 10 seconds; HP/min = HP per tick × 60 ÷ 10.') fail(`${variant}:${entry.id}: Regen formula must preserve the exact 10-second tick conversion.`);
   }
   if (variant === 'steam-demo' && coreId === 'lifesteal') {
-    const expected = [0.1, 0.5, 1, 1.5, 2];
+    const expected = [0.25, 0.5, 1, 1.5, 2];
     if (core.tiers.some((tier, index) => tier.magnitude !== expected[index])) fail(`${variant}:${entry.id}: Lifesteal tiers must remain exact percentage-point values.`);
   }
   if (variant === 'steam-demo' && coreId === 'max-hp') {
@@ -1031,8 +1031,8 @@ async function validateVariant(variant) {
     fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
   }
   const expectedIdentity = variant === 'full-game'
-    ? { sourceRef: '24a440a7d07552aab77ef0e2f51420c7bf85698a', gameVersion: '0.30.14', entries: 113, assets: 147 }
-    : { sourceRef: '3ae4a464a731dfac118b7757a27c081c1a372045', gameVersion: '0.13.47-demo', entries: 84, assets: 74 };
+    ? { sourceRef: '604f3fc0fa0dc7ac43812a58393a29a50c8d9977', gameVersion: '0.30.17', entries: 113, assets: 147 }
+    : { sourceRef: 'd55e2499d8071574629346472c02c3d7b6782566', gameVersion: '0.13.50-demo', entries: 84, assets: 74 };
   if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
     fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
   }

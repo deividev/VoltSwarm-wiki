@@ -16,7 +16,7 @@ All shareable and internal Wiki navigation requests the server root and stores t
 
 The browser accepts a validated legacy physical path only for local/backward compatibility, then replaces it in history with the canonical root-query URL after content loads; it performs no network redirect. An explicit invalid `route` value never falls back to the physical path: protocols, protocol-relative values, control characters, backslashes, query/fragment delimiters, unknown variants/categories, traversal-like IDs, and extra segments resolve safely to the default Full Game home. A syntactically valid detail ID that is absent from the selected manifest canonicalizes to that category's catalogue after the manifest loads. `npm run validate` executes the parser safety matrix and rejects physical-path Wiki links in source.
 
-> **Current immutable snapshots:** Steam Demo `3ae4a464a731dfac118b7757a27c081c1a372045` (`0.13.47-demo`) and Full Game/Map `24a440a7d07552aab77ef0e2f51420c7bf85698a` (`0.30.14`). Assets are read only from those Git objects or from a byte-verified legacy Wiki snapshot; mutable untracked game files are never read.
+> **Current immutable snapshots:** Steam Demo `d55e2499d8071574629346472c02c3d7b6782566` (`0.13.50-demo`) and Full Game/Map `604f3fc0fa0dc7ac43812a58393a29a50c8d9977` (`0.30.17`). Assets are read only from those Git objects or from a byte-verified legacy Wiki snapshot; mutable untracked game files are never read.
 
 ## Documents
 

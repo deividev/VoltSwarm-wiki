@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "full-game",
   "variantLabel": "Full Game",
-  "gameVersion": "0.30.14",
+  "gameVersion": "0.30.17",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a",
-  "sourceRef": "24a440a7d07552aab77ef0e2f51420c7bf85698a",
+  "sourceBuildVersion": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977",
+  "sourceRef": "604f3fc0fa0dc7ac43812a58393a29a50c8d9977",
   "entries": [
     {
       "id": "achievement.cache-opened",
@@ -8559,7 +8559,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 0.1,
+            "magnitude": 0.25,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.gray.effect"
             },
@@ -10308,7 +10308,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 0.16666666666666666,
+            "magnitude": 0.3333333333333333,
             "effect": {
               "copyId": "cores.core.regen.tier.gray.effect"
             },
@@ -10335,7 +10335,7 @@
               "copyId": "cores.tier.green.name"
             },
             "available": true,
-            "magnitude": 0.3333333333333333,
+            "magnitude": 0.6666666666666666,
             "effect": {
               "copyId": "cores.core.regen.tier.green.effect"
             },
@@ -10362,7 +10362,7 @@
               "copyId": "cores.tier.blue.name"
             },
             "available": true,
-            "magnitude": 0.5,
+            "magnitude": 1,
             "effect": {
               "copyId": "cores.core.regen.tier.blue.effect"
             },
@@ -10389,7 +10389,7 @@
               "copyId": "cores.tier.purple.name"
             },
             "available": true,
-            "magnitude": 0.6666666666666666,
+            "magnitude": 1.3333333333333333,
             "effect": {
               "copyId": "cores.core.regen.tier.purple.effect"
             },
@@ -10416,7 +10416,7 @@
               "copyId": "cores.tier.gold.name"
             },
             "available": true,
-            "magnitude": 0.8333333333333334,
+            "magnitude": 1.6666666666666667,
             "effect": {
               "copyId": "cores.core.regen.tier.gold.effect"
             },
@@ -14183,11 +14183,11 @@
       "cores.core.armor.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.armor.consumers": "The player incoming-damage funnel after evasion and shield checks.",
       "cores.core.armor.formula": "Reduction = armor ÷ (armor + 1); incoming damage is rounded and cannot fall below 1.",
-      "cores.core.regen.tier.gray.effect": "+0.16666666666666666 HP per 10 s tick (+1 HP/min)",
-      "cores.core.regen.tier.green.effect": "+0.3333333333333333 HP per 10 s tick (+2 HP/min)",
-      "cores.core.regen.tier.blue.effect": "+0.5 HP per 10 s tick (+3 HP/min)",
-      "cores.core.regen.tier.purple.effect": "+0.6666666666666666 HP per 10 s tick (+4 HP/min)",
-      "cores.core.regen.tier.gold.effect": "+0.8333333333333334 HP per 10 s tick (+5 HP/min)",
+      "cores.core.regen.tier.gray.effect": "+0.3333333333333333 HP per 10 s tick (+2 HP/min)",
+      "cores.core.regen.tier.green.effect": "+0.6666666666666666 HP per 10 s tick (+4 HP/min)",
+      "cores.core.regen.tier.blue.effect": "+1 HP per 10 s tick (+6 HP/min)",
+      "cores.core.regen.tier.purple.effect": "+1.3333333333333333 HP per 10 s tick (+8 HP/min)",
+      "cores.core.regen.tier.gold.effect": "+1.6666666666666667 HP per 10 s tick (+10 HP/min)",
       "cores.core.regen.behavior": "Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.",
       "cores.core.regen.stacking": "HP per tick stacks additively.",
       "cores.core.regen.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
@@ -14225,7 +14225,7 @@
       "cores.core.thorns.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.thorns.consumers": "Enemy contact hits, including contacts blocked by a shield charge.",
       "cores.core.thorns.edge.1": "Projectile damage does not trigger the contact-only reflection path.",
-      "cores.core.lifesteal.tier.gray.effect": "+0.1% Lifesteal (0.1% chance on hit to heal 1 HP; 1s global cooldown)",
+      "cores.core.lifesteal.tier.gray.effect": "+0.25% Lifesteal (0.25% chance on hit to heal 1 HP; 1s global cooldown)",
       "cores.core.lifesteal.tier.green.effect": "+0.5% Lifesteal (0.5% chance on hit to heal 1 HP; 1s global cooldown)",
       "cores.core.lifesteal.tier.blue.effect": "+1% Lifesteal (1% chance on hit to heal 1 HP; 1s global cooldown)",
       "cores.core.lifesteal.tier.purple.effect": "+1.5% Lifesteal (1.5% chance on hit to heal 1 HP; 1s global cooldown)",
@@ -14592,7 +14592,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_boss_down.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-bigger-they-fall-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-bigger-they-fall-locked-v1.png",
       "sha256": "3c537071abaff26529498afbf167b01161c95335656206f9fa7dea7828f546bb"
     },
     {
@@ -14605,7 +14605,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_boss_down.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-bigger-they-fall-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-bigger-they-fall-v1.png",
       "sha256": "d824ef787dc42633c31dbaa88f9aca34ddc2f5b481683e7ff118f7f766bce863"
     },
     {
@@ -14626,7 +14626,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-bigger-they-fall-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-bigger-they-fall-v1.png",
       "sha256": "93e50db4831ca0a8ee9e950f0bff880fe530f561540c7004db3dab183cefa2de"
     },
     {
@@ -14639,7 +14639,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_four_core_array.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-core-array-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-core-array-locked-v1.png",
       "sha256": "aa0140923e160f23786d8613b89c29409d98fbe4057c8ae2d737edd136254ab5"
     },
     {
@@ -14652,7 +14652,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_four_core_array.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-core-array-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-core-array-v1.png",
       "sha256": "012565a6ba53b14e5284c2f5c14326ac036748955555f8ead96cbd184789414b"
     },
     {
@@ -14673,7 +14673,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-core-array-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-core-array-v1.png",
       "sha256": "26a092af55af7b0bd76c335438a9af2eafff72907c37dd8703de8a068f2e7ab9"
     },
     {
@@ -14686,7 +14686,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_cache_opened.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-crack-the-cache-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-crack-the-cache-locked-v1.png",
       "sha256": "1dd8589c739121f0393328579d578c922344ace0a1c5a0002c6ddb9fffef4376"
     },
     {
@@ -14699,7 +14699,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_cache_opened.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-crack-the-cache-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-crack-the-cache-v1.png",
       "sha256": "6bb7f2c09f9c61c9a667aee064f236c3845be936e89f082c635f24359ec2d3e5"
     },
     {
@@ -14720,7 +14720,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-crack-the-cache-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-crack-the-cache-v1.png",
       "sha256": "657ff2e6071a81c446213c5273d374dc27d2712e76e7e208ece16e60d135912c"
     },
     {
@@ -14733,7 +14733,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_five_mod_rig.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-custom-rig-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-custom-rig-locked-v1.png",
       "sha256": "becbc43af0698339c828a55c26727efa0b6c5c633a512ad349ed4cd870d84e90"
     },
     {
@@ -14746,7 +14746,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_five_mod_rig.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-custom-rig-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-custom-rig-v1.png",
       "sha256": "09766b99236868405515bb91b8a9cea0fd385a41a56b9f1735c037b27c88a665"
     },
     {
@@ -14767,7 +14767,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-custom-rig-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-custom-rig-v1.png",
       "sha256": "72cca7c48329b87b029ddec1fb7ce245278e85cf395d9fa9ad2f9529392586f9"
     },
     {
@@ -14780,7 +14780,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_weapon_level_20.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-factory-specification-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-factory-specification-locked-v1.png",
       "sha256": "6e8574cc3cf4cce2efc965ece60e11662bd45efeddaa2fdee419afb0de6648cb"
     },
     {
@@ -14793,7 +14793,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_weapon_level_20.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-factory-specification-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-factory-specification-v1.png",
       "sha256": "479a7ab729041ac6dd4f2e0899ca374684f4faab654213b60a82519c80bcfdf9"
     },
     {
@@ -14814,7 +14814,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-factory-specification-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-factory-specification-v1.png",
       "sha256": "fb8b3cf4fa60444b292a94ac7ad51f1731738c731d1920ebafe07670a6e0ca7d"
     },
     {
@@ -14827,7 +14827,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_field_engineer_clear.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-field-tested-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-field-tested-locked-v1.png",
       "sha256": "2416f26517879a6f7420840b5290deb229abb9200720465692e70b9709869059"
     },
     {
@@ -14840,7 +14840,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_field_engineer_clear.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-field-tested-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-field-tested-v1.png",
       "sha256": "5e8bb4482db0832b682a4c3e7de6b93ab59e1915e9c25bba9241803a22a62592"
     },
     {
@@ -14861,7 +14861,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-field-tested-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-field-tested-v1.png",
       "sha256": "9cd5fce9a163cd0e1d65b6f1ad574da29c036f0340ccf7f62dac3d64a89796fe"
     },
     {
@@ -14874,7 +14874,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_shift.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-first-shift-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-first-shift-locked-v1.png",
       "sha256": "69de5aa33b003d5e7545b7570edd2d4d8297cc407938b034270341f09c1132ff"
     },
     {
@@ -14887,7 +14887,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_shift.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-first-shift-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-first-shift-v1.png",
       "sha256": "9fa0a9d2ac8b160469b75b39ddcbbd34c00e78eee2542e4cb9aa2214ddfe4521"
     },
     {
@@ -14908,7 +14908,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-first-shift-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-first-shift-v1.png",
       "sha256": "756f6fd9128247d589b9469255e577ceb90da453b9f337a18da45b2e5f211a45"
     },
     {
@@ -14921,7 +14921,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_foundry_bound.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-foundry-bound-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-foundry-bound-locked-v1.png",
       "sha256": "4662ceb9de4dee782ee6022cc6926c70e25a5b41ebabef88807057d9004253db"
     },
     {
@@ -14934,7 +14934,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_foundry_bound.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-foundry-bound-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-foundry-bound-v1.png",
       "sha256": "8b0d5348ebbb2d75233c7fbc49d862ecd8afc00a990040050cf222f562a7e1f4"
     },
     {
@@ -14955,7 +14955,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-foundry-bound-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-foundry-bound-v1.png",
       "sha256": "1553abd28dc2c99e58c12c21fd500f972b15a2b7fd6e84601fc904bdf39249b2"
     },
     {
@@ -14968,7 +14968,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_full_circuit.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-full-circuit-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-full-circuit-locked-v1.png",
       "sha256": "07b02061b25f81a4514169306c62db13eec86340c2ae57bfab782b691a0b1235"
     },
     {
@@ -14981,7 +14981,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_full_circuit.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-full-circuit-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-full-circuit-v1.png",
       "sha256": "e91de9377e1cb991a3962f03f89545df7fd9f4277b3314bde9588f92d7048608"
     },
     {
@@ -15002,7 +15002,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-full-circuit-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-full-circuit-v1.png",
       "sha256": "f6f463fc4d4f7df7e1ec5e65ebc3915f6ebba9df9008fd38cf4ec96a9f3f98f1"
     },
     {
@@ -15015,7 +15015,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_rack_hauler_clear.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-fully-loaded-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-fully-loaded-locked-v1.png",
       "sha256": "ee65e0d2e9207b8a4dff3b6b61a475a2d9a5c1608cf8bc7a0f5dfdf5286f62c5"
     },
     {
@@ -15028,7 +15028,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_rack_hauler_clear.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-fully-loaded-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-fully-loaded-v1.png",
       "sha256": "864fba722f1618f4c719e00fd5116ef60467f3e9cad8d35ae7a402b2c44ec37a"
     },
     {
@@ -15049,7 +15049,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-fully-loaded-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-fully-loaded-v1.png",
       "sha256": "70f8943e24db67a7f196ca99243af55e97c245054770d23fae5db1fbfac6cca3"
     },
     {
@@ -15062,7 +15062,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_hazard_contained.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-hazard-contained-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-hazard-contained-locked-v1.png",
       "sha256": "2539e30cfded94f919153f95f5eb8895f1a3a38afcbb3928a8acfec03955fae5"
     },
     {
@@ -15075,7 +15075,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_hazard_contained.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-hazard-contained-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-hazard-contained-v1.png",
       "sha256": "0e1ee979146acfafd37874ad6e05a278a757aa6bb4dcad68ba4710f6c0065ff3"
     },
     {
@@ -15096,7 +15096,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-hazard-contained-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-hazard-contained-v1.png",
       "sha256": "7911afa1ef548038d043ad84449f95500389f7f0c5af5de3540860478f1334a6"
     },
     {
@@ -15109,7 +15109,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_full_capacity.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-no-empty-sockets-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-no-empty-sockets-locked-v1.png",
       "sha256": "590e960a4b9d4be501b56fadacc5fe54a4c5daa291b44af43b97144f81563df5"
     },
     {
@@ -15122,7 +15122,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_full_capacity.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-no-empty-sockets-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-no-empty-sockets-v1.png",
       "sha256": "4c903d3b37ee9ed83f48b1f7e04a7f0f78f4f19961d82b6f2066cd908d847700"
     },
     {
@@ -15143,7 +15143,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-no-empty-sockets-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-no-empty-sockets-v1.png",
       "sha256": "1b5ff73085f044da86e40356156fc98055df9f17b8e37b13f1cefa68ff9e0886"
     },
     {
@@ -15156,7 +15156,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_overkill.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-overkill-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-overkill-locked-v1.png",
       "sha256": "f3736a9b7427e421eba2a2c83c8eec7fd307aff3b1a7d2d8b8e61c4482172d1f"
     },
     {
@@ -15169,7 +15169,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_overkill.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-overkill-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-overkill-v1.png",
       "sha256": "91698885854f7f1eca9827af0dba64350849a36e902c3da794da7dd54630230c"
     },
     {
@@ -15190,7 +15190,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-overkill-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-overkill-v1.png",
       "sha256": "7debb55b358e446a301ebac9a30cd949a30a9634a93f21d8c17b99b54937683e"
     },
     {
@@ -15203,7 +15203,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_overclocker_clear.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-past-redline-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-past-redline-locked-v1.png",
       "sha256": "69d46efefb336bbe41f75ea0adc6200c5e5785180aaa73987cae19e5aada399b"
     },
     {
@@ -15216,7 +15216,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_overclocker_clear.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-past-redline-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-past-redline-v1.png",
       "sha256": "4e8eb0d3b7a8fc6e1c8464adddd7d1f8f718ea397aba47089e7d81e69d36c238"
     },
     {
@@ -15237,7 +15237,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-past-redline-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-past-redline-v1.png",
       "sha256": "d7077a8a46e6b1dda0684ab9f66b28c044daf96868c1c4796635e654e3ebda71"
     },
     {
@@ -15250,7 +15250,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_weapon_mastery.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-proven-hardware-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-proven-hardware-locked-v1.png",
       "sha256": "ad785312e5d65355190fed6824b2402cff2fc8c235ff65f4ce7286584dcece70"
     },
     {
@@ -15263,7 +15263,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_weapon_mastery.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-proven-hardware-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-proven-hardware-v1.png",
       "sha256": "adc5d2e249067e624d05aa19bc68d5818b1953407f76f8bedcc463328811a817"
     },
     {
@@ -15284,7 +15284,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-proven-hardware-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-proven-hardware-v1.png",
       "sha256": "df5761a22474a9d2916d739c0fa2b69dc12fa6be407d939d117714b5d590d47b"
     },
     {
@@ -15297,7 +15297,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_purist.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-purist-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-purist-locked-v1.png",
       "sha256": "38a0be13302eccac57d3063218c0cce86a6f98556742e84275d9f585b6c9dc35"
     },
     {
@@ -15310,7 +15310,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_purist.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-purist-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-purist-v1.png",
       "sha256": "7fbc7bcf48a14d5f59502c5bf7a0db8cef77091b62c8850cd354655667e6d70b"
     },
     {
@@ -15331,7 +15331,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-purist-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-purist-v1.png",
       "sha256": "cfdd8779d2d11526fa3d115358dd02113fcbed49c561b28a49d539844cb8ff9e"
     },
     {
@@ -15344,7 +15344,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_scrapyard_command.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-scrapyard-command-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-scrapyard-command-locked-v1.png",
       "sha256": "5b071d9109c59bbbb7b142574d4a4481c3a63658bf4a00b1d8e99484b4022c8f"
     },
     {
@@ -15357,7 +15357,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_scrapyard_command.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-scrapyard-command-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-scrapyard-command-v1.png",
       "sha256": "74a65c6555ff790b608cf9c8061a4cdd9b12f356bf2219ed6bc1de7f9e7ad8e2"
     },
     {
@@ -15378,7 +15378,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-scrapyard-command-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-scrapyard-command-v1.png",
       "sha256": "105ceae2af09d0c7145a61e810d4e1e76ad6e4483b7bbf7831a6d5c876861bb1"
     },
     {
@@ -15391,7 +15391,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_contract.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-signed-and-stamped-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-signed-and-stamped-locked-v1.png",
       "sha256": "bc51c2c6eccdea6619374b98be4c326669630d5a40476158abab21e2945785cd"
     },
     {
@@ -15404,7 +15404,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_first_contract.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-signed-and-stamped-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-signed-and-stamped-v1.png",
       "sha256": "403318feaf913e4d7af255ba8cfb00996f7af717f0cde337140e5d6127609c7b"
     },
     {
@@ -15425,7 +15425,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-signed-and-stamped-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-signed-and-stamped-v1.png",
       "sha256": "246369490577d6800f33d5b12bfc584c1c69b4d27ca7e33d7a0b27481f3ea412"
     },
     {
@@ -15438,7 +15438,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_systems_online.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-systems-online-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-systems-online-locked-v1.png",
       "sha256": "cb8db670d3add4e7d6ef142236f3484e18af4b3dd4af9dccfef2a24d44aa9b8d"
     },
     {
@@ -15451,7 +15451,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_systems_online.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-systems-online-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-systems-online-v1.png",
       "sha256": "ae33777445e2233fbefea79b3602ed5bb6d97fe6fc2f5378f48833fe38baef83"
     },
     {
@@ -15472,7 +15472,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-systems-online-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-systems-online-v1.png",
       "sha256": "a654bc2aa6c473be76e2d7699cba16124f3275c0829907981124b168901d7dd3"
     },
     {
@@ -15485,7 +15485,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_untouchable.iconRefs.locked"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-untouchable-locked-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-untouchable-locked-v1.png",
       "sha256": "fa88835f0dd57d930c2fc7e2e38afe7d2a4e3ff8993628906a1c272d2b3ec39f"
     },
     {
@@ -15498,7 +15498,7 @@
         "file": "src/achievements.ts",
         "symbol": "ACHIEVEMENT_REGISTRY.ach_untouchable.iconRefs.achieved"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-untouchable-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-untouchable-v1.png",
       "sha256": "d32f64b9b46fb4233bd2187ee1d62ee85320bc835d07eda0a1f8a3433f0d42bc"
     },
     {
@@ -15519,7 +15519,7 @@
         "quality": 82,
         "effort": 6
       },
-      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:24a440a7d07552aab77ef0e2f51420c7bf85698a:art/concept/achievements/achievement-untouchable-v1.png",
+      "sourceOrigin": "derived:sharp:0.35.4:320x320:git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:art/concept/achievements/achievement-untouchable-v1.png",
       "sha256": "a48a437d446a91d374be3bf7b4df8db823a4b8eb54a43763d8fcf61f94ad7fbc"
     },
     {
@@ -16799,7 +16799,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/prop-chest-front-v2.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/prop-chest-front-v2.png",
       "sha256": "e20383bdd7ccc7580344cdc7364051aa2f2a5343df1a0b5b696e26dd4731c481"
     },
     {
@@ -16821,7 +16821,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-axle-runner-back-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-axle-runner-back-v1.png",
       "sha256": "a4c5462429964f57f46d7df5f3ec7ad3b496bb172bc763fb384ff89e8ca7241e"
     },
     {
@@ -16843,7 +16843,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-axle-runner-front-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-axle-runner-front-v1.png",
       "sha256": "b29a2158261f5ddf6c5457a91a764a5f8bae6bb941bfd93862cca887631264f9"
     },
     {
@@ -16865,7 +16865,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-axle-runner-side-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-axle-runner-side-v1.png",
       "sha256": "648c65c3013f53082693ee52985ed2463f22b2e5d487a690c206eff2c2b67cef"
     },
     {
@@ -16909,7 +16909,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-drone-back-v2.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-drone-back-v2.png",
       "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
     },
     {
@@ -16931,7 +16931,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-drone-front-v2.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-drone-front-v2.png",
       "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
     },
     {
@@ -16953,7 +16953,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-drone-side-v2.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-drone-side-v2.png",
       "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
@@ -16966,7 +16966,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.backPaintRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-field-engineer-back-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-field-engineer-back-v1.png",
       "sha256": "1581a655be0602d771f06b72943996163723eb52591c341d7b2e7de61921a936"
     },
     {
@@ -16979,7 +16979,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.ref"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {
@@ -16992,7 +16992,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.sideProfileRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-field-engineer-side-depth-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-field-engineer-side-depth-v1.png",
       "sha256": "b1b8b9a7350de0550b9354eda4d4749d2e5263e4962f2c2f447924cecf0960b3"
     },
     {
@@ -17005,7 +17005,7 @@
         "file": "docs/PROMPTS_IMAGENES.md",
         "symbol": "Refs runtime que deben viajar juntas"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-field-engineer-side-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-field-engineer-side-v1.png",
       "sha256": "5bf0bf6a06b0abb6049b53ad5a515dd824862e14883bb4c58869945c6b8e6278"
     },
     {
@@ -17027,7 +17027,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-furnace-mite-back-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-furnace-mite-back-v1.png",
       "sha256": "baccfbd2e8601f4d177fe356d65571061015d8711e5d1bc52cf6b1d52eb42b89"
     },
     {
@@ -17049,7 +17049,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-furnace-mite-front-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-furnace-mite-front-v1.png",
       "sha256": "eec38c89aaa28e8fa830c51e9000b62444b24b4a3beace3b0f2d502b1b26d9c3"
     },
     {
@@ -17071,7 +17071,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-furnace-mite-side-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-furnace-mite-side-v1.png",
       "sha256": "0e4366776bede81ed66051baf486a15c2c7a56eac494dea10216cb7c5bc9769e"
     },
     {
@@ -17093,7 +17093,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-furnace-mite-top-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-furnace-mite-top-v1.png",
       "sha256": "33c48bde0cfd927e5f4629fd07547e6e125cde00d314861c12af5ad5790be863"
     },
     {
@@ -17150,7 +17150,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.overclocker.backPaintRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-overclocker-back-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-overclocker-back-v1.png",
       "sha256": "cbf3575736035bc25459db3be1d9020bfbed7955fdbcba33e6ff4bf16fa0d6f4"
     },
     {
@@ -17163,7 +17163,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.overclocker.ref"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-overclocker-front-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-overclocker-front-v1.png",
       "sha256": "7c32fa9cea57567364098a19415954db3cac475590494e7107f0b08285f87592"
     },
     {
@@ -17176,7 +17176,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.overclocker.sideProfileRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-overclocker-side-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-overclocker-side-v1.png",
       "sha256": "346df1582b175344c0da32fcb1101b31b24366cee437f33beb4cc2bbac0483d0"
     },
     {
@@ -17189,7 +17189,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.overclocker.topPaintRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-overclocker-top-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-overclocker-top-v1.png",
       "sha256": "c94726a749da654c8bec0de2830b8b6bdc67aa4392de47f2200f533260087da6"
     },
     {
@@ -17202,7 +17202,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.rack-hauler.backPaintRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-rack-hauler-back-v4-seafoam.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-rack-hauler-back-v4-seafoam.png",
       "sha256": "ae5cca9aa3a2fad462e11df773773f3e82ffe5569c4e52e24e9bf3c11f38d39d"
     },
     {
@@ -17215,7 +17215,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.rack-hauler.ref"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-rack-hauler-front-v4-seafoam.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-rack-hauler-front-v4-seafoam.png",
       "sha256": "7405adf2c5b90c726ed03775430f82d2542fdb1ff3b3489cecd1a6a886618109"
     },
     {
@@ -17228,7 +17228,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.rack-hauler.sideProfileRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-rack-hauler-side-v4-seafoam.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-rack-hauler-side-v4-seafoam.png",
       "sha256": "021922c5ce441536f01865c6d0b2b84049f9e057668f2515ceb149583ab211ca"
     },
     {
@@ -17241,7 +17241,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.rack-hauler.topPaintRef"
       },
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-rack-hauler-top-v4-seafoam.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-rack-hauler-top-v4-seafoam.png",
       "sha256": "77c5bdd74b6e3bd8fb2cf3544e011c643373f6d08e1ecf7841eaa682b0456a1f"
     },
     {
@@ -17307,7 +17307,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-closed-back-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-closed-back-v1.png",
       "sha256": "f533c46f78875db8ce17865bd8f3717b4dc8c117d083cba670f3838c5a4e6dcb"
     },
     {
@@ -17329,7 +17329,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-closed-front-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-closed-front-v1.png",
       "sha256": "8b554a1824aaf04f42e0fce68d40db31f63d98978ef750238d53e532fc2abbb0"
     },
     {
@@ -17351,7 +17351,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-closed-side-v1.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-closed-side-v1.png",
       "sha256": "edb6f01d48e87a07da972ba83e16515772f55cc8c42f6b2da53909d8e2a275bd"
     },
     {
@@ -17373,7 +17373,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-deployed-back-v3.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-deployed-back-v3.png",
       "sha256": "6b9ed39143dddef427bfbf68a6c39d2d6a0065a9338f9847594fae75f0744702"
     },
     {
@@ -17395,7 +17395,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-deployed-front-v3.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-deployed-front-v3.png",
       "sha256": "d13b41de94c8a349bb3b5b3fe5509673a0c613b6de524c47362eb3e5cb58a6ab"
     },
     {
@@ -17417,7 +17417,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:24a440a7d07552aab77ef0e2f51420c7bf85698a:public/assets/2d/ref-slagcaster-deployed-side-v3.png",
+      "sourceOrigin": "git:604f3fc0fa0dc7ac43812a58393a29a50c8d9977:public/assets/2d/ref-slagcaster-deployed-side-v3.png",
       "sha256": "65e370c3abbdd7e12c5dd942dd4b8acf6b822b17cdcda66fe3adbba2232a3147"
     },
     {

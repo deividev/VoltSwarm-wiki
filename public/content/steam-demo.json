@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "variant": "steam-demo",
   "variantLabel": "Steam Demo",
-  "gameVersion": "0.13.47-demo",
+  "gameVersion": "0.13.50-demo",
   "gameVersionSource": {
     "file": "package.json",
     "symbol": "version"
   },
-  "sourceBuildVersion": "git:3ae4a464a731dfac118b7757a27c081c1a372045",
-  "sourceRef": "3ae4a464a731dfac118b7757a27c081c1a372045",
+  "sourceBuildVersion": "git:d55e2499d8071574629346472c02c3d7b6782566",
+  "sourceRef": "d55e2499d8071574629346472c02c3d7b6782566",
   "entries": [
     {
       "id": "boss.crusher-king",
@@ -5186,7 +5186,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 0.1,
+            "magnitude": 0.25,
             "effect": {
               "copyId": "cores.core.lifesteal.tier.gray.effect"
             },
@@ -6935,7 +6935,7 @@
               "copyId": "cores.tier.gray.name"
             },
             "available": true,
-            "magnitude": 0.16666666666666666,
+            "magnitude": 0.3333333333333333,
             "effect": {
               "copyId": "cores.core.regen.tier.gray.effect"
             },
@@ -6962,7 +6962,7 @@
               "copyId": "cores.tier.green.name"
             },
             "available": true,
-            "magnitude": 0.3333333333333333,
+            "magnitude": 0.6666666666666666,
             "effect": {
               "copyId": "cores.core.regen.tier.green.effect"
             },
@@ -6989,7 +6989,7 @@
               "copyId": "cores.tier.blue.name"
             },
             "available": true,
-            "magnitude": 0.5,
+            "magnitude": 1,
             "effect": {
               "copyId": "cores.core.regen.tier.blue.effect"
             },
@@ -7016,7 +7016,7 @@
               "copyId": "cores.tier.purple.name"
             },
             "available": true,
-            "magnitude": 0.6666666666666666,
+            "magnitude": 1.3333333333333333,
             "effect": {
               "copyId": "cores.core.regen.tier.purple.effect"
             },
@@ -7043,7 +7043,7 @@
               "copyId": "cores.tier.gold.name"
             },
             "available": true,
-            "magnitude": 0.8333333333333334,
+            "magnitude": 1.6666666666666667,
             "effect": {
               "copyId": "cores.core.regen.tier.gold.effect"
             },
@@ -10211,11 +10211,11 @@
       "cores.core.armor.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.armor.consumers": "The player incoming-damage funnel after evasion and shield checks.",
       "cores.core.armor.formula": "Reduction = armor ÷ (armor + 1); incoming damage is rounded and cannot fall below 1.",
-      "cores.core.regen.tier.gray.effect": "+0.16666666666666666 HP per 10 s tick (+1 HP/min)",
-      "cores.core.regen.tier.green.effect": "+0.3333333333333333 HP per 10 s tick (+2 HP/min)",
-      "cores.core.regen.tier.blue.effect": "+0.5 HP per 10 s tick (+3 HP/min)",
-      "cores.core.regen.tier.purple.effect": "+0.6666666666666666 HP per 10 s tick (+4 HP/min)",
-      "cores.core.regen.tier.gold.effect": "+0.8333333333333334 HP per 10 s tick (+5 HP/min)",
+      "cores.core.regen.tier.gray.effect": "+0.3333333333333333 HP per 10 s tick (+2 HP/min)",
+      "cores.core.regen.tier.green.effect": "+0.6666666666666666 HP per 10 s tick (+4 HP/min)",
+      "cores.core.regen.tier.blue.effect": "+1 HP per 10 s tick (+6 HP/min)",
+      "cores.core.regen.tier.purple.effect": "+1.3333333333333333 HP per 10 s tick (+8 HP/min)",
+      "cores.core.regen.tier.gold.effect": "+1.6666666666666667 HP per 10 s tick (+10 HP/min)",
       "cores.core.regen.behavior": "Adds HP healed per passive regeneration tick; the UI converts it to HP per minute.",
       "cores.core.regen.stacking": "HP per tick stacks additively.",
       "cores.core.regen.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
@@ -10253,7 +10253,7 @@
       "cores.core.thorns.eligibility": "Ordinary drafts can offer this Core when it is unlocked and the Core socket rules allow a new install or upgrade.",
       "cores.core.thorns.consumers": "Enemy contact hits, including contacts blocked by a shield charge.",
       "cores.core.thorns.edge.1": "Projectile damage does not trigger the contact-only reflection path.",
-      "cores.core.lifesteal.tier.gray.effect": "+0.1% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
+      "cores.core.lifesteal.tier.gray.effect": "+0.25% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
       "cores.core.lifesteal.tier.green.effect": "+0.5% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
       "cores.core.lifesteal.tier.blue.effect": "+1% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
       "cores.core.lifesteal.tier.purple.effect": "+1.5% Lifesteal (chance to restore 1 HP on hit; 1s global cooldown)",
@@ -11383,7 +11383,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.arena-wall-scrapyard.ref"
       },
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/prop-arena-wall-front-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/prop-arena-wall-front-v1.png",
       "sha256": "d6a25f2f254e9a06bb7e4d539b2dd1c02bc1294e8373766dbcaf1c186a60ac21"
     },
     {
@@ -11427,7 +11427,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-back-v2.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-drone-back-v2.png",
       "sha256": "9e89b496c1bea2cd3ace9ae803aadad22fe27da117c97e8dadeb74b8d737508c"
     },
     {
@@ -11449,7 +11449,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-front-v2.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-drone-front-v2.png",
       "sha256": "81085eb2b0d79ba090f18df78d20c3e53f46a3aa9ab8f71474b71f6011010402"
     },
     {
@@ -11471,7 +11471,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-drone-side-v2.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-drone-side-v2.png",
       "sha256": "0d1f0e7fb77e67b13d5a953d468d297926f7acfc92f838818622fbd70b6c7ffa"
     },
     {
@@ -11484,7 +11484,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.backPaintRef"
       },
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-back-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-field-engineer-back-v1.png",
       "sha256": "1581a655be0602d771f06b72943996163723eb52591c341d7b2e7de61921a936"
     },
     {
@@ -11497,7 +11497,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.ref"
       },
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-front-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-field-engineer-front-v1.png",
       "sha256": "51f44782a96a71c89fd91f6cd09ae07a7d8fb022dc1b61bc5146b26cff09ac27"
     },
     {
@@ -11510,7 +11510,7 @@
         "file": "src/models/registry.ts",
         "symbol": "VOXEL_MODELS.field-engineer.sideProfileRef"
       },
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-side-depth-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-field-engineer-side-depth-v1.png",
       "sha256": "b1b8b9a7350de0550b9354eda4d4749d2e5263e4962f2c2f447924cecf0960b3"
     },
     {
@@ -11523,7 +11523,7 @@
         "file": "docs/PROMPTS_IMAGENES.md",
         "symbol": "Refs runtime que deben viajar juntas"
       },
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-field-engineer-side-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-field-engineer-side-v1.png",
       "sha256": "5bf0bf6a06b0abb6049b53ad5a515dd824862e14883bb4c58869945c6b8e6278"
     },
     {
@@ -11545,7 +11545,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-back-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-gunner-back-v1.png",
       "sha256": "56b084ff6de46431db18a7d147ff0e23e279f507b6f526eae444050f4e5d649a"
     },
     {
@@ -11567,7 +11567,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-front.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-gunner-front.png",
       "sha256": "74ddbb67880ec44262ab3df86cd1eddf508da17c3e96996c1609509c5fea4bb7"
     },
     {
@@ -11589,7 +11589,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-gunner-side-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-gunner-side-v1.png",
       "sha256": "6361fc1148105ccf489c83153ea3e0604bad1bedb2f32a8bcc6771fceb0f0404"
     },
     {
@@ -11611,7 +11611,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-back-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-roller-back-v1.png",
       "sha256": "58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd"
     },
     {
@@ -11633,7 +11633,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-front.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-roller-front.png",
       "sha256": "58498441d454c1e6daca8c7e59915363b58a9d286a5c7e01b01149ae77d870bd"
     },
     {
@@ -11655,7 +11655,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-roller-side-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-roller-side-v1.png",
       "sha256": "dd298e7323077f777d69a9a1a6481c96395951fbd83d5e8aa37c76d5d62b7654"
     },
     {
@@ -11677,7 +11677,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-back-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-rustbrute-back-v1.png",
       "sha256": "8b5b9d261fb71d8f8655bf098cffc517f91d6f522388007757b2be9f7269819b"
     },
     {
@@ -11699,7 +11699,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-front-v2.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-rustbrute-front-v2.png",
       "sha256": "dd8d947e73e2c645114f8ff31bae214f089c06a2dda7b31463ae2cdedd4bc7d6"
     },
     {
@@ -11721,7 +11721,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-rustbrute-side-v2.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-rustbrute-side-v2.png",
       "sha256": "b2a71a9a7ea7b6524b90ca9ee7180d129c4a33ed70456b4267dacd993df66903"
     },
     {
@@ -11743,7 +11743,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-back-v6.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-sparkrunner-back-v6.png",
       "sha256": "a2c5aeb926711df5df67ae9fa2b8f4f68f437e9cb165f42b8426b849553f8b34"
     },
     {
@@ -11765,7 +11765,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-front-v6.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-sparkrunner-front-v6.png",
       "sha256": "be0b366f29ae27996878f629722c326da84692754e4d32a8e63695d24a7fe6af"
     },
     {
@@ -11787,7 +11787,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-sparkrunner-side-v6.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-sparkrunner-side-v6.png",
       "sha256": "f548c8de214735de73c5738c8306f94e1786f1b1a18bc82e835952e72cdcb513"
     },
     {
@@ -11831,7 +11831,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-back-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-voltling-back-v1.png",
       "sha256": "4e7aec18f7dafffae1c6899ddac1201819f23decb7935227c878e86089968ebf"
     },
     {
@@ -11853,7 +11853,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-front.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-voltling-front.png",
       "sha256": "ca89f17e81145f0523c108ed3950509e6714160806b2c4f6d4e0a5356370dc95"
     },
     {
@@ -11875,7 +11875,7 @@
           }
         }
       ],
-      "sourceOrigin": "git:3ae4a464a731dfac118b7757a27c081c1a372045:public/assets/2d/ref-voltling-side-v1.png",
+      "sourceOrigin": "git:d55e2499d8071574629346472c02c3d7b6782566:public/assets/2d/ref-voltling-side-v1.png",
       "sha256": "a2aebd1dd5d3f85025cdfeb82ade30866574fd02389536133542d57a7d27f8e5"
     }
   ]

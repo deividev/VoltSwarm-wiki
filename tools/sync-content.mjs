@@ -11,8 +11,8 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
 const variants = {
-  'steam-demo': { ref: '3ae4a464a731dfac118b7757a27c081c1a372045', label: 'Steam Demo' },
-  'full-game': { ref: '24a440a7d07552aab77ef0e2f51420c7bf85698a', label: 'Full Game' },
+  'steam-demo': { ref: 'd55e2499d8071574629346472c02c3d7b6782566', label: 'Steam Demo' },
+  'full-game': { ref: '604f3fc0fa0dc7ac43812a58393a29a50c8d9977', label: 'Full Game' },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts', 'achievements',
