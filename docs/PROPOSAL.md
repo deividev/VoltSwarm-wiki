@@ -18,10 +18,10 @@ Players and the team can browse the exact active content for either the Steam De
 | Public contract | Active spoilers and provisional content are public in v1, with the active variant and exact source build version always visible. |
 | Languages | English and Spanish at launch; English is extracted canonical copy and Spanish is a concise, faithful translation catalog linked by stable IDs. |
 | Experience | Industrial-voxel Voltswarm UI with global navigation, search, grouped catalogues, visual/table views, and linked details. Megabonk Wiki informs information architecture only. |
-| Public routing | All generated links request `/` and encode the validated logical `/steam-demo` or `/full-game` path in `route`, followed deterministically by optional `lang`, `view`, and `q`. This is the authoritative deep-link/reload model for OpenAI Sites; physical paths are local/backward-compatible input only. |
-| Hosting | OpenAI Sites deployment after implementation, validation, and explicit authorization. Sites receives only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. The root-query public URL contract must survive any later domain migration. |
+| Public routing | All generated links request `/` and encode the validated logical `/steam-demo` or `/full-game` path in `route`, followed deterministically by optional `lang`, `view`, and `q`. This is the authoritative deep-link/reload model for Cloudflare Pages; physical paths are local/backward-compatible input only. |
+| Hosting | Cloudflare Pages deployment to `https://voltswarm-content-wiki.pages.dev/` after implementation, validation, and explicit authorization. Pages receives only `dist/client`, including reviewed manifests and synchronized approved assets, and never needs game-repository access at build time. The root-query public URL contract must survive any later domain migration. |
 
-The hosted application is a static client behind a minimal Sites Worker boundary. The Worker serves reviewed static assets and the client navigation shell; it does not sync game content, execute gameplay modules, persist application data, or authenticate users.
+The hosted application is a static client published from `dist/client`. Cloudflare Pages serves reviewed static assets and the client navigation shell; it does not sync game content, execute gameplay modules, persist application data, or authenticate users.
 
 ## Implementation boundary
 

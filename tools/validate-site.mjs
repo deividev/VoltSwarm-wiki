@@ -16,7 +16,7 @@ const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'n
 function fail(message) { throw new Error(message); }
 
 function validateRoutingControlFileAbsence() {
-  const forbiddenNames = new Set(['_redirects', '_routes.json', '_worker.js', 'wrangler.toml', 'wrangler.json', 'wrangler.jsonc']);
+  const forbiddenNames = new Set(['_redirects', '_routes.json', '_worker.js']);
   const locations = [
     { directory: root, recursive: false },
     { directory: join(root, 'public'), recursive: true },
@@ -237,16 +237,14 @@ async function validateSitesWorkerBehavior(workerSource) {
 }
 
 function validateHostingDocumentation(documents) {
-  const requiredFragments = ['OpenAI Sites', 'static client', 'minimal Sites Worker'];
+  const requiredFragments = ['Cloudflare Pages', 'https://voltswarm-content-wiki.pages.dev/', 'dist/client'];
   const legacyContradictions = [
-    /\bCloudflare Pages\b/iu,
-    /\bno (?:database,?\s*)?server runtime\b/iu,
-    /\bno database\/server-runtime dependency\b/iu,
-    /\bwithout (?:a )?server runtime\b/iu,
+    /\bOpenAI Sites\b/iu,
+    /\.chatgpt\.site\b/iu,
   ];
   for (const [documentName, documentSource] of documents) {
     for (const fragment of requiredFragments) {
-      if (!documentSource.includes(fragment)) fail(`${documentName} must document the OpenAI Sites static client and minimal Worker boundary: ${fragment}.`);
+      if (!documentSource.includes(fragment)) fail(`${documentName} must document the canonical Cloudflare Pages deployment contract: ${fragment}.`);
     }
     const currentClaims = documentSource.split(/\r?\n/u)
       .filter((line) => !/^>\s*(?:historical|source[- ]history|formerly|legacy record)\b/iu.test(line));
@@ -469,7 +467,7 @@ try {
     fail('Wiki source must not emit physical-path hrefs for logical routes.');
   }
   for (const [documentName, documentSource] of [['README', readmeSource], ['PRD', prdSource]]) {
-    for (const fragment of ['/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es', 'OpenAI Sites', 'root-query']) {
+    for (const fragment of ['/?route=%2Ffull-game%2Fcharacters%2Fcharacter.rack-hauler&lang=es', 'Cloudflare Pages', 'root-query']) {
       if (!documentSource.includes(fragment)) fail(`${documentName} no longer documents the canonical reload-safe routing contract: ${fragment}.`);
     }
   }

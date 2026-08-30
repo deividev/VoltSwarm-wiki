@@ -52,7 +52,7 @@ Provide one official reference that lets a player or team member select **Steam 
 | Variant selector | The site switches between Steam Demo and full game. The Steam Demo source is `codex/demo-map1` and the full-game source is `codex/map-2`. Each variant loads an isolated manifest and exposes its exact source build version. |
 | Canonical source | Gameplay source remains canonical. A manual sync command must generate each isolated normalized variant manifest before review/publish. Generated manifests are committed and versioned with the wiki source as reviewed public-content changes. |
 | Rendering boundary | Browser code reads declarative generated data only. It does not import or run game runtime modules (for example, `src/weapons.ts`). |
-| Hosting | The implementation is validated and packaged for OpenAI Sites. Every public Wiki route requests `/` and carries its logical path in the validated `route` query parameter because the Sites edge may redirect unknown physical paths before the project Worker runs. Publishing deploys only reviewed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. |
+| Hosting | The implementation is validated and published from `dist/client` to the canonical Cloudflare Pages project `voltswarm-content-wiki` at `https://voltswarm-content-wiki.pages.dev/`. Every public Wiki route requests `/` and carries its logical path in the validated `route` query parameter. Publishing deploys only reviewed manifests, synchronized approved assets, and the static client; it never needs game-repository access at build time. |
 
 ## 4. Functional requirements
 
@@ -145,7 +145,7 @@ The game repository is the sole authority for gameplay content and values. Durin
 6. The generated manifest and synchronized assets are committed and versioned with the wiki source as a reviewed public-content change, not untracked local artifacts.
 7. The browser renders that manifest and its synchronized assets and does not execute game runtime modules.
 
-The sync boundary may access the game repository during manual generation, but OpenAI Sites deploys only committed wiki source, manifests, and synchronized approved assets and never needs game-repository access at build time. The deployed browser bundle must contain no direct game-module import or runtime dependency.
+The sync boundary may access the game repository during manual generation, but Cloudflare Pages deploys only `dist/client`, including committed manifests and synchronized approved assets, and never needs game-repository access at build time. The deployed browser bundle must contain no direct game-module import or runtime dependency.
 
 ### 6.2 Manifest isolation
 
@@ -308,9 +308,9 @@ The projection must distinguish additive rating, additive percentage points, mul
 | Concern | v1 requirement |
 |---|---|
 | Output | Static HTML, CSS, JavaScript, selected-variant synchronized approved assets, and generated variant manifests. |
-| Runtime | A static client behind a minimal Sites Worker boundary. The Worker serves assets and the client navigation shell; there is no application database, authentication service, content-sync runtime, or browser execution of game modules. |
+| Runtime | A static client served by Cloudflare Pages from `dist/client`; there is no application database, authentication service, content-sync runtime, or browser execution of game modules. |
 | Content refresh | Manually run sync for each variant before every review/publish candidate. Commit and version each generated manifest and its synchronized approved assets with the wiki source as a reviewed public-content change. Browser visitors never run the sync script. |
-| Hosting | Deploy the validated package through OpenAI Sites only after explicit authorization. The package includes only reviewed wiki source, manifests, and synchronized approved assets; the root-query routing contract must remain intact. |
+| Hosting | Deploy the validated `dist/client` output to the Cloudflare Pages project `voltswarm-content-wiki` only after explicit authorization. The package includes only the static client, reviewed manifests, and synchronized approved assets; the root-query routing contract must remain intact. |
 | Hosting exclusion | Do not plan for Vercel Hobby; it is not compatible with the intended commercial use. |
 | Deployment now | No deployment is authorized in this planning task. |
 
@@ -347,10 +347,10 @@ The projection must distinguish additive rating, additive percentage points, mul
 
 ### Delivery
 
-- [ ] The static client and minimal Sites Worker boundary require no application database, authentication service, content-sync runtime, or game-module execution.
-- [ ] OpenAI Sites deploys only committed wiki source, generated variant manifests, and synchronized approved assets and never needs game-repository access at build time.
-- [ ] Sites publishing is performed only when authorized; any later domain migration preserves the root-query URL contract.
-- [ ] After implementation, sync validation and the site validation/build complete before Sites deployment.
+- [ ] The Cloudflare Pages static client requires no application database, authentication service, content-sync runtime, or game-module execution.
+- [ ] Cloudflare Pages deploys only `dist/client`, including generated variant manifests and synchronized approved assets, and never needs game-repository access at build time.
+- [ ] Pages publishing is performed only when authorized; any later domain migration preserves the root-query URL contract.
+- [ ] After implementation, sync validation and the site validation/build complete before Cloudflare Pages deployment.
 - [ ] No deployment occurs until implementation and validation are complete and authorized.
 
 ## 11. Implementation handoff checklist
@@ -360,7 +360,7 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Implement the manual sync command and fail-closed validation.
 - [ ] Implement isolated variant loading, route context, bilingual catalogs, global search, catalogues, card/table views, and details.
 - [ ] Validate static output and both source snapshots.
-- [ ] Deploy through OpenAI Sites only after validation and authorization.
+- [ ] Deploy `dist/client` to `https://voltswarm-content-wiki.pages.dev/` through Cloudflare Pages only after validation and authorization.
 
 
 ## Current publication snapshot (2026-08-30)
