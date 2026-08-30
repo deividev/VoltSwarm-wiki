@@ -1,9 +1,12 @@
 name: Publish canonical Wiki
 
 on:
-  repository_dispatch:
-    types: [voltswarm-content-updated]
-  workflow_dispatch:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
 
 permissions:
   contents: read
@@ -17,16 +20,17 @@ jobs:
     name: Validate and publish joint game snapshot
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production
     steps:
       - name: Check out Wiki source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: deividev/VoltSwarm-wiki
+          ref: main
 
       - name: Check out game source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: deividev/VoltSwarm
-          token: ${{ secrets.VOLTSWARM_READ_TOKEN }}
           ref: codex/map-2
           fetch-depth: 1
           path: .source-game
@@ -36,9 +40,8 @@ jobs:
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PAYLOAD_REPOSITORY: ${{ github.event.client_payload.source_repository }}
-          PAYLOAD_DEMO_SHA: ${{ github.event.client_payload.steam_demo_sha }}
-          PAYLOAD_FULL_SHA: ${{ github.event.client_payload.full_game_sha }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git -C .source-game fetch --force --no-tags origin \
@@ -48,13 +51,9 @@ jobs:
           full_sha="$(git -C .source-game rev-parse refs/remotes/origin/codex/map-2^{commit})"
           [[ "$demo_sha" =~ ^[0-9a-f]{40}$ && "$full_sha" =~ ^[0-9a-f]{40}$ ]]
 
-          if [[ "$EVENT_NAME" == "repository_dispatch" ]]; then
-            [[ "$PAYLOAD_REPOSITORY" == "deividev/VoltSwarm" ]]
-            [[ "$PAYLOAD_DEMO_SHA" =~ ^[0-9a-f]{40}$ && "$PAYLOAD_FULL_SHA" =~ ^[0-9a-f]{40}$ ]]
-            [[ "$PAYLOAD_DEMO_SHA" == "$demo_sha" && "$PAYLOAD_FULL_SHA" == "$full_sha" ]] || {
-              echo "Dispatch payload is stale; a newer source push will publish the latest joint snapshot." >&2
-              exit 1
-            }
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            [[ "$CALLER_REPOSITORY" == "deividev/VoltSwarm" ]]
+            [[ "$CALLER_BRANCH" == "codex/demo-map1" || "$CALLER_BRANCH" == "codex/map-2" ]]
           fi
 
           git -C .source-game cat-file -e "${demo_sha}^{commit}"
@@ -113,4 +112,3 @@ jobs:
           VOLTSWARM_STEAM_DEMO_REF: ${{ steps.refs.outputs.steam_demo_sha }}
           VOLTSWARM_FULL_GAME_REF: ${{ steps.refs.outputs.full_game_sha }}
         run: npm run verify:deployment
-
