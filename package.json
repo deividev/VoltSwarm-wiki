@@ -10,11 +10,13 @@
     "sync": "node tools/sync-content.mjs --variant all",
     "validate:content": "node tools/validate-content.mjs --variant all",
     "validate:site": "node tools/validate-site.mjs",
-    "validate": "npm run validate:content && npm run typecheck && npm run build && npm run validate:site"
+    "validate": "npm run validate:content && npm run typecheck && npm run build && npm run validate:site",
+    "verify:deployment": "node tools/verify-deployment.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.4",
     "typescript": "^5.9.3",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "wrangler": "4.127.1"
   }
 }

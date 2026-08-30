@@ -363,9 +363,9 @@ The projection must distinguish additive rating, additive percentage points, mul
 - [ ] Deploy `dist/client` to `https://voltswarm-content-wiki.pages.dev/` through Cloudflare Pages only after validation and authorization.
 
 
-## Current publication snapshot (2026-08-30)
+## Publication baseline and automation (2026-08-30)
 
-- Steam Demo: `d55e2499d8071574629346472c02c3d7b6782566`, version `0.13.50-demo`, 84 active entries.
-- Full Game/Map: `604f3fc0fa0dc7ac43812a58393a29a50c8d9977`, version `0.30.17`, 113 active entries.
+- The initial automated baseline is Steam Demo `d55e2499d8071574629346472c02c3d7b6782566` (`0.13.50-demo`, 84 active entries) and Full Game/Map `604f3fc0fa0dc7ac43812a58393a29a50c8d9977` (`0.30.17`, 113 active entries).
+- Every candidate resolves the current `codex/demo-map1` and `codex/map-2` remote tips to full commit SHAs and publishes them only as one validated snapshot.
 - Full Game publishes Field Engineer, Rack Hauler, and Overclocker; 29 active Contracts; and 20 active Achievements.
 - The finale-only Voltling pool slot is a rendering implementation detail and is deduplicated into the canonical public Voltling identity. Slagcaster uses the approved v3 deployed turnaround, while Hazard Marshal remains one boss identity with source-backed progressive assembly facts.

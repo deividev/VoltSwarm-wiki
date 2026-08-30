@@ -126,9 +126,9 @@ Character synchronization is fail-closed: the exact per-variant active registry,
 4. Review and commit the generated manifests and synchronized assets with the wiki source. Do not deploy until validation succeeds and deployment is authorized.
 
 
-## Exact current refs and roster rules
+## Immutable refs and roster rules
 
-The current immutable inputs are Demo `d55e2499d8071574629346472c02c3d7b6782566` (`0.13.50-demo`) and Full Game `604f3fc0fa0dc7ac43812a58393a29a50c8d9977` (`0.30.17`). The projector never reads mutable game-worktree bytes.
+CI supplies the full commit SHAs resolved from the current remote tips of `codex/demo-map1` and `codex/map-2`; the initial automated baseline was Demo `d55e2499d8071574629346472c02c3d7b6782566` (`0.13.50-demo`) and Full Game `604f3fc0fa0dc7ac43812a58393a29a50c8d9977` (`0.30.17`). The projector never reads mutable game-worktree bytes.
 
 Full Game Characters are the exact registry order `field-engineer`, `rack-hauler`, `overclocker`. Their primary portrait plus the registry-declared front/side-profile/back/top references are synchronized. Field Engineer's `sideProfileRef` is labeled as a **technical depth reference**, not misrepresented as the approved presentation side view. Rack Hauler and Overclocker use their declared orthographic turnaround views.
 

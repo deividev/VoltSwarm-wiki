@@ -1,0 +1,116 @@
+name: Publish canonical Wiki
+
+on:
+  repository_dispatch:
+    types: [voltswarm-content-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voltswarm-content-wiki-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Validate and publish joint game snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Check out Wiki source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Check out game source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: deividev/VoltSwarm
+          token: ${{ secrets.VOLTSWARM_READ_TOKEN }}
+          ref: codex/map-2
+          fetch-depth: 1
+          path: .source-game
+
+      - name: Resolve and validate joint source snapshot
+        id: refs
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PAYLOAD_REPOSITORY: ${{ github.event.client_payload.source_repository }}
+          PAYLOAD_DEMO_SHA: ${{ github.event.client_payload.steam_demo_sha }}
+          PAYLOAD_FULL_SHA: ${{ github.event.client_payload.full_game_sha }}
+        run: |
+          set -euo pipefail
+          git -C .source-game fetch --force --no-tags origin \
+            +refs/heads/codex/demo-map1:refs/remotes/origin/codex/demo-map1 \
+            +refs/heads/codex/map-2:refs/remotes/origin/codex/map-2
+          demo_sha="$(git -C .source-game rev-parse refs/remotes/origin/codex/demo-map1^{commit})"
+          full_sha="$(git -C .source-game rev-parse refs/remotes/origin/codex/map-2^{commit})"
+          [[ "$demo_sha" =~ ^[0-9a-f]{40}$ && "$full_sha" =~ ^[0-9a-f]{40}$ ]]
+
+          if [[ "$EVENT_NAME" == "repository_dispatch" ]]; then
+            [[ "$PAYLOAD_REPOSITORY" == "deividev/VoltSwarm" ]]
+            [[ "$PAYLOAD_DEMO_SHA" =~ ^[0-9a-f]{40}$ && "$PAYLOAD_FULL_SHA" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$PAYLOAD_DEMO_SHA" == "$demo_sha" && "$PAYLOAD_FULL_SHA" == "$full_sha" ]] || {
+              echo "Dispatch payload is stale; a newer source push will publish the latest joint snapshot." >&2
+              exit 1
+            }
+          fi
+
+          git -C .source-game cat-file -e "${demo_sha}^{commit}"
+          git -C .source-game cat-file -e "${full_sha}^{commit}"
+          echo "steam_demo_sha=$demo_sha" >> "$GITHUB_OUTPUT"
+          echo "full_game_sha=$full_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate both immutable snapshots
+        env:
+          VOLTSWARM_GAME_REPO: ${{ github.workspace }}/.source-game
+          VOLTSWARM_STEAM_DEMO_REF: ${{ steps.refs.outputs.steam_demo_sha }}
+          VOLTSWARM_FULL_GAME_REF: ${{ steps.refs.outputs.full_game_sha }}
+        run: npm run sync
+
+      - name: Validate content and production bundle
+        env:
+          VOLTSWARM_GAME_REPO: ${{ github.workspace }}/.source-game
+          VOLTSWARM_STEAM_DEMO_REF: ${{ steps.refs.outputs.steam_demo_sha }}
+          VOLTSWARM_FULL_GAME_REF: ${{ steps.refs.outputs.full_game_sha }}
+        run: npm run validate
+
+      - name: Reject a stale candidate before deployment
+        shell: bash
+        env:
+          EXPECTED_DEMO_SHA: ${{ steps.refs.outputs.steam_demo_sha }}
+          EXPECTED_FULL_SHA: ${{ steps.refs.outputs.full_game_sha }}
+        run: |
+          set -euo pipefail
+          git -C .source-game fetch --force --no-tags origin \
+            +refs/heads/codex/demo-map1:refs/remotes/origin/codex/demo-map1 \
+            +refs/heads/codex/map-2:refs/remotes/origin/codex/map-2
+          current_demo="$(git -C .source-game rev-parse refs/remotes/origin/codex/demo-map1^{commit})"
+          current_full="$(git -C .source-game rev-parse refs/remotes/origin/codex/map-2^{commit})"
+          [[ "$current_demo" == "$EXPECTED_DEMO_SHA" && "$current_full" == "$EXPECTED_FULL_SHA" ]] || {
+            echo "Source tips changed during validation; refusing to publish a mixed or stale snapshot." >&2
+            exit 1
+          }
+
+      - name: Deploy validated client to canonical Cloudflare Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy dist/client --project-name voltswarm-content-wiki --branch main
+
+      - name: Verify canonical production endpoints
+        env:
+          VOLTSWARM_STEAM_DEMO_REF: ${{ steps.refs.outputs.steam_demo_sha }}
+          VOLTSWARM_FULL_GAME_REF: ${{ steps.refs.outputs.full_game_sha }}
+        run: npm run verify:deployment
+

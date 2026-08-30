@@ -11,6 +11,13 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const factLocalization = JSON.parse(readFileSync(join(root, 'content', 'ui-fact-localization.json'), 'utf8'));
 const canonicalNumericFormats = JSON.parse(readFileSync(join(root, 'content', 'numeric-format-contract.json'), 'utf8'));
 const variants = ['steam-demo', 'full-game'];
+const expectedSourceRefs = {
+  'steam-demo': process.env.VOLTSWARM_STEAM_DEMO_REF ?? 'd55e2499d8071574629346472c02c3d7b6782566',
+  'full-game': process.env.VOLTSWARM_FULL_GAME_REF ?? '604f3fc0fa0dc7ac43812a58393a29a50c8d9977',
+};
+for (const [variant, ref] of Object.entries(expectedSourceRefs)) {
+  if (!/^[0-9a-f]{40}$/.test(ref)) fail(`${variant}: expected source ref must be a full lowercase 40-character Git commit SHA.`);
+}
 const categories = new Set(['weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts', 'achievements']);
 const coreIds = [
   'damage', 'attack-speed', 'crit-chance', 'crit-damage', 'move-speed',
@@ -1030,13 +1037,10 @@ async function validateVariant(variant) {
     || !/^git:[0-9a-f]{40}$/.test(manifest.sourceBuildVersion)) {
     fail(`${variant}: invalid manifest identity, canonical game version, or exact source build.`);
   }
-  const expectedIdentity = variant === 'full-game'
-    ? { sourceRef: '604f3fc0fa0dc7ac43812a58393a29a50c8d9977', gameVersion: '0.30.17', entries: 113, assets: 147 }
-    : { sourceRef: 'd55e2499d8071574629346472c02c3d7b6782566', gameVersion: '0.13.50-demo', entries: 84, assets: 74 };
-  if (manifest.sourceRef !== expectedIdentity.sourceRef || manifest.sourceBuildVersion !== `git:${expectedIdentity.sourceRef}` || manifest.gameVersion !== expectedIdentity.gameVersion) {
-    fail(`${variant}: snapshot identity must match its audited immutable game ref and version.`);
+  const expectedSourceRef = expectedSourceRefs[variant];
+  if (manifest.sourceRef !== expectedSourceRef || manifest.sourceBuildVersion !== `git:${expectedSourceRef}`) {
+    fail(`${variant}: snapshot identity must match the requested immutable game ref.`);
   }
-  if (manifest.entries.length !== expectedIdentity.entries || manifest.assetInventory.length !== expectedIdentity.assets) fail(`${variant}: exact entry or asset count drifted.`);
   if (variant === 'full-game') {
     const serialized = JSON.stringify(manifest);
     if (/(?:arc[- ]courier|forge[- ]dart)/i.test(serialized)) fail(`${variant}: preproduction-only enemy content reached the public manifest.`);

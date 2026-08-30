@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .sync-stage/
+.wrangler/
+.atl/
+.source-game/

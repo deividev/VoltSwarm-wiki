@@ -10,9 +10,24 @@ import ts from 'typescript';
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultGameRepository = 'C:\\Users\\david\\Desktop\\Agent Games Web\\Megabonk_3d';
 const sourceRepository = resolve(process.env.VOLTSWARM_GAME_REPO ?? defaultGameRepository);
+
+function immutableRef(environmentName, fallback) {
+  const value = process.env[environmentName] ?? fallback;
+  if (!/^[0-9a-f]{40}$/.test(value)) {
+    throw new Error(`${environmentName} must be a full lowercase 40-character Git commit SHA.`);
+  }
+  return value;
+}
+
 const variants = {
-  'steam-demo': { ref: 'd55e2499d8071574629346472c02c3d7b6782566', label: 'Steam Demo' },
-  'full-game': { ref: '604f3fc0fa0dc7ac43812a58393a29a50c8d9977', label: 'Full Game' },
+  'steam-demo': {
+    ref: immutableRef('VOLTSWARM_STEAM_DEMO_REF', 'd55e2499d8071574629346472c02c3d7b6782566'),
+    label: 'Steam Demo',
+  },
+  'full-game': {
+    ref: immutableRef('VOLTSWARM_FULL_GAME_REF', '604f3fc0fa0dc7ac43812a58393a29a50c8d9977'),
+    label: 'Full Game',
+  },
 };
 const categories = new Set([
   'weapons', 'cores', 'mods', 'characters', 'enemies', 'bosses', 'maps', 'contracts', 'achievements',

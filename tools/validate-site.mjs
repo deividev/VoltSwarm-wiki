@@ -8,6 +8,13 @@ import ts from 'typescript';
 import { sitesWorkerSource } from './sites-worker-source.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const expectedSourceRefs = {
+  'steam-demo': process.env.VOLTSWARM_STEAM_DEMO_REF ?? 'd55e2499d8071574629346472c02c3d7b6782566',
+  'full-game': process.env.VOLTSWARM_FULL_GAME_REF ?? '604f3fc0fa0dc7ac43812a58393a29a50c8d9977',
+};
+for (const [variant, ref] of Object.entries(expectedSourceRefs)) {
+  if (!/^[0-9a-f]{40}$/.test(ref)) fail(`${variant}: expected source ref must be a full lowercase 40-character Git commit SHA.`);
+}
 const dist = join(root, 'dist');
 const staticDist = join(dist, 'client');
 const workerPath = join(dist, 'server', 'index.js');
@@ -604,7 +611,7 @@ try {
     const expectedAssets = manifest.assetInventory.map((asset) => asset.outputRef).sort();
     if (actualAssets.join('|') !== expectedAssets.join('|')) fail(`${variant}: static generated asset tree contains stale or uninventoried files.`);
     if (variant === 'steam-demo') {
-      if (manifest.gameVersion !== '0.13.50-demo' || manifest.sourceRef !== 'd55e2499d8071574629346472c02c3d7b6782566' || manifest.entries.length !== 84 || manifest.assetInventory.length !== 74) fail('steam-demo: static bundle identity drifted from the immutable 0.13.50-demo source.');
+      if (manifest.sourceRef !== expectedSourceRefs[variant] || manifest.sourceBuildVersion !== `git:${expectedSourceRefs[variant]}`) fail('steam-demo: static bundle identity drifted from the requested immutable source.');
       const byId = (id) => manifest.entries.find((entry) => entry.id === id);
       if (byId('core.regen')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== [2 / 6, 4 / 6, 6 / 6, 8 / 6, 10 / 6].join('|')) fail('steam-demo: static Regen tiers drifted.');
       if (byId('core.lifesteal')?.core?.tiers?.map((tier) => tier.magnitude).join('|') !== '0.25|0.5|1|1.5|2') fail('steam-demo: static Lifesteal tiers drifted.');
@@ -620,7 +627,7 @@ try {
       if (contracts.length !== 27 || /(?:two-of-a-kind|proving-ground)/i.test(JSON.stringify(contracts)) || manifest.copy.en['contracts.contract.full-loadout.name'] !== 'Level Milestone') fail('steam-demo: static contract catalog drifted from the 27 active identities.');
     }
     if (variant === 'full-game') {
-      if (manifest.gameVersion !== '0.30.17' || manifest.sourceRef !== '604f3fc0fa0dc7ac43812a58393a29a50c8d9977' || manifest.entries.length !== 113 || manifest.assetInventory.length !== 147) fail('full-game: static bundle identity drifted from immutable 0.30.17 source.');
+      if (manifest.sourceRef !== expectedSourceRefs[variant] || manifest.sourceBuildVersion !== `git:${expectedSourceRefs[variant]}`) fail('full-game: static bundle identity drifted from the requested immutable source.');
       const serialized = JSON.stringify(manifest);
       if (/(?:arc[- ]courier|forge[- ]dart|enemyVisualVariants)/i.test(serialized)) fail('full-game: forbidden preproduction or nested enemy content reached the static bundle.');
       const enemies = manifest.entries.filter((entry) => entry.category === 'enemies');
